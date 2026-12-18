@@ -4,6 +4,8 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../ui/training/hud_layout.dart';
+
 /// App preferences of this computer (not synced to the account), kept as
 /// `settings.json` in the app-support folder.
 ///
@@ -14,6 +16,7 @@ class AppSettings {
     for (final n in _all) {
       n.addListener(_changed);
     }
+    hud.saveRequests.addListener(_changed);
   }
 
   /// Null keeps everything in memory (tests).
@@ -22,14 +25,31 @@ class AppSettings {
   /// Look for a new version on start and offer it in the corner.
   final ValueNotifier<bool> autoUpdateCheck = ValueNotifier(true);
 
-  late final List<ValueNotifier<Object?>> _all = [autoUpdateCheck];
+  /// Overlay mode shows the windows behind the app between the tiles, and
+  /// clicks there go through to them (e.g. a video player).
+  final ValueNotifier<bool> overlayTransparent = ValueNotifier(true);
+
+  /// Positions, size and opacity of the training overlay tiles.
+  final HudLayout hud = HudLayout();
+
+  late final List<ValueNotifier<Object?>> _all = [
+    autoUpdateCheck,
+    overlayTransparent,
+  ];
   bool _loading = false;
 
-  Map<String, dynamic> toJson() => {'autoUpdateCheck': autoUpdateCheck.value};
+  Map<String, dynamic> toJson() => {
+    'autoUpdateCheck': autoUpdateCheck.value,
+    'overlayTransparent': overlayTransparent.value,
+    'hud': hud.toJson(),
+  };
 
   void _apply(Map<String, dynamic> j) {
     final auto = j['autoUpdateCheck'];
     if (auto is bool) autoUpdateCheck.value = auto;
+    final transparent = j['overlayTransparent'];
+    if (transparent is bool) overlayTransparent.value = transparent;
+    hud.applyJson(j['hud']);
   }
 
   /// Reads the file; a missing or broken file keeps the defaults.

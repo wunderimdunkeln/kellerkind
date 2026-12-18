@@ -20,15 +20,24 @@ Schritt 2 von 4: Workout-Player.
    und den Export als FIT-Datei oder zu Strava.
 
 Tastatur während der Fahrt: Leertaste = Pause/Weiter, ↑/↓ = Intensität
-±1 %, → = Intervall überspringen, O = Overlay-Modus.
+±1 %, → = Intervall überspringen, O = Overlay-Modus, T = durchsichtiger
+Hintergrund im Overlay-Modus.
 
-**Overlay-Modus** (Schritt 3a): Während der Fahrt mit dem Bild-im-Bild-Symbol
-oder der Taste O wird Kellerkind zu einem kleinen, rahmenlosen Fenster, das
-immer im Vordergrund bleibt. So kann ein Video (Netflix, YouTube, …) im
-Vollbild dahinter laufen. Das Fenster lässt sich mit der Maus verschieben,
-die Deckkraft mit −/+ einstellen (30–100 %). Ein Klick auf das Vergrößern-
-Symbol oder O bringt das normale Fenster zurück, am Ende der Fahrt passiert
-das automatisch.
+**Kacheln anpassen**: Jede Anzeige (Intervall, Gesamtzeit, Leistung, Puls,
+Trittfrequenz, Profil, Coach-Hinweise) ist eine eigene Kachel und lässt sich
+mit der Maus verschieben, die Steuerleiste am Griff links. Der Regler in der
+Steuerleiste ändert die Größe aller Anzeigen (60–160 %), daneben die Deckkraft
+der Kacheln. Der Zurücksetzen-Knopf bringt Plätze, Größe und Deckkraft auf den
+Ursprung. Alles wird in `settings.json` gespeichert.
+
+**Overlay-Modus**: Mit dem Bild-im-Bild-Symbol oder der Taste O bedeckt
+Kellerkind den ganzen Bildschirm (ohne Taskleiste), rahmenlos und immer im
+Vordergrund. Ist der durchsichtige Hintergrund an (Ebenen-Symbol oder T,
+Standard), sieht man zwischen den Kacheln die Fenster dahinter, z. B. Netflix
+oder YouTube im Browser, und Klicks neben den Kacheln gehen an dieses Fenster.
+Ist er aus, hat Kellerkind wieder seinen normalen Hintergrund und alle Klicks
+bleiben in der App. Das Vergrößern-Symbol oder O bringt das normale Fenster
+zurück, am Ende der Fahrt passiert das automatisch.
 
 Tests unter Linux brauchen für window_manager die Pakete
 `libgtk-3-dev libx11-dev libxi-dev`.

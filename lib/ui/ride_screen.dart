@@ -10,15 +10,17 @@ import '../player/hud_mapping.dart';
 import '../player/workout_player.dart';
 import '../theme/tokens.dart';
 import '../workouts/workout.dart';
-import 'training/compact_hud.dart';
 import 'training/hud_data.dart';
+import 'training/hud_layout.dart';
 import 'training/training_hud.dart';
 
-/// The ride: the training overlay on the screen edges, a slim control bar
-/// at the top centre, and a summary with export when the ride ends.
+/// The ride: the training overlay tiles on the screen edges, a slim control
+/// bar at the top centre, and a summary with export when the ride ends.
+/// The rider can drag the tiles around and scale them; that is saved.
 ///
 /// Keys: Space = Pause/Weiter, ↑/↓ = Intensität ±1 %, → = Intervall
-/// überspringen, O = Overlay-Modus (kleines Fenster immer im Vordergrund).
+/// überspringen, O = Overlay-Modus (ganzer Bildschirm, immer im
+/// Vordergrund), T = durchsichtiger Hintergrund im Overlay-Modus.
 class RideScreen extends StatefulWidget {
   const RideScreen({
     super.key,
@@ -70,21 +72,25 @@ class _RideScreenState extends State<RideScreen> {
       Navigator.of(context).pop();
       return;
     }
-    final quit = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Workout beenden?'),
-        content: const Text('Deine bisherige Fahrt wird zusammengefasst.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Weiterfahren'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Beenden'),
-          ),
-        ],
+    // In see-through overlay mode only the tiles take clicks; the dialog
+    // sits in the middle, so the whole window has to take them meanwhile.
+    final quit = await widget.app.overlay.whileCapturingAll(
+      () => showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Workout beenden?'),
+          content: const Text('Deine bisherige Fahrt wird zusammengefasst.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Weiterfahren'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Beenden'),
+            ),
+          ],
+        ),
       ),
     );
     if (quit == true) {
@@ -108,6 +114,10 @@ class _RideScreenState extends State<RideScreen> {
         if (player.state != PlayerState.ready) player.skipSegment();
       case LogicalKeyboardKey.keyO:
         widget.app.overlay.toggle();
+      case LogicalKeyboardKey.keyT when widget.app.overlay.active:
+        widget.app.overlay.setTransparent(
+          !widget.app.overlay.transparent.value,
+        );
       default:
         return KeyEventResult.ignored;
     }
@@ -147,47 +157,26 @@ class _RideScreenState extends State<RideScreen> {
             heartRate: m.heartRate,
             cadence: m.cadence,
           );
-          if (overlay.active) {
-            return Scaffold(
-              body: Focus(
-                autofocus: true,
-                onKeyEvent: _onKey,
-                child: OverlayDragArea(
-                  window: overlay.window,
-                  child: CompactHud(
-                    data: hud,
-                    controls: _CompactControls(
-                      player: player,
-                      overlay: overlay,
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }
+          final layout = widget.app.settings.hud;
           return Scaffold(
+            // See-through overlay: nothing but the tiles is painted.
+            backgroundColor: overlay.seeThrough ? Colors.transparent : null,
             body: Focus(
               autofocus: true,
               onKeyEvent: _onKey,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  TrainingHud(data: hud),
-                  Positioned(
-                    top: KkSpace.l,
-                    left: 0,
-                    right: 0,
-                    child: Center(
-                      child: _ControlBar(
-                        player: player,
-                        overlay: overlay,
-                        onFinish: _confirmFinish,
-                      ),
-                    ),
-                  ),
-                  if (player.state == PlayerState.ready)
-                    Center(child: _StartCard(player: player)),
-                ],
+              child: TrainingHud(
+                data: hud,
+                layout: layout,
+                onTileRects: overlay.active ? overlay.updateTiles : null,
+                controls: _ControlBar(
+                  player: player,
+                  overlay: overlay,
+                  layout: layout,
+                  onFinish: _confirmFinish,
+                ),
+                center: player.state == PlayerState.ready
+                    ? _StartCard(player: player)
+                    : null,
               ),
             ),
           );
@@ -201,21 +190,42 @@ class _ControlBar extends StatelessWidget {
   const _ControlBar({
     required this.player,
     required this.overlay,
+    required this.layout,
     required this.onFinish,
   });
   final WorkoutPlayer player;
   final OverlayController overlay;
+  final HudLayout layout;
   final VoidCallback onFinish;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: layout, builder: (context, _) => _bar());
+
+  Widget _bar() {
     final running = player.state == PlayerState.running;
     final started = player.state != PlayerState.ready;
     final pct = (player.intensity * 100).round();
+    const gap = SizedBox(width: KkSpace.s);
     return HudPanel(
+      padding: const EdgeInsets.symmetric(
+        horizontal: KkSpace.xs,
+        vertical: KkSpace.xs,
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          HudDragArea(
+            layout: layout,
+            tile: HudTile.controls,
+            child: const Tooltip(
+              message: 'Steuerung verschieben',
+              child: Padding(
+                padding: EdgeInsets.all(KkSpace.s),
+                child: Icon(Icons.drag_indicator, color: KkColors.inkFaint),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: running ? 'Pause (Leertaste)' : 'Weiter (Leertaste)',
             onPressed: started ? player.togglePause : null,
@@ -226,7 +236,7 @@ class _ControlBar extends StatelessWidget {
             onPressed: started ? player.skipSegment : null,
             icon: const Icon(Icons.skip_next),
           ),
-          const SizedBox(width: KkSpace.s),
+          gap,
           IconButton(
             tooltip: 'Intensität −1 % (↓)',
             onPressed: () => player.adjustIntensity(-1),
@@ -243,13 +253,75 @@ class _ControlBar extends StatelessWidget {
             onPressed: () => player.adjustIntensity(1),
             icon: const Icon(Icons.add),
           ),
-          const SizedBox(width: KkSpace.s),
-          if (overlay.supported)
+          const _Divider(),
+          Tooltip(
+            message: 'Größe der Anzeigen',
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.format_size,
+                  size: 18,
+                  color: KkColors.inkMuted,
+                ),
+                SizedBox(
+                  width: 120,
+                  height: 40,
+                  child: Slider(
+                    value: layout.scale,
+                    min: HudLayout.minScale,
+                    max: HudLayout.maxScale,
+                    divisions: 20,
+                    label: '${(layout.scale * 100).round()} %',
+                    onChanged: (v) => layout.scale = v,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Kacheln durchsichtiger',
+            onPressed: () => layout.adjustOpacity(-5),
+            icon: const Icon(Icons.opacity, size: 18),
+          ),
+          Text('${(layout.opacity * 100).round()} %', style: KkType.label),
+          IconButton(
+            tooltip: 'Kacheln deckender',
+            onPressed: () => layout.adjustOpacity(5),
+            icon: const Icon(Icons.add, size: 18),
+          ),
+          IconButton(
+            tooltip: 'Kacheln, Größe und Deckkraft zurücksetzen',
+            onPressed: layout.isDefault ? null : layout.reset,
+            icon: const Icon(Icons.restart_alt),
+          ),
+          const _Divider(),
+          if (overlay.supported && !overlay.active)
             IconButton(
-              tooltip: 'Overlay-Modus: kleines Fenster über deinem Video (O)',
+              tooltip: 'Overlay-Modus: Anzeigen über deinem Video (O)',
               onPressed: overlay.enter,
               icon: const Icon(Icons.picture_in_picture_alt),
             ),
+          if (overlay.active) ...[
+            IconButton(
+              tooltip: overlay.transparent.value
+                  ? 'Hintergrund anzeigen, Klicks bleiben in der App (T)'
+                  : 'Hintergrund durchsichtig, Klicks gehen zum Video (T)',
+              isSelected: overlay.transparent.value,
+              onPressed: () =>
+                  overlay.setTransparent(!overlay.transparent.value),
+              icon: const Icon(Icons.layers_clear),
+              selectedIcon: const Icon(
+                Icons.layers_clear,
+                color: KkColors.accent,
+              ),
+            ),
+            IconButton(
+              tooltip: 'Großes Fenster (O)',
+              onPressed: overlay.exit,
+              icon: const Icon(Icons.open_in_full),
+            ),
+          ],
           IconButton(
             tooltip: 'Workout beenden',
             onPressed: onFinish,
@@ -261,49 +333,16 @@ class _ControlBar extends StatelessWidget {
   }
 }
 
-/// Small buttons inside the compact overlay.
-class _CompactControls extends StatelessWidget {
-  const _CompactControls({required this.player, required this.overlay});
-  final WorkoutPlayer player;
-  final OverlayController overlay;
+class _Divider extends StatelessWidget {
+  const _Divider();
 
   @override
-  Widget build(BuildContext context) {
-    final running = player.state == PlayerState.running;
-    const dense = VisualDensity.compact;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton(
-          visualDensity: dense,
-          tooltip: 'Durchsichtiger',
-          onPressed: () => overlay.adjustOpacity(-5),
-          icon: const Icon(Icons.remove, size: 18),
-        ),
-        Text('${(overlay.opacity * 100).round()} %', style: KkType.label),
-        IconButton(
-          visualDensity: dense,
-          tooltip: 'Deckender',
-          onPressed: () => overlay.adjustOpacity(5),
-          icon: const Icon(Icons.add, size: 18),
-        ),
-        IconButton(
-          visualDensity: dense,
-          tooltip: running ? 'Pause' : 'Weiter',
-          onPressed: player.state == PlayerState.ready
-              ? player.start
-              : player.togglePause,
-          icon: Icon(running ? Icons.pause : Icons.play_arrow, size: 20),
-        ),
-        IconButton(
-          visualDensity: dense,
-          tooltip: 'Großes Fenster (O)',
-          onPressed: overlay.exit,
-          icon: const Icon(Icons.open_in_full, size: 18),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    width: 1,
+    height: 24,
+    margin: const EdgeInsets.symmetric(horizontal: KkSpace.s),
+    color: KkColors.line,
+  );
 }
 
 class _StartCard extends StatelessWidget {

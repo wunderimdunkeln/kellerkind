@@ -1,77 +1,348 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/tokens.dart';
 import 'hud_data.dart';
+import 'hud_layout.dart';
 import 'workout_profile.dart';
 
-/// The in-ride overlay. Everything sits on the edges of the screen so the
-/// middle stays free for a video playing behind the app:
+/// The in-ride overlay: separate tiles that keep the middle of the screen
+/// free for a video playing behind the app. By default:
 ///
 ///  * top left: current interval and its countdown, plus what comes next
+///  * top centre: [controls], if given
 ///  * top right: total time and progress
-///  * bottom: one band with power/target, heart rate, cadence and the
-///    workout profile
-///  * above the band on the left: the coach cue, only while one is active
+///  * bottom row: power/target, heart rate, cadence and the workout profile
+///  * above the bottom row on the left: the coach cue, only while one is
+///    active
+///
+/// With a [layout] the rider can drag every tile somewhere else and scale
+/// them all; the layout remembers that. Without one the tiles stay at their
+/// default places (design previews).
 ///
 /// The HUD paints no background of its own; put it in a [Stack] above the
 /// video (or pass [background]).
-class TrainingHud extends StatelessWidget {
+class TrainingHud extends StatefulWidget {
   const TrainingHud({
     super.key,
     required this.data,
     this.background,
-    this.panelOpacity = 0.92,
+    this.panelOpacity = HudLayout.defaultOpacity,
+    this.layout,
+    this.controls,
+    this.center,
+    this.onTileRects,
   });
 
   final TrainingHudData data;
   final Widget? background;
 
-  /// Opacity of the white panels, 0..1. Lower values let more video through.
+  /// Opacity of the white panels, 0..1, when there is no [layout].
   final double panelOpacity;
+
+  /// Movable tiles, size and opacity. Null: fixed default layout.
+  final HudLayout? layout;
+
+  /// Buttons for the ride, shown as their own tile.
+  final Widget? controls;
+
+  /// Shown in the middle of the screen (the start card).
+  final Widget? center;
+
+  /// Called after layout with where the visible tiles are, in the HUD's
+  /// coordinates. Overlay mode uses it to let clicks through elsewhere.
+  final ValueChanged<List<Rect>>? onTileRects;
+
+  @override
+  State<TrainingHud> createState() => _TrainingHudState();
+}
+
+class _TrainingHudState extends State<TrainingHud> {
+  /// Used when the widget has no layout of its own.
+  final HudLayout _fixed = HudLayout();
+  List<Rect>? _reported;
+
+  HudLayout get _layout => widget.layout ?? _fixed;
+
+  @override
+  void dispose() {
+    _fixed.dispose();
+    super.dispose();
+  }
+
+  void _report() {
+    final cb = widget.onTileRects;
+    if (cb == null || !mounted) return;
+    final rects = [
+      for (final r in _layout.rects.values)
+        if (!r.isEmpty) r,
+    ];
+    if (_reported != null && listEquals(rects, _reported)) return;
+    _reported = rects;
+    cb(rects);
+  }
 
   @override
   Widget build(BuildContext context) {
-    const edge = KkSpace.l;
+    if (widget.layout == null) return _build(context);
+    return ListenableBuilder(
+      listenable: widget.layout!,
+      builder: (context, _) => _build(context),
+    );
+  }
+
+  Widget _build(BuildContext context) {
+    final layout = _layout;
+    final movable = widget.layout != null;
+    final opacity = movable ? layout.opacity : widget.panelOpacity;
+    final data = widget.data;
+    if (widget.onTileRects != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _report());
+    }
+
+    // Only the information scales; buttons keep their size.
+    Widget tile(HudTile id, Widget child) => LayoutId(
+      id: id,
+      child: Transform.scale(
+        scale: id.scales ? layout.scale : 1,
+        alignment: Alignment.topLeft,
+        child: movable && id.movable && id != HudTile.controls
+            ? HudDragArea(layout: layout, tile: id, child: child)
+            : child,
+      ),
+    );
+
     return DefaultTextStyle(
       style: KkType.body,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          ?background,
-          Positioned(
-            top: edge,
-            left: edge,
-            child: _IntervalPanel(data: data, opacity: panelOpacity),
-          ),
-          Positioned(
-            top: edge,
-            right: edge,
-            child: _TotalPanel(data: data, opacity: panelOpacity),
-          ),
-          Positioned(
-            left: edge,
-            right: edge,
-            bottom: edge,
-            child: _BottomBand(data: data, opacity: panelOpacity),
-          ),
-          Positioned(
-            left: edge,
-            bottom: edge + _BottomBand.height + KkSpace.s,
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              child: data.cue == null
-                  ? const SizedBox.shrink()
-                  : CuePanel(
-                      key: ValueKey(data.cue),
-                      text: data.cue!,
-                      opacity: panelOpacity,
+          ?widget.background,
+          CustomMultiChildLayout(
+            delegate: _HudLayoutDelegate(layout),
+            children: [
+              tile(
+                HudTile.interval,
+                _IntervalPanel(data: data, opacity: opacity),
+              ),
+              tile(HudTile.total, _TotalPanel(data: data, opacity: opacity)),
+              tile(
+                HudTile.power,
+                HudPanel(
+                  opacity: opacity,
+                  padding: EdgeInsets.zero,
+                  child: SizedBox(
+                    height: _bandHeight,
+                    child: _PowerTile(data: data),
+                  ),
+                ),
+              ),
+              tile(
+                HudTile.heartRate,
+                HudPanel(
+                  opacity: opacity,
+                  padding: EdgeInsets.zero,
+                  child: SizedBox(
+                    height: _bandHeight,
+                    child: _MetricTile(
+                      label: 'Puls',
+                      value: data.heartRate?.toString(),
+                      unit: 'bpm',
                     ),
-            ),
+                  ),
+                ),
+              ),
+              tile(
+                HudTile.cadence,
+                HudPanel(
+                  opacity: opacity,
+                  padding: EdgeInsets.zero,
+                  child: SizedBox(
+                    height: _bandHeight,
+                    child: _MetricTile(
+                      label: 'Trittfrequenz',
+                      value: data.cadence?.round().toString(),
+                      unit: 'rpm',
+                    ),
+                  ),
+                ),
+              ),
+              tile(
+                HudTile.profile,
+                HudPanel(
+                  opacity: opacity,
+                  padding: const EdgeInsets.fromLTRB(
+                    KkSpace.m,
+                    KkSpace.m,
+                    KkSpace.m,
+                    0,
+                  ),
+                  child: SizedBox(
+                    height: _bandHeight - KkSpace.m,
+                    child: WorkoutProfile(
+                      segments: data.segments,
+                      progress: data.progress,
+                    ),
+                  ),
+                ),
+              ),
+              tile(
+                HudTile.cue,
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  child: data.cue == null
+                      ? const SizedBox.shrink()
+                      : CuePanel(
+                          key: ValueKey(data.cue),
+                          text: data.cue!,
+                          opacity: opacity,
+                        ),
+                ),
+              ),
+              if (widget.controls != null)
+                tile(HudTile.controls, widget.controls!),
+              if (widget.center != null) tile(HudTile.start, widget.center!),
+            ],
           ),
         ],
       ),
     );
   }
+}
+
+/// Inner height of the bottom-row tiles (without their border).
+const double _bandHeight = 118;
+
+/// Puts the tiles at their saved places, or the default ones, keeps them on
+/// screen and records where they ended up in [HudLayout.rects].
+class _HudLayoutDelegate extends MultiChildLayoutDelegate {
+  _HudLayoutDelegate(this.layout);
+
+  final HudLayout layout;
+
+  @override
+  void performLayout(Size size) {
+    final s = layout.scale;
+    const gap = KkSpace.s;
+    double f(HudTile t) => t.scales ? s : 1;
+    final edge = KkSpace.l * s;
+    final sizes = <HudTile, Size>{};
+    Size measure(HudTile t, BoxConstraints c) =>
+        sizes[t] = layoutChild(t, c) * f(t);
+
+    final loose = BoxConstraints.loose(size / s);
+    for (final t in [
+      HudTile.interval,
+      HudTile.total,
+      HudTile.power,
+      HudTile.heartRate,
+      HudTile.cadence,
+      HudTile.cue,
+      HudTile.controls,
+      HudTile.start,
+    ]) {
+      if (hasChild(t)) {
+        measure(t, BoxConstraints.loose(size / f(t)));
+      }
+    }
+    // The profile fills the rest of the bottom row (at least 240 wide).
+    final rowWidth = [
+      HudTile.power,
+      HudTile.heartRate,
+      HudTile.cadence,
+    ].fold(0.0, (w, t) => w + sizes[t]!.width + gap * s);
+    final profileWidth = ((size.width - 2 * edge - rowWidth) / s).clamp(
+      240.0,
+      size.width / s,
+    );
+    measure(
+      HudTile.profile,
+      BoxConstraints.tightFor(width: profileWidth).enforce(loose),
+    );
+
+    // Default places.
+    final defaults = <HudTile, Offset>{};
+    final bottom = size.height - edge;
+    defaults[HudTile.interval] = Offset(edge, edge);
+    defaults[HudTile.total] = Offset(
+      size.width - edge - sizes[HudTile.total]!.width,
+      edge,
+    );
+    var x = edge;
+    for (final t in [
+      HudTile.power,
+      HudTile.heartRate,
+      HudTile.cadence,
+      HudTile.profile,
+    ]) {
+      defaults[t] = Offset(x, bottom - sizes[t]!.height);
+      x += sizes[t]!.width + gap * s;
+    }
+    defaults[HudTile.cue] = Offset(
+      edge,
+      defaults[HudTile.power]!.dy - gap * s - sizes[HudTile.cue]!.height,
+    );
+    if (sizes[HudTile.controls] case final c?) {
+      defaults[HudTile.controls] = Offset((size.width - c.width) / 2, edge);
+    }
+    if (sizes[HudTile.start] case final c?) {
+      defaults[HudTile.start] = Offset(
+        (size.width - c.width) / 2,
+        (size.height - c.height) / 2,
+      );
+    }
+
+    layout.area = size;
+    layout.rects.clear();
+    for (final MapEntry(key: t, value: tileSize) in sizes.entries) {
+      final saved = layout.positionOf(t);
+      var p = saved == null
+          ? defaults[t]!
+          : Offset(saved.dx * size.width, saved.dy * size.height);
+      p = Offset(
+        p.dx.clamp(0.0, (size.width - tileSize.width).clamp(0.0, size.width)),
+        p.dy.clamp(
+          0.0,
+          (size.height - tileSize.height).clamp(0.0, size.height),
+        ),
+      );
+      positionChild(t, p);
+      layout.rects[t] = p & tileSize;
+    }
+  }
+
+  @override
+  bool shouldRelayout(_HudLayoutDelegate oldDelegate) => true;
+}
+
+/// Lets the rider drag [tile] by this area. Put it around a whole tile, or
+/// around a handle inside one (the control bar, whose buttons and slider
+/// need the mouse themselves).
+class HudDragArea extends StatelessWidget {
+  const HudDragArea({
+    super.key,
+    required this.layout,
+    required this.tile,
+    required this.child,
+  });
+
+  final HudLayout layout;
+  final HudTile tile;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    cursor: SystemMouseCursors.move,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      // The tile is scaled; the delta arrives in its unscaled coordinates.
+      onPanUpdate: (d) =>
+          layout.moveBy(tile, d.delta * (tile.scales ? layout.scale : 1)),
+      onPanEnd: (_) => layout.commit(),
+      onPanCancel: layout.commit,
+      child: child,
+    ),
+  );
 }
 
 /// Flat white panel with a hairline border and square corners: the basic
@@ -280,58 +551,6 @@ class _Bar extends StatelessWidget {
             child: const ColoredBox(color: KkColors.accent),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _BottomBand extends StatelessWidget {
-  const _BottomBand({required this.data, required this.opacity});
-  final TrainingHudData data;
-  final double opacity;
-
-  static const double height = 120;
-
-  @override
-  Widget build(BuildContext context) {
-    return HudPanel(
-      opacity: opacity,
-      padding: EdgeInsets.zero,
-      child: SizedBox(
-        height: height - 2,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _PowerTile(data: data),
-            const VerticalDivider(width: 1, color: KkColors.line),
-            _MetricTile(
-              label: 'Puls',
-              value: data.heartRate?.toString(),
-              unit: 'bpm',
-            ),
-            const VerticalDivider(width: 1, color: KkColors.line),
-            _MetricTile(
-              label: 'Trittfrequenz',
-              value: data.cadence?.round().toString(),
-              unit: 'rpm',
-            ),
-            const VerticalDivider(width: 1, color: KkColors.line),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  KkSpace.m,
-                  KkSpace.m,
-                  KkSpace.m,
-                  0,
-                ),
-                child: WorkoutProfile(
-                  segments: data.segments,
-                  progress: data.progress,
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
