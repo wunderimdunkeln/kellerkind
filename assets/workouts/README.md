@@ -2,10 +2,10 @@
 
 | Datei | Quelle | Workouts | Lizenz |
 |---|---|---|---|
-| `kellerkind.json` | eigene Klassiker mit handgeschriebenen Hinweisen | 15 | Projektlizenz |
-| `domestique.json` | [Domestique](https://github.com/platypus45/domestique), Stand `7c8d54f` | 1.549 | Apache-2.0, siehe `licenses/` |
-| `cyclingintervals.json` | Strukturen nach [cyclingintervals.com](https://cyclingintervals.com), Texte eigen | 46 | keine Lizenz angegeben |
-| `vekta.json` | Strukturen nach der [Vekta Workout Library](https://joinvekta.com/workout-library), Texte eigen | 54 | keine Lizenz angegeben |
+| `kellerkind.json` | eigene Klassiker mit handgeschriebenen Hinweisen | 49 | Projektlizenz |
+| `domestique.json` | [Domestique](https://github.com/platypus45/domestique), Stand `7c8d54f` | 1.122 | Apache-2.0, siehe `licenses/` |
+| `cyclingintervals.json` | Strukturen nach [cyclingintervals.com](https://cyclingintervals.com), Texte eigen | 45 | keine Lizenz angegeben |
+| `vekta.json` | Strukturen nach der [Vekta Workout Library](https://joinvekta.com/workout-library), Texte eigen | 53 | keine Lizenz angegeben |
 
 Die Dart-Seite liegt in `lib/workouts/` (`Workout`, `WorkoutLibrary.load()`).
 
@@ -49,17 +49,33 @@ Eine Datei pro Quelle:
 
 ## Neu erzeugen
 
+Die Reihenfolge zählt: spätere Quellen lassen Dubletten früherer weg
+(eigene Workouts gewinnen, dann Cycling Intervals und Vekta, dann Domestique).
+
 ```
 python3 -I tools/kellerkind_workouts.py
-git clone --depth 1 https://github.com/platypus45/domestique /tmp/domestique
-python3 -I tools/import_domestique.py /tmp/domestique/src/workouts
 python3 -I tools/extra_workouts.py
+git clone https://github.com/platypus45/domestique /tmp/domestique
+git -C /tmp/domestique checkout 7c8d54f
+python3 -I tools/import_domestique.py /tmp/domestique/src/workouts
 ```
 
-Der Import bestimmt die Kategorie aus der Intervallstruktur, entfernt
-Dubletten (gleiche Kategorie, gleicher Hauptteil, Dauer auf 5 Minuten
-gerundet), verwirft FTP-Tests (dafür gibt es eigene) sowie ungültige Dateien
-und erzeugt deutsche Namen, Beschreibungen und Hinweise.
+Der Import bestimmt die Kategorie aus der Intervallstruktur, verwirft
+FTP-Tests (dafür gibt es eigene) sowie ungültige Dateien und erzeugt deutsche
+Namen, Beschreibungen und Hinweise. Außerdem räumt er auf:
+
+- **Dubletten** (`workoutlib.is_duplicate`): gleicher Hauptteil (Dauer je
+  Segment ±10 %, Leistung ±3 % FTP) bei höchstens 10 Minuten Unterschied in
+  der Gesamtdauer, oder ein fast gleicher Leistungsverlauf (im Mittel unter
+  2,5 % FTP Abstand, höchstens 5 Minuten Unterschied). Das gilt auch über
+  Quellen hinweg.
+- **Unter 20 Minuten**: meist nur Auf- und Abwärmen, entfällt.
+- **Gleichmäßige Grundlagen- und Regenerationsfahrten** ohne Intervalle
+  gibt es nur noch im Raster 30, 45, 60, 75, 90, 105, 120, 150, 180, 210 und
+  240 Minuten (Regeneration 20 bis 60 Minuten), je eine lockere und eine
+  zügige Variante.
+
+Was dabei wegfällt, steht mit Grund in `tools/domestique_removed.tsv`.
 
 ## Geprüfte Quellen
 

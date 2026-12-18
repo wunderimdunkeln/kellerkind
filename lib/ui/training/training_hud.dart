@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,6 +34,7 @@ class TrainingHud extends StatefulWidget {
     this.controls,
     this.center,
     this.onTileRects,
+    this.autoHideControls = false,
   });
 
   final TrainingHudData data;
@@ -53,6 +56,16 @@ class TrainingHud extends StatefulWidget {
   /// coordinates. Overlay mode uses it to let clicks through elsewhere.
   final ValueChanged<List<Rect>>? onTileRects;
 
+  /// Hides [controls] until the mouse comes to the top edge of the screen
+  /// or to the place where the bar sits (it can be moved anywhere).
+  final bool autoHideControls;
+
+  /// Height of the strip along the top edge that brings the controls up.
+  static const double revealStrip = 6;
+
+  /// How long the controls stay after the mouse has left them.
+  static const Duration hideDelay = Duration(milliseconds: 1500);
+
   @override
   State<TrainingHud> createState() => _TrainingHudState();
 }
@@ -62,10 +75,28 @@ class _TrainingHudState extends State<TrainingHud> {
   final HudLayout _fixed = HudLayout();
   List<Rect>? _reported;
 
+  bool _controlsShown = false;
+  Timer? _hideTimer;
+
   HudLayout get _layout => widget.layout ?? _fixed;
+
+  bool get _controlsVisible => !widget.autoHideControls || _controlsShown;
+
+  void _showControls() {
+    _hideTimer?.cancel();
+    if (!_controlsShown) setState(() => _controlsShown = true);
+  }
+
+  void _hideControlsSoon() {
+    _hideTimer?.cancel();
+    _hideTimer = Timer(TrainingHud.hideDelay, () {
+      if (mounted) setState(() => _controlsShown = false);
+    });
+  }
 
   @override
   void dispose() {
+    _hideTimer?.cancel();
     _fixed.dispose();
     super.dispose();
   }
@@ -76,6 +107,11 @@ class _TrainingHudState extends State<TrainingHud> {
     final rects = [
       for (final r in _layout.rects.values)
         if (!r.isEmpty) r,
+      // The strip that brings the hidden controls up has to see the mouse,
+      // also in see-through overlay mode. The hidden bar itself stays in
+      // the list, so the mouse can find it where it was moved to.
+      if (widget.autoHideControls && widget.controls != null)
+        Rect.fromLTWH(0, 0, _layout.area.width, TrainingHud.revealStrip),
     ];
     if (_reported != null && listEquals(rects, _reported)) return;
     _reported = rects;
@@ -129,10 +165,39 @@ class _TrainingHudState extends State<TrainingHud> {
                       .entries)
                 tile(key, value),
               if (widget.controls != null)
-                tile(HudTile.controls, widget.controls!),
+                tile(
+                  HudTile.controls,
+                  widget.autoHideControls
+                      ? MouseRegion(
+                          onEnter: (_) => _showControls(),
+                          onHover: (_) => _showControls(),
+                          onExit: (_) => _hideControlsSoon(),
+                          child: AnimatedOpacity(
+                            opacity: _controlsVisible ? 1 : 0,
+                            duration: const Duration(milliseconds: 150),
+                            child: IgnorePointer(
+                              ignoring: !_controlsVisible,
+                              child: widget.controls,
+                            ),
+                          ),
+                        )
+                      : widget.controls!,
+                ),
               if (widget.center != null) tile(HudTile.start, widget.center!),
             ],
           ),
+          if (widget.autoHideControls && widget.controls != null)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: TrainingHud.revealStrip,
+              child: MouseRegion(
+                onEnter: (_) => _showControls(),
+                onExit: (_) => _hideControlsSoon(),
+                child: const SizedBox.expand(),
+              ),
+            ),
         ],
       ),
     );

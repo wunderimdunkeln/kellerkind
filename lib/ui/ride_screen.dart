@@ -197,6 +197,9 @@ class _RideScreenState extends State<RideScreen> {
                 data: hud,
                 layout: layout,
                 onTileRects: overlay.active ? overlay.updateTiles : null,
+                // The bar only comes up at the top edge (or where the
+                // rider moved it); before the start it stays visible.
+                autoHideControls: player.state != PlayerState.ready,
                 controls: _ControlBar(
                   player: player,
                   overlay: overlay,

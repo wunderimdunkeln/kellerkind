@@ -12,6 +12,12 @@ Was passiert:
 - deutsche Namen, Beschreibungen und Texthinweise erzeugen
 - FTP-Tests werden nicht übernommen: Kellerkind hat eigene (kellerkind.json)
 - englische Original-Textevents werden verworfen
+- Dubletten eigener, Cycling-Intervals- und Vekta-Workouts entfallen
+  (workoutlib.is_duplicate), ebenso Workouts unter 20 Minuten
+- gleichmäßige Grundlagen- und Regenerationsfahrten werden ausgedünnt: je
+  Intensität nur noch eine Fahrt pro Rasterlänge (STEADY_GRID)
+
+Was wegfällt, steht mit Grund in tools/domestique_removed.tsv.
 """
 from __future__ import annotations
 
@@ -190,6 +196,56 @@ def structure(segs: list[dict], cat: str) -> tuple[str, str]:
     return "Mix", f"{len(durs)} Intervalle bei {rng}, zusammen {wl.fmt_dur(hard)}"
 
 
+MIN_DURATION_SEC = 20 * 60
+# Rasterlängen in Minuten für gleichmäßige Fahrten ohne Intervalle
+STEADY_GRID = {
+    "recovery": [20, 30, 45, 60],
+    "endurance": [30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240],
+}
+STEADY_TOLERANCE_MIN = 7
+
+
+def is_steady(w: dict) -> bool:
+    return w["category"] in STEADY_GRID and all(
+        (wl.seg_avg(s) or 0.6) <= 0.78 for s in w["segments"])
+
+
+def steady_band(w: dict) -> str:
+    """Intensitätsstufe einer gleichmäßigen Fahrt (Schnitt ohne Auf-/Abwärmen)."""
+    segs = [s for s in w["segments"] if s["kind"] not in ("warmup", "cooldown")] or w["segments"]
+    t = sum(s["durationSec"] for s in segs)
+    avg = sum(s["durationSec"] * (wl.seg_avg(s) or 0.6) for s in segs) / t
+    if w["category"] == "recovery":
+        return "recovery"
+    return "endurance-locker" if avg < 0.66 else "endurance-zuegig"
+
+
+def thin_steady(out: list[dict], removed: list[tuple]) -> list[dict]:
+    keep_ids: set[str] = set()
+    groups: dict[str, list[dict]] = {}
+    for w in out:
+        if is_steady(w):
+            groups.setdefault(steady_band(w), []).append(w)
+    for band, ws in groups.items():
+        grid = STEADY_GRID["recovery" if band == "recovery" else "endurance"]
+        for g in grid:
+            near = [w for w in ws if abs(w["durationSec"] / 60 - g) <= STEADY_TOLERANCE_MIN]
+            if near:
+                keep_ids.add(min(near, key=lambda w: (abs(w["durationSec"] / 60 - g), w["id"]))["id"])
+    res = []
+    for w in out:
+        if is_steady(w) and w["id"] not in keep_ids:
+            removed.append((w["id"], w["name"], "gleichmäßige Fahrt außerhalb des Längenrasters", ""))
+        else:
+            res.append(w)
+    return res
+
+
+def load_other(name: str) -> list[dict]:
+    path = ROOT / "assets" / "workouts" / name
+    return json.loads(path.read_text(encoding="utf-8"))["workouts"] if path.exists() else []
+
+
 def slug(s: str) -> str:
     s = s.lower().replace("×", "x").replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
@@ -201,6 +257,9 @@ def main() -> int:
     stats = Counter()
     seen: set[str] = set()
     out = []
+    removed: list[tuple] = []
+    index = wl.DupIndex(load_other("kellerkind.json") + load_other("cyclingintervals.json")
+                        + load_other("vekta.json"))
     for p in files:
         stats["gelesen"] += 1
         if p.stem.startswith("ftp_test") or "ramp_test" in p.stem:
@@ -236,11 +295,26 @@ def main() -> int:
             "segments": [wl.round_seg(s) for s in segs],
             "sourceFile": p.name,
         }
+        if total < MIN_DURATION_SEC:
+            stats["unter 20 Minuten"] += 1
+            removed.append((w["id"], name, "kürzer als 20 Minuten", ""))
+            continue
+        dup = index.find(w)
+        if dup:
+            stats["Dublette (Struktur)"] += 1
+            removed.append((w["id"], name, "Dublette", f"{dup['id']} ({dup['name']})"))
+            continue
+        index.add(w)
         w["description"] = wl.describe(w)
         w["cues"] = wl.make_cues(w)
         del w["structure"]
         out.append(w)
-        stats["übernommen"] += 1
+    n = len(out)
+    out = thin_steady(out, removed)
+    stats["Grundlage ausgedünnt"] += n - len(out)
+    stats["übernommen"] = len(out)
+    (ROOT / "tools" / "domestique_removed.tsv").write_text(
+        "id\tname\tgrund\twie\n" + "".join("\t".join(r) + "\n" for r in removed), encoding="utf-8")
     ids = Counter(w["id"] for w in out)
     assert max(ids.values()) == 1, [k for k, v in ids.items() if v > 1][:5]
     order = list(wl.CATEGORIES)

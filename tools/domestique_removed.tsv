@@ -1,0 +1,455 @@
+id	name	grund	wie
+dq-anaerobic-mix-58	Anaerob Mix (58 min)	Dublette	dq-anaerobic-mix-55 (Anaerob Mix (55 min))
+dq-sprint-30-s-20	Sprint 30 s (20 min)	kürzer als 20 Minuten	
+dq-anaerobic-6x1-min-45	Anaerob 6×1 min (45 min)	Dublette	dq-anaerobic-6x1-min-39 (Anaerob 6×1 min (39 min))
+dq-anaerobic-6x30-s-35	Anaerob 6×30 s (35 min)	Dublette	dq-anaerobic-6x30-s-31 (Anaerob 6×30 s (31 min))
+dq-anaerobic-6x30-s-40	Anaerob 6×30 s (40 min)	Dublette	dq-anaerobic-6x30-s-31 (Anaerob 6×30 s (31 min))
+dq-anaerobic-6x30-s-50	Anaerob 6×30 s (50 min)	Dublette	dq-anaerobic-6x30-s-45 (Anaerob 6×30 s (45 min))
+dq-anaerobic-6x45-s-45	Anaerob 6×45 s (45 min)	Dublette	dq-anaerobic-6x45-s-38 (Anaerob 6×45 s (38 min))
+dq-anaerobic-8x30-s-40	Anaerob 8×30 s (40 min)	Dublette	dq-anaerobic-8x30-s-35 (Anaerob 8×30 s (35 min))
+dq-anaerobic-8x30-s-45	Anaerob 8×30 s (45 min)	Dublette	dq-anaerobic-8x30-s-35 (Anaerob 8×30 s (35 min))
+dq-anaerobic-8x45-s-45	Anaerob 8×45 s (45 min)	Dublette	dq-anaerobic-8x45-s-39 (Anaerob 8×45 s (39 min))
+dq-threshold-10x30-s-105	Schwelle 10×30 s (105 min)	Dublette	dq-threshold-10x30-s-100 (Schwelle 10×30 s (100 min))
+dq-threshold-10x30-s-70	Schwelle 10×30 s (70 min)	Dublette	dq-threshold-10x30-s-60 (Schwelle 10×30 s (60 min))
+dq-threshold-10x30-s-80	Schwelle 10×30 s (80 min)	Dublette	dq-threshold-10x30-s-75 (Schwelle 10×30 s (75 min))
+dq-threshold-10x30-s-90	Schwelle 10×30 s (90 min)	Dublette	dq-threshold-10x30-s-100 (Schwelle 10×30 s (100 min))
+dq-vo2max-pyramide-17	VO2max Pyramide (17 min)	kürzer als 20 Minuten	
+dq-vo2max-pyramide-20	VO2max Pyramide (20 min)	kürzer als 20 Minuten	
+dq-tempo-3x6-min-105	Tempo 3×6 min (105 min)	Dublette	dq-tempo-2x8-min-105 (Tempo 2×8 min (105 min))
+dq-tempo-3x6-min-120	Tempo 3×6 min (120 min)	Dublette	dq-tempo-2x8-min-120 (Tempo 2×8 min (120 min))
+dq-tempo-3x6-min-150	Tempo 3×6 min (150 min)	Dublette	dq-tempo-2x8-min-150 (Tempo 2×8 min (150 min))
+dq-sweetspot-5x1-min-100	Sweet Spot 5×1 min (100 min)	Dublette	dq-threshold-10x30-s-100 (Schwelle 10×30 s (100 min))
+dq-sweetspot-5x1-min-120	Sweet Spot 5×1 min (120 min)	Dublette	dq-threshold-10x30-s-120 (Schwelle 10×30 s (120 min))
+dq-sweetspot-5x1-min-135	Sweet Spot 5×1 min (135 min)	Dublette	dq-threshold-10x30-s-135 (Schwelle 10×30 s (135 min))
+dq-sweetspot-5x1-min-150	Sweet Spot 5×1 min (150 min)	Dublette	dq-threshold-10x30-s-150 (Schwelle 10×30 s (150 min))
+dq-sweetspot-5x1-min-180	Sweet Spot 5×1 min (180 min)	Dublette	dq-threshold-10x30-s-180 (Schwelle 10×30 s (180 min))
+dq-sweetspot-5x1-min-70	Sweet Spot 5×1 min (70 min)	Dublette	dq-sweetspot-5x1-min-60 (Sweet Spot 5×1 min (60 min))
+dq-sweetspot-5x1-min-75	Sweet Spot 5×1 min (75 min)	Dublette	dq-tempo-5x1-min-75 (Tempo 5×1 min (75 min))
+dq-sweetspot-5x1-min-90	Sweet Spot 5×1 min (90 min)	Dublette	dq-sweetspot-5x1-min-80 (Sweet Spot 5×1 min (80 min))
+dq-tempo-6x1-min-100	Tempo 6×1 min (100 min)	Dublette	dq-threshold-10x30-s-100 (Schwelle 10×30 s (100 min))
+dq-tempo-6x1-min-105	Tempo 6×1 min (105 min)	Dublette	dq-sweetspot-5x1-min-105 (Sweet Spot 5×1 min (105 min))
+dq-tempo-6x1-min-120	Tempo 6×1 min (120 min)	Dublette	dq-threshold-10x30-s-120 (Schwelle 10×30 s (120 min))
+dq-tempo-6x1-min-135	Tempo 6×1 min (135 min)	Dublette	dq-threshold-10x30-s-135 (Schwelle 10×30 s (135 min))
+dq-tempo-6x1-min-150	Tempo 6×1 min (150 min)	Dublette	dq-threshold-10x30-s-150 (Schwelle 10×30 s (150 min))
+dq-tempo-6x1-min-180	Tempo 6×1 min (180 min)	Dublette	dq-threshold-10x30-s-180 (Schwelle 10×30 s (180 min))
+dq-tempo-6x1-min-60	Tempo 6×1 min (60 min)	Dublette	dq-sweetspot-5x1-min-60 (Sweet Spot 5×1 min (60 min))
+dq-tempo-6x1-min-75	Tempo 6×1 min (75 min)	Dublette	dq-tempo-5x1-min-75 (Tempo 5×1 min (75 min))
+dq-tempo-6x1-min-80	Tempo 6×1 min (80 min)	Dublette	dq-sweetspot-5x1-min-80 (Sweet Spot 5×1 min (80 min))
+dq-tempo-6x45-s-100	Tempo 6×45 s (100 min)	Dublette	dq-threshold-10x30-s-100 (Schwelle 10×30 s (100 min))
+dq-tempo-6x45-s-105	Tempo 6×45 s (105 min)	Dublette	dq-sweetspot-5x1-min-105 (Sweet Spot 5×1 min (105 min))
+dq-tempo-6x45-s-120	Tempo 6×45 s (120 min)	Dublette	dq-threshold-10x30-s-120 (Schwelle 10×30 s (120 min))
+dq-tempo-6x45-s-135	Tempo 6×45 s (135 min)	Dublette	dq-threshold-10x30-s-135 (Schwelle 10×30 s (135 min))
+dq-tempo-6x45-s-150	Tempo 6×45 s (150 min)	Dublette	dq-threshold-10x30-s-150 (Schwelle 10×30 s (150 min))
+dq-tempo-6x45-s-180	Tempo 6×45 s (180 min)	Dublette	dq-threshold-10x30-s-180 (Schwelle 10×30 s (180 min))
+dq-tempo-6x45-s-60	Tempo 6×45 s (60 min)	Dublette	dq-tempo-6x1-min-70 (Tempo 6×1 min (70 min))
+dq-tempo-6x45-s-70	Tempo 6×45 s (70 min)	Dublette	dq-tempo-6x1-min-70 (Tempo 6×1 min (70 min))
+dq-tempo-6x45-s-75	Tempo 6×45 s (75 min)	Dublette	dq-tempo-6x1-min-70 (Tempo 6×1 min (70 min))
+dq-tempo-6x45-s-80	Tempo 6×45 s (80 min)	Dublette	dq-sweetspot-5x1-min-80 (Sweet Spot 5×1 min (80 min))
+dq-tempo-6x45-s-90	Tempo 6×45 s (90 min)	Dublette	dq-tempo-6x1-min-90 (Tempo 6×1 min (90 min))
+dq-sweetspot-8x45-s-100	Sweet Spot 8×45 s (100 min)	Dublette	dq-threshold-10x30-s-100 (Schwelle 10×30 s (100 min))
+dq-sweetspot-8x45-s-105	Sweet Spot 8×45 s (105 min)	Dublette	dq-sweetspot-5x1-min-105 (Sweet Spot 5×1 min (105 min))
+dq-sweetspot-8x45-s-120	Sweet Spot 8×45 s (120 min)	Dublette	dq-threshold-10x30-s-120 (Schwelle 10×30 s (120 min))
+dq-sweetspot-8x45-s-135	Sweet Spot 8×45 s (135 min)	Dublette	dq-threshold-10x30-s-135 (Schwelle 10×30 s (135 min))
+dq-sweetspot-8x45-s-150	Sweet Spot 8×45 s (150 min)	Dublette	dq-threshold-10x30-s-150 (Schwelle 10×30 s (150 min))
+dq-sweetspot-8x45-s-180	Sweet Spot 8×45 s (180 min)	Dublette	dq-threshold-10x30-s-180 (Schwelle 10×30 s (180 min))
+dq-sweetspot-8x45-s-70	Sweet Spot 8×45 s (70 min)	Dublette	dq-sweetspot-8x45-s-60 (Sweet Spot 8×45 s (60 min))
+dq-sweetspot-8x45-s-80	Sweet Spot 8×45 s (80 min)	Dublette	dq-sweetspot-8x45-s-75 (Sweet Spot 8×45 s (75 min))
+dq-sweetspot-8x45-s-90	Sweet Spot 8×45 s (90 min)	Dublette	dq-tempo-6x1-min-90 (Tempo 6×1 min (90 min))
+dq-recovery-50-15	Regeneration 50 % (15 min)	kürzer als 20 Minuten	
+dq-recovery-52-15	Regeneration 52 % (15 min)	kürzer als 20 Minuten	
+dq-recovery-54-18	Regeneration 54 % (18 min)	kürzer als 20 Minuten	
+dq-recovery-55-20	Regeneration 55 % (20 min)	Dublette	dq-recovery-50-20 (Regeneration 50 % (20 min))
+dq-recovery-55-15	Regeneration 55 % (15 min)	kürzer als 20 Minuten	
+dq-endurance-58-19	Grundlage 58 % (19 min)	kürzer als 20 Minuten	
+dq-recovery-45-18	Regeneration 45 % (18 min)	kürzer als 20 Minuten	
+dq-endurance-57-15	Grundlage 57 % (15 min)	kürzer als 20 Minuten	
+dq-endurance-65-19	Grundlage 65 % (19 min)	kürzer als 20 Minuten	
+dq-endurance-65-85	Grundlage 65 % (85 min)	Dublette	dq-endurance-65-82 (Grundlage 65 % (82 min))
+dq-endurance-62-105	Grundlage 62 % (105 min)	Dublette	dq-endurance-62-100 (Grundlage 62 % (100 min))
+dq-endurance-62-65	Grundlage 62 % (65 min)	Dublette	dq-endurance-62-60 (Grundlage 62 % (60 min))
+dq-endurance-62-75	Grundlage 62 % (75 min)	Dublette	dq-endurance-62-70 (Grundlage 62 % (70 min))
+dq-endurance-62-85	Grundlage 62 % (85 min)	Dublette	dq-endurance-62-80 (Grundlage 62 % (80 min))
+dq-endurance-62-95	Grundlage 62 % (95 min)	Dublette	dq-endurance-62-100 (Grundlage 62 % (100 min))
+dq-endurance-60-15	Grundlage 60 % (15 min)	kürzer als 20 Minuten	
+dq-endurance-65-100	Grundlage 65 % (100 min)	Dublette	dq-endurance-62-100 (Grundlage 62 % (100 min))
+dq-endurance-65-110	Grundlage 65 % (110 min)	Dublette	dq-endurance-62-110 (Grundlage 62 % (110 min))
+dq-endurance-65-120	Grundlage 65 % (120 min)	Dublette	dq-endurance-62-120 (Grundlage 62 % (120 min))
+dq-endurance-65-130	Grundlage 65 % (130 min)	Dublette	dq-endurance-62-130 (Grundlage 62 % (130 min))
+dq-endurance-65-140	Grundlage 65 % (140 min)	Dublette	dq-endurance-62-140 (Grundlage 62 % (140 min))
+dq-endurance-65-150	Grundlage 65 % (150 min)	Dublette	ci-end-4 (Grundlage 65 % (150 min))
+dq-endurance-65-16	Grundlage 65 % (16 min)	kürzer als 20 Minuten	
+dq-endurance-65-65	Grundlage 65 % (65 min)	Dublette	kk-trittfrequenz-pyramide (Trittfrequenz-Pyramide)
+dq-endurance-65-70	Grundlage 65 % (70 min)	Dublette	dq-endurance-62-70 (Grundlage 62 % (70 min))
+dq-endurance-65-75	Grundlage 65 % (75 min)	Dublette	ci-end-3 (Grundlage 65 % (75 min))
+dq-endurance-65-95	Grundlage 65 % (95 min)	Dublette	ci-end-1 (Grundlage 65 % (90 min))
+dq-endurance-72-105	Grundlage 72 % (105 min)	Dublette	dq-endurance-72-100 (Grundlage 72 % (100 min))
+dq-endurance-72-130	Grundlage 72 % (130 min)	Dublette	dq-endurance-72-120 (Grundlage 72 % (120 min))
+dq-endurance-72-150	Grundlage 72 % (150 min)	Dublette	dq-endurance-72-140 (Grundlage 72 % (140 min))
+dq-endurance-72-170	Grundlage 72 % (170 min)	Dublette	dq-endurance-72-160 (Grundlage 72 % (160 min))
+dq-endurance-72-75	Grundlage 72 % (75 min)	Dublette	dq-endurance-72-70 (Grundlage 72 % (70 min))
+dq-endurance-72-85	Grundlage 72 % (85 min)	Dublette	dq-endurance-72-80 (Grundlage 72 % (80 min))
+dq-endurance-72-95	Grundlage 72 % (95 min)	Dublette	dq-endurance-72-100 (Grundlage 72 % (100 min))
+dq-endurance-68-100	Grundlage 68 % (100 min)	Dublette	dq-threshold-10x30-s-100 (Schwelle 10×30 s (100 min))
+dq-endurance-68-110	Grundlage 68 % (110 min)	Dublette	dq-sweetspot-5x1-min-105 (Sweet Spot 5×1 min (105 min))
+dq-endurance-68-130	Grundlage 68 % (130 min)	Dublette	dq-threshold-10x30-s-135 (Schwelle 10×30 s (135 min))
+dq-endurance-68-140	Grundlage 68 % (140 min)	Dublette	dq-threshold-10x30-s-135 (Schwelle 10×30 s (135 min))
+dq-endurance-68-70	Grundlage 68 % (70 min)	Dublette	dq-tempo-6x1-min-70 (Tempo 6×1 min (70 min))
+dq-endurance-68-80	Grundlage 68 % (80 min)	Dublette	dq-sweetspot-5x1-min-80 (Sweet Spot 5×1 min (80 min))
+dq-endurance-72-30	Grundlage 72 % (30 min)	Dublette	dq-endurance-65-30 (Grundlage 65 % (30 min))
+dq-endurance-74-105	Grundlage 74 % (105 min)	Dublette	dq-endurance-74-100 (Grundlage 74 % (100 min))
+dq-endurance-74-65	Grundlage 74 % (65 min)	Dublette	dq-endurance-74-60 (Grundlage 74 % (60 min))
+dq-endurance-74-75	Grundlage 74 % (75 min)	Dublette	dq-endurance-74-70 (Grundlage 74 % (70 min))
+dq-endurance-74-85	Grundlage 74 % (85 min)	Dublette	dq-endurance-74-80 (Grundlage 74 % (80 min))
+dq-endurance-74-95	Grundlage 74 % (95 min)	Dublette	dq-endurance-74-100 (Grundlage 74 % (100 min))
+dq-sprint-10x15-s-50	Sprint 10×15 s (50 min)	Dublette	dq-sprint-10x15-s-45 (Sprint 10×15 s (45 min))
+dq-sprint-10x15-s-55	Sprint 10×15 s (55 min)	Dublette	dq-sprint-10x15-s-45 (Sprint 10×15 s (45 min))
+dq-sprint-10x20-s-45	Sprint 10×20 s (45 min)	Dublette	dq-sprint-10x15-s-45 (Sprint 10×15 s (45 min))
+dq-sprint-10x20-s-50	Sprint 10×20 s (50 min)	Dublette	dq-sprint-10x15-s-45 (Sprint 10×15 s (45 min))
+dq-sprint-10x20-s-55	Sprint 10×20 s (55 min)	Dublette	dq-sprint-10x15-s-45 (Sprint 10×15 s (45 min))
+dq-sprint-11x3-min-60	Sprint 11×3 min (60 min)	Dublette	dq-sprint-11x3-min-54 (Sprint 11×3 min (54 min))
+dq-sprint-12x10-s-45	Sprint 12×10 s (45 min)	Dublette	dq-sprint-12x10-s-39 (Sprint 12×10 s (39 min))
+dq-sprint-12x15-s-39	Sprint 12×15 s (39 min)	Dublette	dq-sprint-12x10-s-39 (Sprint 12×10 s (39 min))
+dq-sprint-12x15-s-45	Sprint 12×15 s (45 min)	Dublette	dq-sprint-12x10-s-39 (Sprint 12×10 s (39 min))
+dq-sprint-8x15-s-45	Sprint 8×15 s (45 min)	Dublette	dq-sprint-8x15-s-39 (Sprint 8×15 s (39 min))
+dq-sprint-8x20-s-47	Sprint 8×20 s (47 min)	Dublette	kk-sprints-8x15 (Sprints 8×15 s)
+dq-sprint-8x20-s-50	Sprint 8×20 s (50 min)	Dublette	kk-sprints-8x15 (Sprints 8×15 s)
+dq-sprint-8x20-s-55	Sprint 8×20 s (55 min)	Dublette	kk-sprints-8x15 (Sprints 8×15 s)
+dq-overunder-10x-2-min-45-s-50	Over-Under 10× 2 min/45 s (50 min)	Dublette	dq-overunder-10x-2-min-45-s-43 (Over-Under 10× 2 min/45 s (43 min))
+dq-overunder-12x-2-min-1-min-55	Over-Under 12× 2 min/1 min (55 min)	Dublette	dq-overunder-12x-2-min-1-min-52 (Over-Under 12× 2 min/1 min (52 min))
+dq-overunder-12x-2-min-1-min-60	Over-Under 12× 2 min/1 min (60 min)	Dublette	dq-overunder-12x-2-min-1-min-52 (Over-Under 12× 2 min/1 min (52 min))
+dq-overunder-12x-1-5-min-45-s-45	Over-Under 12× 1,5 min/45 s (45 min)	Dublette	dq-overunder-12x-1-5-min-45-s-42 (Over-Under 12× 1,5 min/45 s (42 min))
+dq-overunder-12x-1-5-min-45-s-50	Over-Under 12× 1,5 min/45 s (50 min)	Dublette	dq-overunder-12x-1-5-min-45-s-42 (Over-Under 12× 1,5 min/45 s (42 min))
+dq-overunder-6x-5-min-1-min-56	Over-Under 6× 5 min/1 min (56 min)	Dublette	dq-overunder-6x-4-min-2-min-56 (Over-Under 6× 4 min/2 min (56 min))
+dq-overunder-8x-2-min-1-5-min-47	Over-Under 8× 2 min/1,5 min (47 min)	Dublette	dq-overunder-8x-2-5-min-1-min-47 (Over-Under 8× 2,5 min/1 min (47 min))
+dq-overunder-10x-2-min-30-s-44	Over-Under 10× 2 min/30 s (44 min)	Dublette	dq-overunder-10x-1-45-min-45-s-44 (Over-Under 10× 1:45 min/45 s (44 min))
+dq-overunder-10x-1-5-min-30-s-37	Over-Under 10× 1,5 min/30 s (37 min)	Dublette	dq-overunder-10x-1-45-min-45-s-44 (Over-Under 10× 1:45 min/45 s (44 min))
+dq-tempo-3x1-min-15	Tempo 3×1 min (15 min)	kürzer als 20 Minuten	
+dq-overunder-8x-1-5-min-1-min-40	Over-Under 8× 1,5 min/1 min (40 min)	Dublette	dq-overunder-8x-1-5-min-1-min-35 (Over-Under 8× 1,5 min/1 min (35 min))
+dq-overunder-8x-1-5-min-1-min-45	Over-Under 8× 1,5 min/1 min (45 min)	Dublette	dq-overunder-8x-1-5-min-1-min-35 (Over-Under 8× 1,5 min/1 min (35 min))
+dq-overunder-9x-2-5-min-1-min-50	Over-Under 9× 2,5 min/1 min (50 min)	Dublette	dq-overunder-9x-2-5-min-1-min-47 (Over-Under 9× 2,5 min/1 min (47 min))
+dq-overunder-9x-2-5-min-1-min-55	Over-Under 9× 2,5 min/1 min (55 min)	Dublette	dq-overunder-9x-2-5-min-1-min-47 (Over-Under 9× 2,5 min/1 min (47 min))
+dq-overunder-9x-2-min-1-min-45	Over-Under 9× 2 min/1 min (45 min)	Dublette	dq-overunder-9x-2-min-1-min-42 (Over-Under 9× 2 min/1 min (42 min))
+dq-overunder-9x-2-min-1-min-50	Over-Under 9× 2 min/1 min (50 min)	Dublette	dq-overunder-9x-2-min-1-min-42 (Over-Under 9× 2 min/1 min (42 min))
+dq-sweetspot-mix-30	Sweet Spot Mix (30 min)	Dublette	dq-sweetspot-mix-27 (Sweet Spot Mix (27 min))
+dq-threshold-5x30-s-38	Schwelle 5×30 s (38 min)	Dublette	dq-threshold-5x30-s-34 (Schwelle 5×30 s (34 min))
+dq-vo2max-7x20-s-16	VO2max 7×20 s (16 min)	kürzer als 20 Minuten	
+dq-tempo-2-min-40	Tempo 2 min (40 min)	Dublette	dq-tempo-2-min-37 (Tempo 2 min (37 min))
+dq-vo2max-3x30-s-15	VO2max 3×30 s (15 min)	kürzer als 20 Minuten	
+dq-vo2max-leiter-17	VO2max Leiter (17 min)	kürzer als 20 Minuten	
+dq-tempo-leiter-17	Tempo Leiter (17 min)	kürzer als 20 Minuten	
+dq-recovery-46-16	Regeneration 46 % (16 min)	kürzer als 20 Minuten	
+dq-recovery-50-45	Regeneration 50 % (45 min)	Dublette	ci-end-2 (Regeneration 50 % (40 min))
+dq-recovery-50-50	Regeneration 50 % (50 min)	Dublette	vk-heat-maintenance (Lockere Erhaltungsrunde)
+dq-recovery-51-15	Regeneration 51 % (15 min)	kürzer als 20 Minuten	
+dq-recovery-51-53	Regeneration 51 % (53 min)	Dublette	dq-anaerobic-2x30-s-52 (Anaerob 2×30 s (52 min))
+dq-recovery-40-60	Regeneration 40 % (60 min)	Dublette	dq-endurance-60-60 (Grundlage 60 % (60 min))
+dq-recovery-55-45	Regeneration 55 % (45 min)	Dublette	dq-recovery-55-40 (Regeneration 55 % (40 min))
+dq-anaerobic-10x10-s-47	Anaerob 10×10 s (47 min)	Dublette	dq-anaerobic-10x12-s-47 (Anaerob 10×12 s (47 min))
+dq-sprint-10x6-s-46	Sprint 10×6 s (46 min)	Dublette	dq-anaerobic-10x12-s-47 (Anaerob 10×12 s (47 min))
+dq-sprint-10x8-s-46	Sprint 10×8 s (46 min)	Dublette	dq-anaerobic-10x12-s-47 (Anaerob 10×12 s (47 min))
+dq-sprint-10x8-s-56	Sprint 10×8 s (56 min)	Dublette	dq-sprint-10x6-s-56 (Sprint 10×6 s (56 min))
+dq-anaerobic-11x30-s-36	Anaerob 11×30 s (36 min)	Dublette	dq-anaerobic-11x27-s-35 (Anaerob 11×27 s (35 min))
+dq-sprint-12x8-s-47	Sprint 12×8 s (47 min)	Dublette	dq-anaerobic-12x10-s-47 (Anaerob 12×10 s (47 min))
+dq-anaerobic-6x12-s-46	Anaerob 6×12 s (46 min)	Dublette	dq-sprint-6x10-s-46 (Sprint 6×10 s (46 min))
+dq-anaerobic-8x12-s-49	Anaerob 8×12 s (49 min)	Dublette	dq-sprint-8x10-s-48 (Sprint 8×10 s (48 min))
+dq-sprint-8x15-s-49	Sprint 8×15 s (49 min)	Dublette	dq-sprint-8x10-s-48 (Sprint 8×10 s (48 min))
+dq-sprint-8x6-s-40	Sprint 8×6 s (40 min)	Dublette	dq-anaerobic-8x12-s-41 (Anaerob 8×12 s (41 min))
+dq-sprint-9x10-s-44	Sprint 9×10 s (44 min)	Dublette	dq-sprint-10x10-s-47 (Sprint 10×10 s (47 min))
+dq-sweetspot-mix-15	Sweet Spot Mix (15 min)	kürzer als 20 Minuten	
+dq-sweetspot-2-min-15	Sweet Spot 2 min (15 min)	kürzer als 20 Minuten	
+dq-sweetspot-3-min-18	Sweet Spot 3 min (18 min)	kürzer als 20 Minuten	
+dq-sweetspot-3-min-28	Sweet Spot 3 min (28 min)	Dublette	dq-sweetspot-2-min-27 (Sweet Spot 2 min (27 min))
+dq-sweetspot-5-min-17	Sweet Spot 5 min (17 min)	kürzer als 20 Minuten	
+dq-sweetspot-2x12-min-50	Sweet Spot 2×12 min (50 min)	Dublette	dq-sweetspot-2x12-min-45 (Sweet Spot 2×12 min (45 min))
+dq-sweetspot-2x15-min-55	Sweet Spot 2×15 min (55 min)	Dublette	dq-sweetspot-2x15-min-50 (Sweet Spot 2×15 min (50 min))
+dq-sweetspot-2x18-min-59	Sweet Spot 2×18 min (59 min)	Dublette	dq-sweetspot-2x18-min-57 (Sweet Spot 2×18 min (57 min))
+dq-sweetspot-2x18-min-65	Sweet Spot 2×18 min (65 min)	Dublette	dq-sweetspot-2x18-min-57 (Sweet Spot 2×18 min (57 min))
+dq-sweetspot-2x20-min-65	Sweet Spot 2×20 min (65 min)	Dublette	kk-sweetspot-2x20 (Sweet Spot 2×20)
+dq-sweetspot-2x20-min-75	Sweet Spot 2×20 min (75 min)	Dublette	kk-sweetspot-2x20 (Sweet Spot 2×20)
+dq-sweetspot-2x25-min-75	Sweet Spot 2×25 min (75 min)	Dublette	dq-sweetspot-2x25-min-70 (Sweet Spot 2×25 min (70 min))
+dq-sweetspot-2x25-min-80	Sweet Spot 2×25 min (80 min)	Dublette	dq-sweetspot-2x25-min-70 (Sweet Spot 2×25 min (70 min))
+dq-sweetspot-2x30-min-85	Sweet Spot 2×30 min (85 min)	Dublette	kk-sweetspot-2x30 (Sweet Spot 2×30)
+dq-sweetspot-2x30-min-90	Sweet Spot 2×30 min (90 min)	Dublette	dq-sweetspot-2x30-min-80 (Sweet Spot 2×30 min (80 min))
+dq-sweetspot-2x7-min-31	Sweet Spot 2×7 min (31 min)	Dublette	dq-sweetspot-2x7-42-min-33 (Sweet Spot 2×7:42 min (33 min))
+dq-sweetspot-3x12-min-65	Sweet Spot 3×12 min (65 min)	Dublette	dq-sweetspot-3x12-min-58 (Sweet Spot 3×12 min (58 min))
+dq-sweetspot-3x15-min-70	Sweet Spot 3×15 min (70 min)	Dublette	dq-sweetspot-3x15-min-67 (Sweet Spot 3×15 min (67 min))
+dq-sweetspot-3x15-min-75	Sweet Spot 3×15 min (75 min)	Dublette	dq-sweetspot-3x15-min-67 (Sweet Spot 3×15 min (67 min))
+dq-sweetspot-3x15-min-80	Sweet Spot 3×15 min (80 min)	Dublette	kk-sweetspot-3x15 (Sweet Spot 3×15)
+dq-sweetspot-3x18-min-85	Sweet Spot 3×18 min (85 min)	Dublette	dq-sweetspot-3x18-min-80 (Sweet Spot 3×18 min (80 min))
+dq-sweetspot-3x18-min-90	Sweet Spot 3×18 min (90 min)	Dublette	dq-sweetspot-3x18-min-80 (Sweet Spot 3×18 min (80 min))
+dq-sweetspot-3x20-min-90	Sweet Spot 3×20 min (90 min)	Dublette	dq-sweetspot-3x20-min-82 (Sweet Spot 3×20 min (82 min))
+dq-sweetspot-3x20-min-95	Sweet Spot 3×20 min (95 min)	Dublette	dq-sweetspot-3x20-min-100 (Sweet Spot 3×20 min (100 min))
+dq-sweetspot-3x8-min-55	Sweet Spot 3×8 min (55 min)	Dublette	dq-sweetspot-3x8-min-50 (Sweet Spot 3×8 min (50 min))
+dq-sweetspot-3x8-min-60	Sweet Spot 3×8 min (60 min)	Dublette	dq-sweetspot-3x8-min-50 (Sweet Spot 3×8 min (50 min))
+dq-sweetspot-3x9-min-51	Sweet Spot 3×9 min (51 min)	Dublette	dq-sweetspot-3x10-min-51 (Sweet Spot 3×10 min (51 min))
+dq-sweetspot-4x10-min-70	Sweet Spot 4×10 min (70 min)	Dublette	dq-sweetspot-4x10-min-65 (Sweet Spot 4×10 min (65 min))
+dq-sweetspot-4x10-min-75	Sweet Spot 4×10 min (75 min)	Dublette	dq-sweetspot-4x10-min-65 (Sweet Spot 4×10 min (65 min))
+dq-sweetspot-4x10-min-80	Sweet Spot 4×10 min (80 min)	Dublette	vk-sweet-spot-cadence-mix (Sweet-Spot-Trittfrequenzleiter)
+dq-sweetspot-4x10-min-85	Sweet Spot 4×10 min (85 min)	Dublette	vk-sweet-spot-cadence-mix (Sweet-Spot-Trittfrequenzleiter)
+dq-sweetspot-4x12-min-73	Sweet Spot 4×12 min (73 min)	Dublette	dq-sweetspot-3x12-min-80 (Sweet Spot 3×12 min (80 min))
+dq-sweetspot-4x12-min-85	Sweet Spot 4×12 min (85 min)	Dublette	dq-sweetspot-3x12-min-80 (Sweet Spot 3×12 min (80 min))
+dq-sweetspot-4x15-min-95	Sweet Spot 4×15 min (95 min)	Dublette	dq-sweetspot-4x15-min-100 (Sweet Spot 4×15 min (100 min))
+dq-sweetspot-4x8-min-60	Sweet Spot 4×8 min (60 min)	Dublette	dq-sweetspot-4x8-min-57 (Sweet Spot 4×8 min (57 min))
+dq-sweetspot-4x8-min-65	Sweet Spot 4×8 min (65 min)	Dublette	dq-sweetspot-4x8-min-57 (Sweet Spot 4×8 min (57 min))
+dq-sweetspot-5x10-min-85	Sweet Spot 5×10 min (85 min)	Dublette	dq-sweetspot-5x10-min-78 (Sweet Spot 5×10 min (78 min))
+dq-sweetspot-5x10-min-95	Sweet Spot 5×10 min (95 min)	Dublette	dq-sweetspot-5x10-min-100 (Sweet Spot 5×10 min (100 min))
+dq-sweetspot-5x8-min-80	Sweet Spot 5×8 min (80 min)	Dublette	dq-sweetspot-5x8-min-73 (Sweet Spot 5×8 min (73 min))
+dq-sweetspot-6x10-min-105	Sweet Spot 6×10 min (105 min)	Dublette	dq-sweetspot-6x10-min-100 (Sweet Spot 6×10 min (100 min))
+dq-sweetspot-6x10-min-97	Sweet Spot 6×10 min (97 min)	Dublette	dq-sweetspot-6x10-min-100 (Sweet Spot 6×10 min (100 min))
+dq-anaerobic-leiter-17	Anaerob Leiter (17 min)	kürzer als 20 Minuten	
+dq-tempo-mix-16	Tempo Mix (16 min)	kürzer als 20 Minuten	
+dq-sweetspot-6x6-min-68	Sweet Spot 6×6 min (68 min)	Dublette	dq-sweetspot-6x6-min-66 (Sweet Spot 6×6 min (66 min))
+dq-sweetspot-6x7-min-74	Sweet Spot 6×7 min (74 min)	Dublette	dq-sweetspot-6x7-min-72 (Sweet Spot 6×7 min (72 min))
+dq-tempo-16-min-29	Tempo 16 min (29 min)	Dublette	dq-tempo-17-03-min-29 (Tempo 17:03 min (29 min))
+dq-tempo-48-05-min-60	Tempo 48:05 min (60 min)	Dublette	dq-tempo-45-45-min-61 (Tempo 45:45 min (61 min))
+dq-tempo-2-min-19	Tempo 2 min (19 min)	kürzer als 20 Minuten	
+dq-tempo-31-min-44	Tempo 31 min (44 min)	Dublette	dq-tempo-30-min-43 (Tempo 30 min (43 min))
+dq-tempo-3-min-15	Tempo 3 min (15 min)	kürzer als 20 Minuten	
+dq-tempo-48-min-63	Tempo 48 min (63 min)	Dublette	dq-tempo-45-45-min-61 (Tempo 45:45 min (61 min))
+dq-tempo-4-min-15	Tempo 4 min (15 min)	kürzer als 20 Minuten	
+dq-tempo-55-min-75	Tempo 55 min (75 min)	Dublette	dq-tempo-50-min-70 (Tempo 50 min (70 min))
+dq-tempo-5-min-19	Tempo 5 min (19 min)	kürzer als 20 Minuten	
+dq-tempo-2x3-min-19	Tempo 2×3 min (19 min)	kürzer als 20 Minuten	
+dq-tempo-2x5-min-42	Tempo 2×5 min (42 min)	Dublette	dq-tempo-2x5-min-34 (Tempo 2×5 min (34 min))
+dq-tempo-3x1-min-51	Tempo 3×1 min (51 min)	Dublette	dq-tempo-3x1-min-41 (Tempo 3×1 min (41 min))
+dq-sweetspot-3x6-min-37	Sweet Spot 3×6 min (37 min)	Dublette	dq-tempo-leiter-37 (Tempo Leiter (37 min))
+dq-tempo-2x10-min-50	Tempo 2×10 min (50 min)	Dublette	dq-tempo-2x10-min-45 (Tempo 2×10 min (45 min))
+dq-tempo-3x10-min-55	Tempo 3×10 min (55 min)	Dublette	dq-tempo-3x10-min-52 (Tempo 3×10 min (52 min))
+dq-tempo-3x10-min-60	Tempo 3×10 min (60 min)	Dublette	dq-tempo-3x10-min-52 (Tempo 3×10 min (52 min))
+dq-tempo-3x12-min-70	Tempo 3×12 min (70 min)	Dublette	dq-tempo-3x12-min-65 (Tempo 3×12 min (65 min))
+dq-tempo-3x15-min-70	Tempo 3×15 min (70 min)	Dublette	dq-tempo-3x15-min-67 (Tempo 3×15 min (67 min))
+dq-tempo-3x15-min-75	Tempo 3×15 min (75 min)	Dublette	dq-tempo-3x15-min-67 (Tempo 3×15 min (67 min))
+dq-tempo-4x10-min-70	Tempo 4×10 min (70 min)	Dublette	dq-tempo-4x10-min-65 (Tempo 4×10 min (65 min))
+dq-tempo-4x10-min-75	Tempo 4×10 min (75 min)	Dublette	dq-tempo-4x10-min-65 (Tempo 4×10 min (65 min))
+dq-tempo-4x5-min-55	Tempo 4×5 min (55 min)	Dublette	dq-tempo-4x5-min-50 (Tempo 4×5 min (50 min))
+dq-tempo-4x6-min-60	Tempo 4×6 min (60 min)	Dublette	dq-tempo-4x6-min-50 (Tempo 4×6 min (50 min))
+dq-tempo-5x5-min-60	Tempo 5×5 min (60 min)	Dublette	dq-tempo-5x5-min-53 (Tempo 5×5 min (53 min))
+dq-tempo-5x8-min-75	Tempo 5×8 min (75 min)	Dublette	dq-tempo-5x8-min-68 (Tempo 5×8 min (68 min))
+dq-threshold-45-s-18	Schwelle 45 s (18 min)	kürzer als 20 Minuten	
+dq-endurance-68-30	Grundlage 68 % (30 min)	Dublette	dq-endurance-65-30 (Grundlage 65 % (30 min))
+dq-threshold-11-min-30	Schwelle 11 min (30 min)	Dublette	dq-threshold-10-min-30 (Schwelle 10 min (30 min))
+dq-tempo-1-min-30	Tempo 1 min (30 min)	Dublette	dq-tempo-1-min-25 (Tempo 1 min (25 min))
+dq-threshold-2-min-21	Schwelle 2 min (21 min)	Dublette	dq-sweetspot-2-min-21 (Sweet Spot 2 min (21 min))
+dq-threshold-2-min-17	Schwelle 2 min (17 min)	kürzer als 20 Minuten	
+dq-threshold-3-min-16	Schwelle 3 min (16 min)	kürzer als 20 Minuten	
+dq-threshold-5-min-19	Schwelle 5 min (19 min)	kürzer als 20 Minuten	
+dq-threshold-9-min-30	Schwelle 9 min (30 min)	Dublette	dq-threshold-10-min-30 (Schwelle 10 min (30 min))
+dq-threshold-2x11-min-43	Schwelle 2×11 min (43 min)	Dublette	dq-threshold-2x10-min-43 (Schwelle 2×10 min (43 min))
+dq-threshold-2x12-min-55	Schwelle 2×12 min (55 min)	Dublette	dq-threshold-2x12-min-50 (Schwelle 2×12 min (50 min))
+dq-threshold-2x15-min-60	Schwelle 2×15 min (60 min)	Dublette	dq-threshold-2x15-min-52 (Schwelle 2×15 min (52 min))
+dq-threshold-2x18-min-65	Schwelle 2×18 min (65 min)	Dublette	dq-threshold-2x18-min-59 (Schwelle 2×18 min (59 min))
+dq-threshold-2x20-min-80	Schwelle 2×20 min (80 min)	Dublette	ci-mid-9 (Schwelle 2×20 min (75 min))
+dq-threshold-2x20-min-65	Schwelle 2×20 min (65 min)	Dublette	dq-threshold-2x20-min-62 (Schwelle 2×20 min (62 min))
+dq-threshold-2x20-min-70	Schwelle 2×20 min (70 min)	Dublette	dq-threshold-2x20-min-62 (Schwelle 2×20 min (62 min))
+dq-threshold-2x25-min-75	Schwelle 2×25 min (75 min)	Dublette	dq-threshold-2x25-min-72 (Schwelle 2×25 min (72 min))
+dq-threshold-2x25-min-80	Schwelle 2×25 min (80 min)	Dublette	dq-threshold-2x25-min-72 (Schwelle 2×25 min (72 min))
+dq-threshold-2x30-min-85	Schwelle 2×30 min (85 min)	Dublette	dq-threshold-2x30-min-82 (Schwelle 2×30 min (82 min))
+dq-threshold-2x30-min-90	Schwelle 2×30 min (90 min)	Dublette	dq-threshold-2x30-min-82 (Schwelle 2×30 min (82 min))
+dq-threshold-3x12-min-65	Schwelle 3×12 min (65 min)	Dublette	dq-threshold-3x12-min-60 (Schwelle 3×12 min (60 min))
+dq-threshold-3x12-min-70	Schwelle 3×12 min (70 min)	Dublette	dq-threshold-3x12-min-60 (Schwelle 3×12 min (60 min))
+dq-threshold-3x15-min-75	Schwelle 3×15 min (75 min)	Dublette	dq-threshold-3x15-min-69 (Schwelle 3×15 min (69 min))
+dq-threshold-3x15-min-85	Schwelle 3×15 min (85 min)	Dublette	dq-threshold-3x15-min-80 (Schwelle 3×15 min (80 min))
+dq-threshold-3x18-min-85	Schwelle 3×18 min (85 min)	Dublette	dq-threshold-3x18-min-82 (Schwelle 3×18 min (82 min))
+dq-threshold-3x18-min-90	Schwelle 3×18 min (90 min)	Dublette	dq-threshold-3x18-min-82 (Schwelle 3×18 min (82 min))
+dq-threshold-3x20-min-90	Schwelle 3×20 min (90 min)	Dublette	dq-threshold-3x20-min-84 (Schwelle 3×20 min (84 min))
+dq-threshold-3x20-min-95	Schwelle 3×20 min (95 min)	Dublette	dq-threshold-3x20-min-100 (Schwelle 3×20 min (100 min))
+dq-threshold-3x6-min-50	Schwelle 3×6 min (50 min)	Dublette	dq-threshold-3x6-min-45 (Schwelle 3×6 min (45 min))
+dq-threshold-3x6-min-55	Schwelle 3×6 min (55 min)	Dublette	dq-threshold-3x6-min-45 (Schwelle 3×6 min (45 min))
+dq-overunder-18x-2-min-1-min-105	Over-Under 18× 2 min/1 min (105 min)	Dublette	dq-threshold-18x2-min-105 (Schwelle 18×2 min (105 min))
+dq-threshold-3x8-min-55	Schwelle 3×8 min (55 min)	Dublette	dq-threshold-3x8-min-48 (Schwelle 3×8 min (48 min))
+dq-threshold-4x10-min-75	Schwelle 4×10 min (75 min)	Dublette	dq-threshold-4x10-min-70 (Schwelle 4×10 min (70 min))
+dq-threshold-4x10-min-85	Schwelle 4×10 min (85 min)	Dublette	dq-threshold-4x10-min-80 (Schwelle 4×10 min (80 min))
+dq-threshold-4x12-min-80	Schwelle 4×12 min (80 min)	Dublette	dq-threshold-4x12-min-75 (Schwelle 4×12 min (75 min))
+dq-threshold-4x12-min-85	Schwelle 4×12 min (85 min)	Dublette	dq-threshold-4x12-min-75 (Schwelle 4×12 min (75 min))
+dq-threshold-4x5-min-51	Schwelle 4×5 min (51 min)	Dublette	dq-sweetspot-3x5-min-47 (Sweet Spot 3×5 min (47 min))
+dq-threshold-4x6-min-60	Schwelle 4×6 min (60 min)	Dublette	dq-threshold-4x6-min-55 (Schwelle 4×6 min (55 min))
+dq-threshold-4x6-min-65	Schwelle 4×6 min (65 min)	Dublette	dq-threshold-4x6-min-55 (Schwelle 4×6 min (55 min))
+dq-threshold-4x8-min-75	Schwelle 4×8 min (75 min)	Dublette	dq-threshold-4x8-min-70 (Schwelle 4×8 min (70 min))
+dq-threshold-5x10-min-85	Schwelle 5×10 min (85 min)	Dublette	dq-threshold-5x10-min-80 (Schwelle 5×10 min (80 min))
+dq-threshold-5x10-min-90	Schwelle 5×10 min (90 min)	Dublette	dq-threshold-5x10-min-80 (Schwelle 5×10 min (80 min))
+dq-threshold-5x10-min-95	Schwelle 5×10 min (95 min)	Dublette	dq-threshold-5x10-min-100 (Schwelle 5×10 min (100 min))
+dq-threshold-5x6-min-70	Schwelle 5×6 min (70 min)	Dublette	dq-threshold-5x6-min-65 (Schwelle 5×6 min (65 min))
+dq-threshold-5x8-min-75	Schwelle 5×8 min (75 min)	Dublette	dq-threshold-5x8-min-70 (Schwelle 5×8 min (70 min))
+dq-threshold-5x8-min-80	Schwelle 5×8 min (80 min)	Dublette	dq-threshold-5x8-min-70 (Schwelle 5×8 min (70 min))
+dq-threshold-5x8-min-90	Schwelle 5×8 min (90 min)	Dublette	dq-threshold-5x8-min-85 (Schwelle 5×8 min (85 min))
+dq-threshold-6x40-s-17	Schwelle 6×40 s (17 min)	kürzer als 20 Minuten	
+dq-threshold-6x6-min-75	Schwelle 6×6 min (75 min)	Dublette	dq-threshold-6x6-min-69 (Schwelle 6×6 min (69 min))
+dq-threshold-6x6-min-85	Schwelle 6×6 min (85 min)	Dublette	dq-threshold-6x6-min-82 (Schwelle 6×6 min (82 min))
+dq-threshold-6x6-min-90	Schwelle 6×6 min (90 min)	Dublette	dq-threshold-6x6-min-82 (Schwelle 6×6 min (82 min))
+dq-threshold-6x8-min-90	Schwelle 6×8 min (90 min)	Dublette	dq-threshold-6x8-min-87 (Schwelle 6×8 min (87 min))
+dq-threshold-6x8-min-95	Schwelle 6×8 min (95 min)	Dublette	dq-threshold-6x8-min-87 (Schwelle 6×8 min (87 min))
+dq-vo2max-4x2-42-min-32	VO2max 4×2:42 min (32 min)	Dublette	dq-vo2max-4x2-5-min-33 (VO2max 4×2,5 min (33 min))
+dq-vo2max-6x3-min-43	VO2max 6×3 min (43 min)	Dublette	dq-vo2max-6x3-18-min-47 (VO2max 6×3:18 min (47 min))
+dq-vo2max-24x30-s-50	VO2max 24×30 s (50 min)	Dublette	dq-vo2max-24x30-s-47 (VO2max 24×30 s (47 min))
+dq-vo2max-24x40-s-50	VO2max 24×40 s (50 min)	Dublette	dq-vo2max-24x40-s-45 (VO2max 24×40 s (45 min))
+dq-overunder-10x-2-12-min-1-min-47	Over-Under 10× 2:12 min/1 min (47 min)	Dublette	dq-overunder-10x-2-min-1-min-45 (Over-Under 10× 2 min/1 min (45 min))
+dq-vo2max-2x4-min-40	VO2max 2×4 min (40 min)	Dublette	dq-vo2max-2x4-min-37 (VO2max 2×4 min (37 min))
+dq-vo2max-2x4-min-45	VO2max 2×4 min (45 min)	Dublette	dq-vo2max-2x4-min-37 (VO2max 2×4 min (37 min))
+dq-vo2max-3x3-min-45	VO2max 3×3 min (45 min)	Dublette	dq-vo2max-3x3-min-38 (VO2max 3×3 min (38 min))
+dq-vo2max-15x1-min-60	VO2max 15×1 min (60 min)	Dublette	dq-vo2max-15x1-min-55 (VO2max 15×1 min (55 min))
+dq-vo2max-4x5-min-50	VO2max 4×5 min (50 min)	Dublette	dq-vo2max-4x5-min-45 (VO2max 4×5 min (45 min))
+dq-vo2max-4x5-min-55	VO2max 4×5 min (55 min)	Dublette	dq-vo2max-4x5-min-45 (VO2max 4×5 min (45 min))
+dq-vo2max-5x5-min-60	VO2max 5×5 min (60 min)	Dublette	dq-vo2max-5x5-min-53 (VO2max 5×5 min (53 min))
+dq-vo2max-5x5-min-70	VO2max 5×5 min (70 min)	Dublette	dq-vo2max-5x5-min-65 (VO2max 5×5 min (65 min))
+dq-vo2max-6x4-min-70	VO2max 6×4 min (70 min)	Dublette	dq-vo2max-6x4-min-63 (VO2max 6×4 min (63 min))
+dq-vo2max-7x3-min-60	VO2max 7×3 min (60 min)	Dublette	dq-vo2max-7x3-min-57 (VO2max 7×3 min (57 min))
+dq-vo2max-7x3-min-65	VO2max 7×3 min (65 min)	Dublette	dq-vo2max-7x3-min-57 (VO2max 7×3 min (57 min))
+dq-vo2max-8x2-min-55	VO2max 8×2 min (55 min)	Dublette	dq-vo2max-8x2-min-52 (VO2max 8×2 min (52 min))
+dq-vo2max-8x2-min-60	VO2max 8×2 min (60 min)	Dublette	dq-vo2max-8x2-min-52 (VO2max 8×2 min (52 min))
+dq-endurance-62-15	Grundlage 62 % (15 min)	kürzer als 20 Minuten	
+dq-endurance-68-120	Grundlage 68 % (120 min)	Dublette	dq-threshold-10x30-s-120 (Schwelle 10×30 s (120 min))
+dq-endurance-68-150	Grundlage 68 % (150 min)	Dublette	dq-threshold-10x30-s-150 (Schwelle 10×30 s (150 min))
+dq-endurance-68-180	Grundlage 68 % (180 min)	Dublette	dq-threshold-10x30-s-180 (Schwelle 10×30 s (180 min))
+dq-endurance-68-90	Grundlage 68 % (90 min)	Dublette	dq-tempo-6x1-min-90 (Tempo 6×1 min (90 min))
+dq-endurance-73-175	Grundlage 73 % (175 min)	Dublette	dq-endurance-73-170 (Grundlage 73 % (170 min))
+dq-recovery-48-20	Regeneration 48 % (20 min)	Dublette	dq-recovery-50-20 (Regeneration 50 % (20 min))
+dq-endurance-60-100	Grundlage 60 % (100 min)	Dublette	dq-endurance-60-105 (Grundlage 60 % (105 min))
+dq-endurance-68-105	Grundlage 68 % (105 min)	Dublette	dq-sweetspot-5x1-min-105 (Sweet Spot 5×1 min (105 min))
+dq-endurance-60-110	Grundlage 60 % (110 min)	Dublette	dq-endurance-60-105 (Grundlage 60 % (105 min))
+dq-endurance-68-60	Grundlage 68 % (60 min)	Dublette	dq-sweetspot-5x1-min-60 (Sweet Spot 5×1 min (60 min))
+dq-endurance-60-85	Grundlage 60 % (85 min)	Dublette	dq-endurance-60-90 (Grundlage 60 % (90 min))
+dq-endurance-60-95	Grundlage 60 % (95 min)	Dublette	dq-endurance-60-90 (Grundlage 60 % (90 min))
+dq-recovery-50-25	Regeneration 50 % (25 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-50-20	Regeneration 50 % (20 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-50-30	Regeneration 50 % (30 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-55-25	Regeneration 55 % (25 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-52-30	Regeneration 52 % (30 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-30	Grundlage 62 % (30 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-24	Grundlage 62 % (24 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-57-20	Grundlage 57 % (20 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-65-30	Grundlage 65 % (30 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-60-55	Grundlage 60 % (55 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-60-70	Grundlage 60 % (70 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-66-20	Grundlage 66 % (20 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-60-21	Grundlage 60 % (21 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-60-28	Grundlage 60 % (28 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-38	Grundlage 62 % (38 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-65-45	Grundlage 65 % (45 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-60-45	Grundlage 60 % (45 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-65-82	Grundlage 65 % (82 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-65-91	Grundlage 65 % (91 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-100	Grundlage 62 % (100 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-110	Grundlage 62 % (110 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-120	Grundlage 62 % (120 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-130	Grundlage 62 % (130 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-140	Grundlage 62 % (140 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-150	Grundlage 62 % (150 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-160	Grundlage 62 % (160 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-170	Grundlage 62 % (170 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-180	Grundlage 62 % (180 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-195	Grundlage 62 % (195 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-210	Grundlage 62 % (210 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-225	Grundlage 62 % (225 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-240	Grundlage 62 % (240 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-65-27	Grundlage 65 % (27 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-60	Grundlage 62 % (60 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-70	Grundlage 62 % (70 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-80	Grundlage 62 % (80 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-90	Grundlage 62 % (90 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-65-33	Grundlage 65 % (33 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-53-43	Regeneration 53 % (43 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-65-60	Grundlage 65 % (60 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-72-25	Grundlage 72 % (25 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-64-30	Grundlage 64 % (30 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-75-36	Grundlage 75 % (36 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-65-105	Grundlage 65 % (105 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-65-160	Grundlage 65 % (160 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-65-170	Grundlage 65 % (170 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-65-180	Grundlage 65 % (180 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-65-195	Grundlage 65 % (195 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-65-210	Grundlage 65 % (210 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-65-225	Grundlage 65 % (225 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-65-240	Grundlage 65 % (240 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-65-40	Grundlage 65 % (40 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-65-50	Grundlage 65 % (50 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-72-110	Grundlage 72 % (110 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-72-140	Grundlage 72 % (140 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-72-160	Grundlage 72 % (160 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-72-195	Grundlage 72 % (195 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-72-210	Grundlage 72 % (210 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-72-225	Grundlage 72 % (225 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-72-240	Grundlage 72 % (240 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-72-60	Grundlage 72 % (60 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-72-65	Grundlage 72 % (65 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-72-70	Grundlage 72 % (70 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-72-80	Grundlage 72 % (80 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-73-43	Grundlage 73 % (43 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-68-160	Grundlage 68 % (160 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-68-170	Grundlage 68 % (170 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-68-195	Grundlage 68 % (195 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-68-225	Grundlage 68 % (225 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-75-32	Grundlage 75 % (32 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-73-48	Grundlage 73 % (48 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-73-55	Grundlage 73 % (55 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-73-58	Grundlage 73 % (58 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-68-65	Grundlage 68 % (65 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-68-85	Grundlage 68 % (85 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-68-95	Grundlage 68 % (95 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-45	Grundlage 62 % (45 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-70-33	Grundlage 70 % (33 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-70-63	Grundlage 70 % (63 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-73-71	Grundlage 73 % (71 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-73-66	Grundlage 73 % (66 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-74-120	Grundlage 74 % (120 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-70-50	Grundlage 70 % (50 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-74-100	Grundlage 74 % (100 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-74-110	Grundlage 74 % (110 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-74-130	Grundlage 74 % (130 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-74-140	Grundlage 74 % (140 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-74-160	Grundlage 74 % (160 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-74-170	Grundlage 74 % (170 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-74-180	Grundlage 74 % (180 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-74-195	Grundlage 74 % (195 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-74-210	Grundlage 74 % (210 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-74-225	Grundlage 74 % (225 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-74-240	Grundlage 74 % (240 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-74-60	Grundlage 74 % (60 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-74-70	Grundlage 74 % (70 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-74-80	Grundlage 74 % (80 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-74-90	Grundlage 74 % (90 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-75-45	Grundlage 75 % (45 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-40-40	Regeneration 40 % (40 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-50-115	Regeneration 50 % (115 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-72-50	Grundlage 72 % (50 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-72-55	Grundlage 72 % (55 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-55-28	Regeneration 55 % (28 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-70-55	Grundlage 70 % (55 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-30-44	Regeneration 30 % (44 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-38-25	Regeneration 38 % (25 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-40-30	Regeneration 40 % (30 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-38-40	Regeneration 38 % (40 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-40-24	Regeneration 40 % (24 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-43-40	Regeneration 43 % (40 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-42-20	Regeneration 42 % (20 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-30-27	Regeneration 30 % (27 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-45-27	Regeneration 45 % (27 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-51-21	Regeneration 51 % (21 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-49-29	Regeneration 49 % (29 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-51-35	Regeneration 51 % (35 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-51-43	Regeneration 51 % (43 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-53-60	Regeneration 53 % (60 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-48-30	Regeneration 48 % (30 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-55-33	Regeneration 55 % (33 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-55-40	Regeneration 55 % (40 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-55-50	Regeneration 55 % (50 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-53-42	Regeneration 53 % (42 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-52-45	Regeneration 52 % (45 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-57-29	Grundlage 57 % (29 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-75-55	Grundlage 75 % (55 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-75-60	Grundlage 75 % (60 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-75-50	Grundlage 75 % (50 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-recovery-50-54	Regeneration 50 % (54 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-70-119	Grundlage 70 % (119 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-73-170	Grundlage 73 % (170 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-73-180	Grundlage 73 % (180 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-62-20	Grundlage 62 % (20 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-72-20	Grundlage 72 % (20 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-73-40	Grundlage 73 % (40 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-60-130	Grundlage 60 % (130 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-60-140	Grundlage 60 % (140 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-60-160	Grundlage 60 % (160 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-60-170	Grundlage 60 % (170 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-60-195	Grundlage 60 % (195 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-60-225	Grundlage 60 % (225 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-60-65	Grundlage 60 % (65 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
+dq-endurance-60-80	Grundlage 60 % (80 min)	gleichmäßige Fahrt außerhalb des Längenrasters	
