@@ -86,6 +86,37 @@ void main() {
     expect(await store.load(), isNull);
   });
 
+  test('with a token service the secret is never sent', () async {
+    const cfg = StravaConfig(
+      clientId: '123',
+      tokenUrl: 'https://kk.example.workers.dev/token',
+    );
+    expect(cfg.isConfigured, isTrue);
+    final store = MemoryTokenStore(token(validFor: Duration.zero));
+    final c = StravaClient(
+      config: cfg,
+      tokenStore: store,
+      clock: () => now,
+      httpClient: MockClient((req) async {
+        expect(req.url.toString(), 'https://kk.example.workers.dev/token');
+        expect(req.bodyFields, {
+          'grant_type': 'refresh_token',
+          'refresh_token': 'refresh-1',
+        });
+        return json({
+          'access_token': 'new',
+          'refresh_token': 'refresh-2',
+          'expires_at': now.millisecondsSinceEpoch ~/ 1000 + 21600,
+        });
+      }),
+    );
+    expect((await c.validToken())!.accessToken, 'new');
+  });
+
+  test('not configured without secret and token service', () {
+    expect(const StravaConfig(clientId: '1').isConfigured, isFalse);
+  });
+
   test('client credentials are trimmed', () {
     const cfg = StravaConfig(clientId: ' 123\n', clientSecret: 'abc\r\n');
     expect(cfg.clientId, '123');

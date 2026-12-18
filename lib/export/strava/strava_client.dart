@@ -202,14 +202,17 @@ class StravaClient {
     Map<String, String> body, {
     bool initial = false,
   }) async {
-    final res = await _http.post(
-      _base.replace(path: '/oauth/token'),
-      body: {
-        'client_id': config.clientId,
-        'client_secret': config.clientSecret,
-        ...body,
-      },
-    );
+    final res = config.usesTokenService
+        // The service adds client_id and client_secret itself.
+        ? await _http.post(Uri.parse(config.tokenUrl), body: body)
+        : await _http.post(
+            _base.replace(path: '/oauth/token'),
+            body: {
+              'client_id': config.clientId,
+              'client_secret': config.clientSecret,
+              ...body,
+            },
+          );
     if (initial && res.statusCode >= 400 && res.statusCode < 500) {
       // Usually a wrong client secret or client ID in the build.
       throw StravaException(
