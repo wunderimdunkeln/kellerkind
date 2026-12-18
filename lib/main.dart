@@ -6,6 +6,9 @@ import 'ui/library_screen.dart';
 import 'update/update_overlay.dart';
 
 void main() {
+  // Asset loading (workout library) needs the binding; AppState may start
+  // it before runApp.
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(KellerkindApp(app: AppState()));
 }
 
