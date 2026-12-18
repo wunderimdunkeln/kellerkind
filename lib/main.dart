@@ -1,15 +1,18 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'app_state.dart';
 import 'theme/kellerkind_theme.dart';
 import 'ui/library_screen.dart';
 import 'update/update_overlay.dart';
 
-void main() {
-  // Asset loading (workout library) needs the binding; AppState may start
-  // it before runApp.
+Future<void> main() async {
+  // Asset loading (workout library) and path_provider need the binding.
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(KellerkindApp(app: AppState()));
+  final app = AppState(dataDir: await getApplicationSupportDirectory());
+  runApp(KellerkindApp(app: app));
+  // Local profile and remembered login; syncing runs in the background.
+  await app.account.init();
 }
 
 class KellerkindApp extends StatelessWidget {

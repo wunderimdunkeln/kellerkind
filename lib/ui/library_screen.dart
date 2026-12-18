@@ -4,6 +4,7 @@ import '../app_state.dart';
 import '../ble/device_manager.dart';
 import '../workouts/workout.dart';
 import '../workouts/workout_library.dart';
+import 'account_screen.dart';
 import 'devices_screen.dart';
 import 'workout_detail_screen.dart';
 import '../player/hud_mapping.dart';
@@ -111,6 +112,24 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 context,
                 MaterialPageRoute<void>(
                   builder: (_) => DevicesScreen(manager: app.devices),
+                ),
+              ),
+            ),
+          ),
+          ListenableBuilder(
+            listenable: app.account,
+            builder: (context, _) => IconButton(
+              tooltip: app.account.signedIn
+                  ? 'Konto: ${app.account.email ?? ''}'
+                  : 'Mit mybrevet-Konto anmelden',
+              icon: Icon(
+                app.account.signedIn ? Icons.person : Icons.person_outline,
+                color: app.account.signedIn ? KkColors.success : null,
+              ),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => AccountScreen(app: app),
                 ),
               ),
             ),
