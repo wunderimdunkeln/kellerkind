@@ -23,6 +23,19 @@ enum HudTile {
   bool get scales => this != controls && this != start;
 }
 
+/// How the training overlay looks.
+enum HudStyle {
+  /// Panels with labels, a full workout profile at the bottom.
+  tiles('Kacheln'),
+
+  /// Only the numbers on a small backing and a flat profile strip along
+  /// the bottom edge, so the middle of the screen stays free for a video.
+  minimal('Minimal');
+
+  const HudStyle(this.label);
+  final String label;
+}
+
 /// Where the rider put the overlay tiles, how big they are and how opaque.
 ///
 /// Positions are the top left corner of a tile as a fraction of the
@@ -42,7 +55,23 @@ class HudLayout extends ChangeNotifier {
   static const double minOpacity = 0.3;
   static const double defaultOpacity = 0.92;
 
-  final Map<HudTile, Offset> _positions = {};
+  /// Saved positions, one set per [HudStyle].
+  final Map<HudStyle, Map<HudTile, Offset>> _saved = {
+    for (final st in HudStyle.values) st: {},
+  };
+  Map<HudTile, Offset> get _positions => _saved[_style]!;
+
+  HudStyle _style = HudStyle.tiles;
+
+  /// Which look the overlay has. Each look keeps its own tile positions.
+  HudStyle get style => _style;
+  set style(HudStyle v) {
+    if (v == _style) return;
+    _style = v;
+    rects.clear();
+    notifyListeners();
+    _save();
+  }
 
   double _scale = defaultScale;
   double _opacity = defaultOpacity;
@@ -110,7 +139,8 @@ class HudLayout extends ChangeNotifier {
   /// Call when a drag ends.
   void commit() => _save();
 
-  /// Every tile back to its default place, default size and opacity.
+  /// Every tile of the current [style] back to its default place, default
+  /// size and opacity. The style itself stays.
   void reset() {
     if (isDefault) return;
     _positions.clear();
@@ -122,12 +152,18 @@ class HudLayout extends ChangeNotifier {
 
   void _save() => saveRequests.value++;
 
+  static String _key(HudStyle st) =>
+      st == HudStyle.tiles ? 'tiles' : '${st.name}Tiles';
+
   Map<String, dynamic> toJson() => {
+    'style': _style.name,
     'scale': _scale,
     'opacity': _opacity,
-    'tiles': {
-      for (final e in _positions.entries) e.key.name: [e.value.dx, e.value.dy],
-    },
+    for (final st in HudStyle.values)
+      _key(st): {
+        for (final e in _saved[st]!.entries)
+          e.key.name: [e.value.dx, e.value.dy],
+      },
   };
 
   /// Takes what it understands from [j] and ignores the rest.
@@ -137,9 +173,19 @@ class HudLayout extends ChangeNotifier {
     if (s is num) _scale = s.toDouble().clamp(minScale, maxScale);
     final o = j['opacity'];
     if (o is num) _opacity = o.toDouble().clamp(minOpacity, 1.0);
-    final tiles = j['tiles'];
+    final st = j['style'];
+    for (final v in HudStyle.values) {
+      if (v.name == st) _style = v;
+    }
+    for (final v in HudStyle.values) {
+      _applyTiles(_saved[v]!, j[_key(v)]);
+    }
+    notifyListeners();
+  }
+
+  static void _applyTiles(Map<HudTile, Offset> into, Object? tiles) {
     if (tiles is Map) {
-      _positions.clear();
+      into.clear();
       for (final t in HudTile.values) {
         final p = tiles[t.name];
         if (t.movable &&
@@ -147,14 +193,13 @@ class HudLayout extends ChangeNotifier {
             p.length == 2 &&
             p[0] is num &&
             p[1] is num) {
-          _positions[t] = Offset(
+          into[t] = Offset(
             (p[0] as num).toDouble().clamp(0.0, 1.0),
             (p[1] as num).toDouble().clamp(0.0, 1.0),
           );
         }
       }
     }
-    notifyListeners();
   }
 
   @override

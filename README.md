@@ -21,7 +21,14 @@ Schritt 2 von 4: Workout-Player.
 
 Tastatur während der Fahrt: Leertaste = Pause/Weiter, ↑/↓ = Intensität
 ±1 %, → = Intervall überspringen, O = Overlay-Modus, T = durchsichtiger
-Hintergrund im Overlay-Modus.
+Hintergrund im Overlay-Modus, M = Ansicht Kacheln/Minimal.
+
+**Ansicht Minimal** (Knopf mit dem leeren Rahmen oder M): Statt der Kacheln
+nur die Zahlen auf einer kleinen Hinterlegung (Intervall und Rest oben, Watt,
+Puls und Trittfrequenz unten links) und ein flacher Trainingsverlauf am
+unteren Rand. Die Mitte bleibt frei, im Overlay-Modus also ganz durchsichtig.
+Auch hier lässt sich alles verschieben und skalieren; jede Ansicht merkt sich
+ihre eigenen Plätze.
 
 **Kacheln anpassen**: Jede Anzeige (Intervall, Gesamtzeit, Leistung, Puls,
 Trittfrequenz, Profil, Coach-Hinweise) ist eine eigene Kachel und lässt sich
