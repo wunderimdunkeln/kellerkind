@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kellerkind/app_state.dart';
 import 'package:kellerkind/overlay/overlay_window.dart';
@@ -255,6 +256,28 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(TrainingHud), findsOneWidget);
 
+    // The control bar is hidden while riding; the mouse at the top edge
+    // brings it up, and it stays while the mouse is there.
+    bool barShown() => !tester
+        .widget<IgnorePointer>(
+          find
+              .ancestor(
+                of: find.byTooltip('Workout beenden'),
+                matching: find.byType(IgnorePointer),
+              )
+              .first,
+        )
+        .ignoring;
+    expect(barShown(), isFalse);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: const Offset(640, 400));
+    await tester.pump();
+    expect(barShown(), isFalse);
+    await mouse.moveTo(const Offset(640, 2));
+    await tester.pump();
+    expect(barShown(), isTrue);
+
     await tester.tap(
       find.byTooltip('Overlay-Modus: Anzeigen über deinem Video (O)'),
     );
@@ -266,6 +289,8 @@ void main() {
     // Clicks only land on the tiles.
     expect(window.log.first, 'enter transparent=true');
     expect(window.region, isNotNull);
+    // The top strip that brings the bar up is part of the click region.
+    expect(window.region, contains(const Rect.fromLTWH(0, 0, 1280, 6)));
     expect(window.region!.length, greaterThanOrEqualTo(7));
     expect(
       tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
@@ -350,6 +375,18 @@ void main() {
     await tester.pump();
     expect(app.overlay.active, isFalse);
     expect(find.byType(TrainingHud), findsOneWidget);
+
+    // Mouse away: the bar hides after a moment.
+    await mouse.moveTo(const Offset(640, 400));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(barShown(), isTrue);
+    await tester.pump(const Duration(seconds: 2));
+    expect(barShown(), isFalse);
+    // A bar moved elsewhere also comes up when the mouse reaches its place.
+    final bar = app.settings.hud.rects[HudTile.controls]!;
+    await mouse.moveTo(bar.center);
+    await tester.pump();
+    expect(barShown(), isTrue);
 
     // Leave the ride cleanly so no timer outlives the test.
     app.overlay.exit();

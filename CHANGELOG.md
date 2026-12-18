@@ -10,6 +10,13 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 
 ## Unveröffentlicht
 
+### Verbessert
+- Die Steuerleiste ist während der Fahrt ausgeblendet. Sie erscheint, wenn
+  die Maus an den oberen Bildschirmrand kommt, oder an die Stelle, an die
+  du die Leiste verschoben hast, und verschwindet kurz nachdem die Maus sie
+  verlassen hat. Verschieben geht weiter am Griff links. Vor dem Start
+  bleibt sie sichtbar.
+
 ## 1.0.21 – 18.12.2026
 
 ### Neu

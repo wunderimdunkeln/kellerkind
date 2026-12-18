@@ -30,6 +30,9 @@ unteren Rand. Die Mitte bleibt frei, im Overlay-Modus also ganz durchsichtig.
 Auch hier lässt sich alles verschieben und skalieren; jede Ansicht merkt sich
 ihre eigenen Plätze.
 
+**Steuerleiste**: Während der Fahrt ist sie ausgeblendet und erscheint, wenn
+die Maus an den oberen Bildschirmrand oder an den Platz der Leiste kommt.
+
 **Kacheln anpassen**: Jede Anzeige (Intervall, Gesamtzeit, Leistung, Puls,
 Trittfrequenz, Profil, Coach-Hinweise) ist eine eigene Kachel und lässt sich
 mit der Maus verschieben, die Steuerleiste am Griff links. Der Regler in der
