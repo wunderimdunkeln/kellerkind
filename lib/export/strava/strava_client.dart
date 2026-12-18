@@ -1,0 +1,312 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:http/http.dart' as http;
+
+import 'strava_config.dart';
+import 'strava_token.dart';
+
+/// Something went wrong talking to Strava. [message] is meant for the user.
+class StravaException implements Exception {
+  const StravaException(this.message, {this.statusCode});
+  final String message;
+  final int? statusCode;
+
+  @override
+  String toString() => 'StravaException($statusCode): $message';
+}
+
+/// The upload was rejected because Strava already has this ride.
+class StravaDuplicateException extends StravaException {
+  const StravaDuplicateException(super.message, {this.activityId});
+  final int? activityId;
+}
+
+/// Result of a finished upload.
+class StravaUploadResult {
+  const StravaUploadResult(this.activityId);
+  final int activityId;
+  Uri get activityUrl =>
+      Uri.parse('https://www.strava.com/activities/$activityId');
+}
+
+/// Opens [url] in the user's browser. Injected so tests need no browser.
+typedef UrlOpener = Future<bool> Function(Uri url);
+
+/// Talks to the Strava API: OAuth (desktop loopback flow), token refresh
+/// and FIT uploads.
+class StravaClient {
+  StravaClient({
+    required this.config,
+    required this.tokenStore,
+    http.Client? httpClient,
+    DateTime Function()? clock,
+    this.pollInterval = const Duration(seconds: 2),
+    this.pollTimeout = const Duration(minutes: 2),
+  }) : _http = httpClient ?? http.Client(),
+       _clock = clock ?? DateTime.now;
+
+  static final _base = Uri.parse('https://www.strava.com');
+
+  final StravaConfig config;
+  final StravaTokenStore tokenStore;
+  final http.Client _http;
+  final DateTime Function() _clock;
+  final Duration pollInterval;
+  final Duration pollTimeout;
+
+  // ---------------------------------------------------------------- OAuth
+
+  /// Builds the URL the user approves access on.
+  Uri authorizeUrl({required Uri redirectUri, required String state}) =>
+      _base.replace(
+        path: '/oauth/authorize',
+        queryParameters: {
+          'client_id': config.clientId,
+          'redirect_uri': redirectUri.toString(),
+          'response_type': 'code',
+          'approval_prompt': 'auto',
+          'scope': StravaConfig.scope,
+          'state': state,
+        },
+      );
+
+  /// Runs the full sign-in: starts a one-shot web server on 127.0.0.1,
+  /// opens the Strava consent page in the browser via [openUrl], waits for
+  /// the redirect, exchanges the code and stores the token.
+  Future<StravaToken> connect({
+    required UrlOpener openUrl,
+    Duration timeout = const Duration(minutes: 5),
+  }) async {
+    if (!config.isConfigured) {
+      throw const StravaException(
+        'Strava ist in diesem Build nicht eingerichtet (Client-ID fehlt).',
+      );
+    }
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    try {
+      final redirect = Uri.parse(
+        'http://127.0.0.1:${server.port}/strava-callback',
+      );
+      final state = _randomState();
+      final code = _awaitCallback(server, state)
+        // Errors are surfaced by the await below; this only stops them from
+        // being reported as unhandled if we bail out before that.
+        ..ignore();
+      if (!await openUrl(authorizeUrl(redirectUri: redirect, state: state))) {
+        throw const StravaException('Browser konnte nicht geöffnet werden.');
+      }
+      final authCode = await code.timeout(
+        timeout,
+        onTimeout: () => throw const StravaException(
+          'Keine Antwort von Strava. Bitte erneut verbinden.',
+        ),
+      );
+      return await exchangeCode(authCode);
+    } finally {
+      await server.close(force: true);
+    }
+  }
+
+  Future<String> _awaitCallback(HttpServer server, String state) async {
+    await for (final req in server) {
+      if (req.uri.path != '/strava-callback') {
+        req.response.statusCode = HttpStatus.notFound;
+        await req.response.close();
+        continue;
+      }
+      final q = req.uri.queryParameters;
+      String? error;
+      if (q['state'] != state) {
+        error = 'Ungültige Antwort (state stimmt nicht).';
+      } else if (q['error'] != null) {
+        error = 'Zugriff wurde nicht erlaubt.';
+      } else if (!(q['scope'] ?? '').split(',').contains(StravaConfig.scope)) {
+        error = 'Bitte beim Verbinden das Hochladen von Aktivitäten erlauben.';
+      } else if (q['code'] == null) {
+        error = 'Strava hat keinen Code geschickt.';
+      }
+      req.response
+        ..statusCode = error == null ? HttpStatus.ok : HttpStatus.badRequest
+        ..headers.contentType = ContentType.html
+        ..write(_callbackPage(error));
+      await req.response.close();
+      if (error != null) throw StravaException(error);
+      return q['code']!;
+    }
+    throw const StravaException('Anmeldung abgebrochen.');
+  }
+
+  static String _callbackPage(String? error) {
+    final text = error == null
+        ? 'Kellerkind ist jetzt mit Strava verbunden. Du kannst dieses '
+              'Fenster schließen.'
+        : const HtmlEscape().convert(error);
+    return '<!DOCTYPE html><html lang="de"><meta charset="utf-8">'
+        '<title>Kellerkind</title><body style="font-family:sans-serif;'
+        'padding:48px"><h1>${error == null ? 'Verbunden' : 'Fehler'}</h1>'
+        '<p>$text</p></body></html>';
+  }
+
+  static String _randomState() {
+    final r = Random.secure();
+    return base64UrlEncode(List.generate(16, (_) => r.nextInt(256)));
+  }
+
+  /// Exchanges an authorization code for tokens and stores them.
+  Future<StravaToken> exchangeCode(String code) async {
+    final json = await _tokenRequest({
+      'grant_type': 'authorization_code',
+      'code': code,
+    });
+    final token = StravaToken.fromTokenResponse(json);
+    await tokenStore.save(token);
+    return token;
+  }
+
+  /// Returns a token valid for at least 5 more minutes, refreshing it if
+  /// needed. Null when not connected.
+  Future<StravaToken?> validToken() async {
+    final token = await tokenStore.load();
+    if (token == null) return null;
+    if (!token.expiresWithin(const Duration(minutes: 5), _clock())) {
+      return token;
+    }
+    final json = await _tokenRequest({
+      'grant_type': 'refresh_token',
+      'refresh_token': token.refreshToken,
+    });
+    final fresh = StravaToken.fromTokenResponse(json, previous: token);
+    await tokenStore.save(fresh);
+    return fresh;
+  }
+
+  Future<Map<String, dynamic>> _tokenRequest(Map<String, String> body) async {
+    final res = await _http.post(
+      _base.replace(path: '/oauth/token'),
+      body: {
+        'client_id': config.clientId,
+        'client_secret': config.clientSecret,
+        ...body,
+      },
+    );
+    if (res.statusCode == 400 || res.statusCode == 401) {
+      // Refresh token revoked (user removed the app on strava.com).
+      await tokenStore.clear();
+      throw StravaException(
+        'Strava-Verbindung ist abgelaufen. Bitte neu verbinden.',
+        statusCode: res.statusCode,
+      );
+    }
+    _check(res);
+    return jsonDecode(res.body) as Map<String, dynamic>;
+  }
+
+  /// Revokes access on Strava and forgets the token.
+  Future<void> disconnect() async {
+    final token = await tokenStore.load();
+    await tokenStore.clear();
+    if (token == null) return;
+    try {
+      await _http.post(
+        _base.replace(path: '/oauth/deauthorize'),
+        body: {'access_token': token.accessToken},
+      );
+    } on Object {
+      // Best effort: locally we are disconnected either way.
+    }
+  }
+
+  // --------------------------------------------------------------- Upload
+
+  /// Uploads a FIT file and waits until Strava has created the activity.
+  ///
+  /// [externalId] should be unique per ride (e.g. the start timestamp) so a
+  /// retried upload is recognised as a duplicate.
+  Future<StravaUploadResult> uploadFit(
+    List<int> fitBytes, {
+    required String externalId,
+    String? name,
+    String? description,
+  }) async {
+    final token = await validToken();
+    if (token == null) {
+      throw const StravaException('Nicht mit Strava verbunden.');
+    }
+    final req =
+        http.MultipartRequest('POST', _base.replace(path: '/api/v3/uploads'))
+          ..headers['Authorization'] = 'Bearer ${token.accessToken}'
+          ..fields['data_type'] = 'fit'
+          ..fields['trainer'] = '1'
+          ..fields['external_id'] = externalId
+          ..files.add(
+            http.MultipartFile.fromBytes(
+              'file',
+              fitBytes,
+              filename: '$externalId.fit',
+            ),
+          );
+    if (name != null && name.isNotEmpty) req.fields['name'] = name;
+    if (description != null && description.isNotEmpty) {
+      req.fields['description'] = description;
+    }
+    final res = await http.Response.fromStream(await _http.send(req));
+    _check(res);
+    var status = jsonDecode(res.body) as Map<String, dynamic>;
+
+    final deadline = _clock().add(pollTimeout);
+    while (true) {
+      final result = _uploadOutcome(status);
+      if (result != null) return result;
+      if (_clock().isAfter(deadline)) {
+        throw const StravaException(
+          'Strava verarbeitet die Fahrt noch. Sie erscheint gleich in '
+          'deinem Profil.',
+        );
+      }
+      await Future<void>.delayed(pollInterval);
+      final poll = await _http.get(
+        _base.replace(
+          path: '/api/v3/uploads/${status['id_str'] ?? status['id']}',
+        ),
+        headers: {'Authorization': 'Bearer ${token.accessToken}'},
+      );
+      _check(poll);
+      status = jsonDecode(poll.body) as Map<String, dynamic>;
+    }
+  }
+
+  static final _duplicate = RegExp(r'duplicate of .*?(\d+)');
+
+  StravaUploadResult? _uploadOutcome(Map<String, dynamic> status) {
+    final activityId = (status['activity_id'] as num?)?.toInt();
+    if (activityId != null) return StravaUploadResult(activityId);
+    final error = status['error'] as String?;
+    if (error != null && error.isNotEmpty) {
+      if (error.contains('duplicate')) {
+        final m = _duplicate.firstMatch(error);
+        throw StravaDuplicateException(
+          'Diese Fahrt ist schon auf Strava.',
+          activityId: m == null ? null : int.tryParse(m.group(1)!),
+        );
+      }
+      throw StravaException('Strava hat die Datei abgelehnt: $error');
+    }
+    return null; // still processing
+  }
+
+  void _check(http.Response res) {
+    if (res.statusCode >= 200 && res.statusCode < 300) return;
+    final msg = switch (res.statusCode) {
+      401 => 'Strava hat den Zugriff verweigert. Bitte neu verbinden.',
+      429 => 'Strava-Limit erreicht. Bitte in ein paar Minuten erneut.',
+      >= 500 => 'Strava ist gerade nicht erreichbar.',
+      _ => 'Strava-Fehler ${res.statusCode}.',
+    };
+    throw StravaException(msg, statusCode: res.statusCode);
+  }
+
+  void close() => _http.close();
+}

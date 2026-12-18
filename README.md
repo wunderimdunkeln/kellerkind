@@ -31,8 +31,36 @@ Alternativ lädt jeder CI-Lauf eine fertige Windows-Version als Artefakt
   Trainer die Steuerung nicht frei.
 - Der Garmin HRM Pro sendet nur, wenn er Hautkontakt hat. Gurt kurz anfeuchten.
 
+## Strava-Export
+
+Nach einer Fahrt kann die App die Fahrt als FIT-Datei speichern (geht immer)
+oder direkt zu Strava hochladen (Sportart Radfahren, Unterart Indoor, als
+Rollentraining markiert). FIT enthält Leistung, Trittfrequenz, Puls,
+Geschwindigkeit und Distanz sowie NP, IF und TSS, wenn die FTP bekannt ist.
+
+Einmalig einrichten:
+
+1. Auf <https://www.strava.com/settings/api> eine API-Anwendung anlegen.
+   Als *Authorization Callback Domain* `localhost` eintragen.
+2. Client-ID und Client-Secret beim Bauen mitgeben:
+   ```
+   flutter run -d windows --dart-define=STRAVA_CLIENT_ID=12345 --dart-define=STRAVA_CLIENT_SECRET=...
+   ```
+   Für die CI-Builds die beiden Werte als Repository-Secrets
+   `STRAVA_CLIENT_ID` und `STRAVA_CLIENT_SECRET` hinterlegen. Die Werte
+   niemals ins Repo committen.
+
+Beim ersten Hochladen öffnet sich der Browser zur Strava-Anmeldung. Das
+Token liegt danach pro Profil im App-Datenordner und wird automatisch
+erneuert. Ohne Client-ID bietet der Dialog nur das Speichern der FIT-Datei an.
+
+Einbinden (für den Workout-Player): pro Sekunde `RideRecorder.addSample(...)`
+mit den aktuellen Werten aufrufen, am Ende `finish(...)` und
+`showRideExportDialog(context, ride: ..., exporter: await StravaExporter.forProfile(profilId))`.
+
 ## Struktur
 
 - `lib/ble/` Bluetooth: FTMS-Protokoll, Herzfrequenz, Geräteverwaltung
 - `lib/ui/` Bildschirme
+- `lib/export/` Fahrtaufzeichnung, FIT-Export und Strava-Upload
 - `test/` Tests für die Protokoll-Decoder
