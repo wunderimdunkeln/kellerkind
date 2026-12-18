@@ -43,7 +43,7 @@ void main() {
     );
     expect(url.host, 'www.strava.com');
     expect(url.path, '/oauth/authorize');
-    expect(url.queryParameters['scope'], 'activity:write');
+    expect(url.queryParameters['scope'], 'activity:write,activity:read_all');
     expect(url.queryParameters['client_id'], '123');
     expect(url.queryParameters['state'], 'xyz');
   });
@@ -104,6 +104,39 @@ void main() {
         },
       ),
       throwsA(isA<StravaException>()),
+    );
+  });
+
+  test('lists activities page by page', () async {
+    final pages = <String>[];
+    final c = client((req) async {
+      expect(req.url.path, '/api/v3/athlete/activities');
+      expect(req.headers['Authorization'], startsWith('Bearer '));
+      pages.add(req.url.queryParameters['page']!);
+      final page = int.parse(req.url.queryParameters['page']!);
+      final n = page == 1 ? 200 : 3;
+      return json([
+        for (var i = 0; i < n; i++) {'id': page * 1000 + i},
+      ]);
+    });
+    final list = await c.listActivities(after: DateTime.utc(2026, 6, 1));
+    expect(list, hasLength(203));
+    expect(pages, ['1', '2']);
+  });
+
+  test('missing read permission asks to reconnect', () async {
+    final c = client(
+      (_) async => json({'message': 'Authorization Error'}, 401),
+    );
+    await expectLater(
+      c.listActivities(after: DateTime.utc(2026)),
+      throwsA(
+        isA<StravaException>().having(
+          (e) => e.message,
+          'message',
+          contains('neu verbinden'),
+        ),
+      ),
     );
   });
 

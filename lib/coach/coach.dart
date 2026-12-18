@@ -83,8 +83,8 @@ String _num(double v) => v.toStringAsFixed(1).replaceAll('.', ',');
 
 class Coach {
   Coach(List<Workout> library, {DifficultyScale? scale})
-      : library = List.unmodifiable(library),
-        scale = scale ?? DifficultyScale.fromWorkouts(library) {
+    : library = List.unmodifiable(library),
+      scale = scale ?? DifficultyScale.fromWorkouts(library) {
     generator = WorkoutGenerator(this.scale);
     _levelCache = {for (final w in this.library) w.id: this.scale.level(w)};
   }
@@ -111,6 +111,14 @@ class Coach {
     final why = <String>[];
     var score = req.recovery.score;
     why.add('Du fühlst dich heute ${req.recovery.label.toLowerCase()}.');
+    if (req.sleep.score < 0) {
+      score += req.sleep.score;
+      why.add(
+        req.sleep == SleepQuality.veryPoor
+            ? 'Du hast kaum geschlafen, daher heute deutlich zurückhaltender.'
+            : 'Du hast schlecht geschlafen, daher etwas vorsichtiger.',
+      );
+    }
     if (load.fitness >= _minFitnessForForm) {
       final f = load.form;
       if (f < -30) {
@@ -123,7 +131,9 @@ class Coach {
         score += 1;
         why.add('Deine Form liegt bei ${_num(f)}: du bist ausgeruht.');
       } else {
-        why.add('Deine Form liegt bei ${_num(f)}: im normalen Trainingsbereich.');
+        why.add(
+          'Deine Form liegt bei ${_num(f)}: im normalen Trainingsbereich.',
+        );
       }
     }
     if (streak >= 2) {
@@ -137,12 +147,12 @@ class Coach {
     final readiness = score <= -3
         ? Readiness.rest
         : score == -2
-            ? Readiness.recover
-            : score == -1
-                ? Readiness.easy
-                : score == 0
-                    ? Readiness.normal
-                    : Readiness.strong;
+        ? Readiness.recover
+        : score == -1
+        ? Readiness.easy
+        : score == 0
+        ? Readiness.normal
+        : Readiness.strong;
 
     // 2. Kategorie wählen.
     final ranked = _rankCategories(req, history, readiness, streak);
@@ -154,7 +164,9 @@ class Coach {
         ..clear()
         ..add('Du wolltest heute ${category.label} fahren.');
       if (!_allowed(readiness, streak).contains(category)) {
-        catReason.add('Bei deiner Tagesform nehmen wir dafür eine leichtere Variante.');
+        catReason.add(
+          'Bei deiner Tagesform nehmen wir dafür eine leichtere Variante.',
+        );
       }
     }
 
@@ -167,20 +179,34 @@ class Coach {
         : 'Für ${category.label} gibt es noch keinen Verlauf, wir starten mit Stufe ${_num(target)}.';
 
     final recent = history.recentWorkoutIds(req.date, 14);
-    final primary = _bestFor(category, minutes, target, kind, recent,
-        reasons: [...why, ...catReason, levelReason]);
+    final primary = _bestFor(
+      category,
+      minutes,
+      target,
+      kind,
+      recent,
+      reasons: [...why, ...catReason, levelReason],
+    );
 
     // 4. Alternativen: die andere Quelle, eine zweite Kategorie, ggf. FTP-Test.
     final alternatives = <Suggestion>[];
     final otherSource = primary.generated
-        ? _fromLibrary(category, minutes, target, kind, recent, [...catReason, levelReason])
-        : _generated(category, minutes, target, kind, [...catReason, levelReason]);
+        ? _fromLibrary(category, minutes, target, kind, recent, [
+            ...catReason,
+            levelReason,
+          ])
+        : _generated(category, minutes, target, kind, [
+            ...catReason,
+            levelReason,
+          ]);
     if (otherSource != null) alternatives.add(otherSource);
     if (req.category == null && ranked.length > 1) {
       final (cat2, reason2) = ranked[1];
       final kind2 = _kindFor(readiness, cat2);
       final t2 = _targetLevel(levels.of(cat2), kind2, levels.hasData(cat2));
-      alternatives.add(_bestFor(cat2, minutes, t2, kind2, recent, reasons: [reason2]));
+      alternatives.add(
+        _bestFor(cat2, minutes, t2, kind2, recent, reasons: [reason2]),
+      );
     }
     final test = _testSuggestion(req, history, readiness, minutes);
     if (test != null) alternatives.add(test);
@@ -188,7 +214,8 @@ class Coach {
     final summary = switch (readiness) {
       Readiness.rest => 'Heute wäre ein Ruhetag sinnvoll. Wenn du trotzdem fahren willst: ganz locker.',
       Readiness.recover => 'Heute steht Erholung im Vordergrund.',
-      _ => 'Heute: ${primary.workout.name} (${kind.label}, $minutes Minuten verfügbar).',
+      _ =>
+        'Heute: ${primary.workout.name} (${kind.label}, $minutes Minuten verfügbar).',
     };
 
     return CoachPlan(
@@ -202,22 +229,31 @@ class Coach {
   }
 
   Set<WorkoutCategory> _allowed(Readiness r, int streak) => switch (r) {
-        Readiness.rest => {WorkoutCategory.recovery},
-        Readiness.recover => {WorkoutCategory.recovery, WorkoutCategory.endurance},
-        Readiness.easy => {
-            WorkoutCategory.recovery,
-            WorkoutCategory.endurance,
-            WorkoutCategory.tempo,
-            WorkoutCategory.sweetspot,
-          },
-        _ => WorkoutCategory.values.where((c) => c != WorkoutCategory.test).toSet(),
-      };
+    Readiness.rest => {WorkoutCategory.recovery},
+    Readiness.recover => {WorkoutCategory.recovery, WorkoutCategory.endurance},
+    Readiness.easy => {
+      WorkoutCategory.recovery,
+      WorkoutCategory.endurance,
+      WorkoutCategory.tempo,
+      WorkoutCategory.sweetspot,
+    },
+    _ => WorkoutCategory.values.where((c) => c != WorkoutCategory.test).toSet(),
+  };
 
   /// Kategorien nach Bedarf sortiert, jeweils mit Begründung.
   List<(WorkoutCategory, String)> _rankCategories(
-      SessionRequest req, TrainingHistory h, Readiness r, int streak) {
+    SessionRequest req,
+    TrainingHistory h,
+    Readiness r,
+    int streak,
+  ) {
     if (r == Readiness.rest) {
-      return [(WorkoutCategory.recovery, 'Lockeres Kurbeln hilft beim Erholen mehr als gar nichts.')];
+      return [
+        (
+          WorkoutCategory.recovery,
+          'Lockeres Kurbeln hilft beim Erholen mehr als gar nichts.',
+        ),
+      ];
     }
     if (r == Readiness.recover) {
       return [
@@ -241,14 +277,19 @@ class Coach {
       final done = last14.where((x) => x.category == c).length;
       final since = h.daysSince(c, req.date);
       var s = planned - done + 0.05 * math.min(since ?? 14, 14);
-      if (hardYesterday && hardCategories.contains(c) && r != Readiness.strong) {
+      if (hardYesterday &&
+          hardCategories.contains(c) &&
+          r != Readiness.strong) {
         s -= 2;
       }
       if (c == WorkoutCategory.endurance && req.availableMinutes < 40) s -= 0.5;
       final plannedText = planned.round().clamp(1, 99);
-      var reason = '${c.label} gehört zu deinem Ziel "${req.goal.label}": '
+      var reason =
+          '${c.label} gehört zu deinem Ziel "${req.goal.label}": '
           'in den letzten 14 Tagen $done von etwa $plannedText ${plannedText == 1 ? 'Einheit' : 'Einheiten'}.';
-      if (hardYesterday && hardCategories.contains(c) && r != Readiness.strong) {
+      if (hardYesterday &&
+          hardCategories.contains(c) &&
+          r != Readiness.strong) {
         reason += ' Gestern war schon hart, daher eher heute nicht.';
       } else if (hardYesterday && c == WorkoutCategory.endurance) {
         reason += ' Nach dem harten Tag gestern passt Grundlage gut.';
@@ -280,24 +321,41 @@ class Coach {
     return t.clamp(1.0, 10.0);
   }
 
-  Suggestion _bestFor(WorkoutCategory c, int minutes, double target, SuggestionKind kind, Set<String> recent,
-      {required List<String> reasons}) {
+  Suggestion _bestFor(
+    WorkoutCategory c,
+    int minutes,
+    double target,
+    SuggestionKind kind,
+    Set<String> recent, {
+    required List<String> reasons,
+  }) {
     final lib = _fromLibrary(c, minutes, target, kind, recent, reasons);
     if (lib != null && (lib.level - target).abs() <= 0.8) return lib;
     return _generated(c, minutes, target, kind, reasons);
   }
 
   Suggestion? _fromLibrary(
-      WorkoutCategory c, int minutes, double target, SuggestionKind kind, Set<String> recent, List<String> reasons) {
+    WorkoutCategory c,
+    int minutes,
+    double target,
+    SuggestionKind kind,
+    Set<String> recent,
+    List<String> reasons,
+  ) {
     final minSec = math.max(15, (minutes * 0.7).round()) * 60;
     final maxSec = (minutes + 2) * 60;
     Workout? best;
     var bestScore = double.infinity;
     for (final w in library) {
-      if (w.category != c || w.durationSec < minSec || w.durationSec > maxSec) continue;
-      var s = (levelOf(w) - target).abs() + 2 * (minutes * 60 - w.durationSec).abs() / (minutes * 60);
+      if (w.category != c || w.durationSec < minSec || w.durationSec > maxSec) {
+        continue;
+      }
+      var s =
+          (levelOf(w) - target).abs() +
+          2 * (minutes * 60 - w.durationSec).abs() / (minutes * 60);
       if (recent.contains(w.id)) s += 2;
-      if (w.source.name != 'Domestique') s -= 0.2; // eigene Klassiker haben ausführlichere Hinweise
+      // Eigene Klassiker haben ausführlichere Hinweise.
+      if (w.source.name != 'Domestique') s -= 0.2;
       if (s < bestScore) {
         bestScore = s;
         best = w;
@@ -318,7 +376,13 @@ class Coach {
     );
   }
 
-  Suggestion _generated(WorkoutCategory c, int minutes, double target, SuggestionKind kind, List<String> reasons) {
+  Suggestion _generated(
+    WorkoutCategory c,
+    int minutes,
+    double target,
+    SuggestionKind kind,
+    List<String> reasons,
+  ) {
     final w = generator.build(c, minutes, target);
     final lvl = scale.level(w);
     return Suggestion(
@@ -326,16 +390,31 @@ class Coach {
       level: lvl,
       kind: kind,
       generated: true,
-      reasons: [...reasons, 'Individuell erstellt: Stufe ${_num(lvl)}, passend auf ${w.durationSec ~/ 60} Minuten.'],
+      reasons: [
+        ...reasons,
+        'Individuell erstellt: Stufe ${_num(lvl)}, passend auf ${w.durationSec ~/ 60} Minuten.',
+      ],
     );
   }
 
-  Suggestion? _testSuggestion(SessionRequest req, TrainingHistory h, Readiness r, int minutes) {
+  Suggestion? _testSuggestion(
+    SessionRequest req,
+    TrainingHistory h,
+    Readiness r,
+    int minutes,
+  ) {
     if (r.index < Readiness.normal.index || minutes < 30) return null;
     final since = h.daysSince(WorkoutCategory.test, req.date);
     if (since != null && since < 42) return null;
-    final tests = library.where((w) => w.category == WorkoutCategory.test && w.durationSec <= minutes * 60).toList()
-      ..sort((a, b) => a.durationSec.compareTo(b.durationSec));
+    final tests =
+        library
+            .where(
+              (w) =>
+                  w.category == WorkoutCategory.test &&
+                  w.durationSec <= minutes * 60,
+            )
+            .toList()
+          ..sort((a, b) => a.durationSec.compareTo(b.durationSec));
     if (tests.isEmpty) return null;
     return Suggestion(
       workout: tests.first,

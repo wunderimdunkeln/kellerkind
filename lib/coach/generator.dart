@@ -37,27 +37,53 @@ class _Template {
 
 final Map<WorkoutCategory, _Template> _templates = {
   WorkoutCategory.tempo: _Template(
-      workSec: [600, 900, 1200, 1500, 1800, 2400], power: [0.78, 0.82, 0.86], rest: (_) => 300, maxReps: 4, cadence: 85),
+    workSec: [600, 900, 1200, 1500, 1800, 2400],
+    power: [0.78, 0.82, 0.86],
+    rest: (_) => 300,
+    maxReps: 4,
+    cadence: 85,
+  ),
   WorkoutCategory.sweetspot: _Template(
-      workSec: [360, 480, 600, 720, 900, 1200, 1500, 1800],
-      power: [0.88, 0.91, 0.94],
-      rest: (w) => w <= 600 ? 180 : 300,
-      maxReps: 6,
-      cadence: 90),
+    workSec: [360, 480, 600, 720, 900, 1200, 1500, 1800],
+    power: [0.88, 0.91, 0.94],
+    rest: (w) => w <= 600 ? 180 : 300,
+    maxReps: 6,
+    cadence: 90,
+  ),
   WorkoutCategory.threshold: _Template(
-      workSec: [300, 360, 480, 600, 720, 900, 1200],
-      power: [0.95, 0.98, 1.02],
-      rest: (w) => math.min(300, math.max(180, w ~/ 2)),
-      maxReps: 6,
-      cadence: 90),
+    workSec: [300, 360, 480, 600, 720, 900, 1200],
+    power: [0.95, 0.98, 1.02],
+    rest: (w) => math.min(300, math.max(180, w ~/ 2)),
+    maxReps: 6,
+    cadence: 90,
+  ),
   WorkoutCategory.overunder: _Template(
-      workSec: [360, 540, 720, 900], power: [1.05, 1.08, 1.12], rest: (_) => 300, maxReps: 5, cadence: 90),
+    workSec: [360, 540, 720, 900],
+    power: [1.05, 1.08, 1.12],
+    rest: (_) => 300,
+    maxReps: 5,
+    cadence: 90,
+  ),
   WorkoutCategory.vo2max: _Template(
-      workSec: [60, 90, 120, 180, 240, 300], power: [1.08, 1.13, 1.18], rest: (w) => w, maxReps: 8, cadence: 100),
+    workSec: [60, 90, 120, 180, 240, 300],
+    power: [1.08, 1.13, 1.18],
+    rest: (w) => w,
+    maxReps: 8,
+    cadence: 100,
+  ),
   WorkoutCategory.anaerobic: _Template(
-      workSec: [30, 45, 60, 90], power: [1.30, 1.40, 1.50], rest: (w) => math.max(120, w * 3), maxReps: 10),
+    workSec: [30, 45, 60, 90],
+    power: [1.30, 1.40, 1.50],
+    rest: (w) => math.max(120, w * 3),
+    maxReps: 10,
+  ),
   WorkoutCategory.sprint: _Template(
-      workSec: [10, 15, 20, 30], power: [1.6, 1.8, 2.0], rest: (_) => 240, restPower: 0.55, maxReps: 12),
+    workSec: [10, 15, 20, 30],
+    power: [1.6, 1.8, 2.0],
+    rest: (_) => 240,
+    restPower: 0.55,
+    maxReps: 12,
+  ),
 };
 
 const Map<WorkoutCategory, List<String>> _tips = {
@@ -132,12 +158,15 @@ class WorkoutGenerator {
   /// der Stufe [targetLevel] möglichst nahekommt.
   Workout build(WorkoutCategory category, int minutes, double targetLevel) {
     final total = math.max(15, minutes) * 60;
-    if (category == WorkoutCategory.recovery || category == WorkoutCategory.endurance) {
+    if (category == WorkoutCategory.recovery ||
+        category == WorkoutCategory.endurance) {
       return _steady(category, total, targetLevel);
     }
     final t = _templates[category];
     if (t == null) {
-      throw ArgumentError('Für ${category.label} gibt es keinen Generator. Bitte ein Workout aus der Bibliothek wählen.');
+      throw ArgumentError(
+        'Für ${category.label} gibt es keinen Generator. Bitte ein Workout aus der Bibliothek wählen.',
+      );
     }
     final warm = total >= 45 * 60 ? 600 : 420;
     final cool = total >= 45 * 60 ? 420 : 300;
@@ -151,11 +180,25 @@ class WorkoutGenerator {
         for (var reps = 1; reps <= t.maxReps; reps++) {
           final used = reps * work + (reps - 1) * rest;
           if (used > main) break;
-          final plan = _Plan(category, t, work, t.power[pi], rest, reps, warm, main - used, cool);
-          final lvl = scale.levelForStress(category, workStressOf(category, plan.segments, total));
+          final plan = _Plan(
+            category,
+            t,
+            work,
+            t.power[pi],
+            rest,
+            reps,
+            warm,
+            main - used,
+            cool,
+          );
+          final lvl = scale.levelForStress(
+            category,
+            workStressOf(category, plan.segments, total),
+          );
           // Mittlere Intensität, mehrere Wiederholungen und wenig Füllzeit
           // bevorzugen, damit die Zeit für den Hauptteil genutzt wird.
-          final score = (lvl - targetLevel).abs() +
+          final score =
+              (lvl - targetLevel).abs() +
               0.05 * (pi - 1).abs() +
               (reps == 1 ? 0.3 : 0) +
               1.0 * (main - used) / main;
@@ -178,30 +221,67 @@ class WorkoutGenerator {
     final warm = recovery ? 300 : math.min(600, total ~/ 6);
     final cool = recovery ? 180 : math.min(420, total ~/ 8);
     final main = total - warm - cool;
-    final p = recovery ? 0.5 : (0.62 + 0.01 * (targetLevel.clamp(1, 10) - 1)).clamp(0.62, 0.72);
+    final p = recovery
+        ? 0.5
+        : (0.62 + 0.01 * (targetLevel.clamp(1, 10) - 1)).clamp(0.62, 0.72);
     final segs = [
-      WorkoutSegment(durationSec: warm, powerStart: 0.4, powerEnd: p, kind: SegmentKind.warmup),
-      WorkoutSegment(durationSec: main, powerStart: p, powerEnd: p, kind: SegmentKind.work, cadence: 90),
-      WorkoutSegment(durationSec: cool, powerStart: p, powerEnd: 0.4, kind: SegmentKind.cooldown),
+      WorkoutSegment(
+        durationSec: warm,
+        powerStart: 0.4,
+        powerEnd: p,
+        kind: SegmentKind.warmup,
+      ),
+      WorkoutSegment(
+        durationSec: main,
+        powerStart: p,
+        powerEnd: p,
+        kind: SegmentKind.work,
+        cadence: 90,
+      ),
+      WorkoutSegment(
+        durationSec: cool,
+        powerStart: p,
+        powerEnd: 0.4,
+        kind: SegmentKind.cooldown,
+      ),
     ];
     final tips = _tips[category]!;
     final cues = <WorkoutCue>[
-      WorkoutCue(atSec: 0, text: 'Einrollen: ${formatDuration(warm)} langsam steigern.', durationSec: 12),
       WorkoutCue(
-          atSec: warm,
-          text: '${formatDuration(main)} bei ${_pct(p)}. ${tips.first}',
-          durationSec: 15),
+        atSec: 0,
+        text: 'Einrollen: ${formatDuration(warm)} langsam steigern.',
+        durationSec: 12,
+      ),
+      WorkoutCue(
+        atSec: warm,
+        text: '${formatDuration(main)} bei ${_pct(p)}. ${tips.first}',
+        durationSec: 15,
+      ),
     ];
     // Alle 10 Minuten ein Hinweis, damit es nicht langweilig wird.
     var i = 1;
     for (var at = warm + 600; at < warm + main - 60; at += 600) {
       final left = warm + main - at;
-      cues.add(WorkoutCue(
-          atSec: at, text: '${tips[i % tips.length]} Noch ${formatDuration(left - left % 60)}.', durationSec: 12));
+      cues.add(
+        WorkoutCue(
+          atSec: at,
+          text:
+              '${tips[i % tips.length]} Noch ${formatDuration(left - left % 60)}.',
+          durationSec: 12,
+        ),
+      );
       i++;
     }
-    cues.add(WorkoutCue(atSec: warm + main, text: 'Ausfahren. Gut gemacht!', durationSec: 10));
-    final name = recovery ? 'Regeneration ${total ~/ 60}' : 'Grundlage ${total ~/ 60}';
+    cues.add(
+      WorkoutCue(
+        atSec: warm + main,
+        text: 'Ausfahren. Gut gemacht!',
+        durationSec: 10,
+      ),
+    );
+    final name = recovery
+        ? 'Regeneration ${total ~/ 60}'
+        : 'Grundlage ${total ~/ 60}';
     return _finish(
       id: 'gen-${category.name}-${total ~/ 60}-${(p * 100).round()}',
       name: name,
@@ -216,7 +296,17 @@ class WorkoutGenerator {
 }
 
 class _Plan {
-  _Plan(this.category, this.t, this.work, this.power, this.rest, this.reps, this.warm, this.filler, this.cool) {
+  _Plan(
+    this.category,
+    this.t,
+    this.work,
+    this.power,
+    this.rest,
+    this.reps,
+    this.warm,
+    this.filler,
+    this.cool,
+  ) {
     segments = _build();
   }
 
@@ -230,30 +320,76 @@ class _Plan {
 
   List<WorkoutSegment> _build() {
     final s = <WorkoutSegment>[
-      WorkoutSegment(durationSec: warm, powerStart: 0.45, powerEnd: 0.72, kind: SegmentKind.warmup),
+      WorkoutSegment(
+        durationSec: warm,
+        powerStart: 0.45,
+        powerEnd: 0.72,
+        kind: SegmentKind.warmup,
+      ),
     ];
     for (var r = 0; r < reps; r++) {
       if (category == WorkoutCategory.overunder) {
         for (var k = 0; k < work ~/ 180; k++) {
-          s.add(WorkoutSegment(
-              durationSec: 120, powerStart: _under, powerEnd: _under, kind: SegmentKind.work, cadence: t.cadence));
-          s.add(WorkoutSegment(
-              durationSec: 60, powerStart: power, powerEnd: power, kind: SegmentKind.work, cadence: t.cadence));
+          s.add(
+            WorkoutSegment(
+              durationSec: 120,
+              powerStart: _under,
+              powerEnd: _under,
+              kind: SegmentKind.work,
+              cadence: t.cadence,
+            ),
+          );
+          s.add(
+            WorkoutSegment(
+              durationSec: 60,
+              powerStart: power,
+              powerEnd: power,
+              kind: SegmentKind.work,
+              cadence: t.cadence,
+            ),
+          );
         }
       } else {
-        s.add(WorkoutSegment(
-            durationSec: work, powerStart: power, powerEnd: power, kind: SegmentKind.work, cadence: t.cadence));
+        s.add(
+          WorkoutSegment(
+            durationSec: work,
+            powerStart: power,
+            powerEnd: power,
+            kind: SegmentKind.work,
+            cadence: t.cadence,
+          ),
+        );
       }
       if (r < reps - 1) {
-        s.add(WorkoutSegment(
-            durationSec: rest, powerStart: t.restPower, powerEnd: t.restPower, kind: SegmentKind.recovery));
+        s.add(
+          WorkoutSegment(
+            durationSec: rest,
+            powerStart: t.restPower,
+            powerEnd: t.restPower,
+            kind: SegmentKind.recovery,
+          ),
+        );
       }
     }
     if (filler >= 60) {
-      s.add(WorkoutSegment(durationSec: filler, powerStart: 0.62, powerEnd: 0.62, kind: SegmentKind.work));
+      s.add(
+        WorkoutSegment(
+          durationSec: filler,
+          powerStart: 0.62,
+          powerEnd: 0.62,
+          kind: SegmentKind.work,
+        ),
+      );
     }
     final coolDur = cool + (filler >= 60 ? 0 : filler);
-    s.add(WorkoutSegment(durationSec: coolDur, powerStart: 0.6, powerEnd: 0.4, kind: SegmentKind.cooldown));
+    s.add(
+      WorkoutSegment(
+        durationSec: coolDur,
+        powerStart: 0.6,
+        powerEnd: 0.4,
+        kind: SegmentKind.cooldown,
+      ),
+    );
     return s;
   }
 
@@ -267,53 +403,88 @@ class _Plan {
     final effort = category == WorkoutCategory.overunder
         ? 'je 2 Minuten bei ${_pct(_under)} und 1 Minute bei ${_pct(power)}'
         : 'bei ${_pct(power)}';
-    cues.add(WorkoutCue(
+    cues.add(
+      WorkoutCue(
         atSec: 0,
-        text: 'Heute: ${category.label} $reps × ${formatDuration(work)} $effort. '
+        text:
+            'Heute: ${category.label} $reps × ${formatDuration(work)} $effort. '
             'Erst ${formatDuration(warm)} einrollen.',
-        durationSec: 15));
+        durationSec: 15,
+      ),
+    );
     var at = warm;
     for (var r = 0; r < reps; r++) {
       final last = r == reps - 1;
       final head = reps == 1
           ? 'Los geht es'
           : last
-              ? 'Letztes Intervall'
-              : 'Intervall ${r + 1} von $reps';
-      cues.add(WorkoutCue(
+          ? 'Letztes Intervall'
+          : 'Intervall ${r + 1} von $reps';
+      cues.add(
+        WorkoutCue(
           atSec: at,
-          text: '$head: ${formatDuration(work)} $effort. ${tips[r % tips.length]}',
-          durationSec: math.min(15, work)));
+          text:
+              '$head: ${formatDuration(work)} $effort. ${tips[r % tips.length]}',
+          durationSec: math.min(15, work),
+        ),
+      );
       if (work >= 360) {
-        cues.add(WorkoutCue(
+        cues.add(
+          WorkoutCue(
             atSec: at + work ~/ 2,
-            text: 'Halbzeit${reps > 1 ? ' im ${r + 1}. Intervall' : ''}. ${tips[(r + 1) % tips.length]}',
-            durationSec: 12));
+            text:
+                'Halbzeit${reps > 1 ? ' im ${r + 1}. Intervall' : ''}. ${tips[(r + 1) % tips.length]}',
+            durationSec: 12,
+          ),
+        );
       }
       at += work;
       if (!last) {
-        cues.add(WorkoutCue(
+        cues.add(
+          WorkoutCue(
             atSec: at,
-            text: 'Erholung: ${formatDuration(rest)} locker kurbeln.'
+            text:
+                'Erholung: ${formatDuration(rest)} locker kurbeln.'
                 '${r == reps ~/ 2 - 1 && reps >= 4 ? ' Halbzeit geschafft!' : ''}',
-            durationSec: math.min(10, rest)));
+            durationSec: math.min(10, rest),
+          ),
+        );
         at += rest;
       }
     }
     if (filler >= 60) {
-      cues.add(WorkoutCue(
-          atSec: at, text: 'Intervalle geschafft! Jetzt ${formatDuration(filler)} lockere Grundlage.', durationSec: 12));
+      cues.add(
+        WorkoutCue(
+          atSec: at,
+          text:
+              'Intervalle geschafft! Jetzt ${formatDuration(filler)} lockere Grundlage.',
+          durationSec: 12,
+        ),
+      );
       at += filler;
-      cues.add(WorkoutCue(atSec: at, text: 'Ausfahren. Stark gemacht!', durationSec: 10));
+      cues.add(
+        WorkoutCue(
+          atSec: at,
+          text: 'Ausfahren. Stark gemacht!',
+          durationSec: 10,
+        ),
+      );
     } else {
-      cues.add(WorkoutCue(atSec: at, text: 'Intervalle geschafft! Ausfahren. Stark gemacht!', durationSec: 10));
+      cues.add(
+        WorkoutCue(
+          atSec: at,
+          text: 'Intervalle geschafft! Ausfahren. Stark gemacht!',
+          durationSec: 10,
+        ),
+      );
     }
     final total = segments.fold(0, (a, s) => a + s.durationSec);
     return _finish(
       id: 'gen-${category.name}-${total ~/ 60}-$reps-$work-${(power * 100).round()}',
       name: '${category.label} $_setName',
       category: category,
-      description: '${formatDuration(warm)} einrollen, dann $reps × ${formatDuration(work)} $effort'
+      description:
+          '${formatDuration(warm)} einrollen, dann $reps × ${formatDuration(work)} $effort'
           '${reps > 1 ? ' mit je ${formatDuration(rest)} Pause' : ''}. Individuell für dich erstellt.',
       segments: segments,
       cues: cues,
