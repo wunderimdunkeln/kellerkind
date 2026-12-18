@@ -98,8 +98,43 @@ class WorkoutPlayer extends ChangeNotifier {
     required this.ftp,
     required this.trainer,
     required this.readMetrics,
+    this.autoStart = true,
     RideRecorder? recorder,
   }) : recorder = recorder ?? RideRecorder();
+
+  // ---- Tuning ----
+
+  /// Pedalling this fast (or producing [startWatts]) starts the workout.
+  static const double startCadence = 30;
+  static const int startWatts = 40;
+
+  /// How long pedalling must last before it counts, so a single crank
+  /// nudge while clipping in does not start the ride.
+  static const Duration startHold = Duration(seconds: 1);
+
+  /// Time to move between two ERG targets at an interval change. Short
+  /// enough that intervals still feel crisp, long enough that the legs
+  /// are not hit by a wall.
+  static const double transitionSec = 3;
+
+  /// Slowest ramp rate in W/s. Workout ramps slower than this are
+  /// followed exactly; small changes settle within a tick or two.
+  static const double minRampRate = 25;
+
+  /// Below this cadence for [stopHold] the rider counts as stopped.
+  static const double stopCadence = 15;
+  static const Duration stopHold = Duration(seconds: 2);
+
+  /// Cadence that counts as pedalling again after a stop.
+  static const double resumeCadence = 40;
+  static const Duration resumeHold = Duration(seconds: 1);
+
+  /// Time to climb from the restart load back to the target.
+  static const double restartRampSec = 8;
+
+  /// Starts the workout by itself once the rider pedals (see
+  /// [startCadence]). The start button keeps working either way.
+  final bool autoStart;
 
   final Workout workout;
   final int ftp;
@@ -128,6 +163,19 @@ class WorkoutPlayer extends ChangeNotifier {
   int _lastSampleSec = -1;
   int? _sentWatts;
   bool _sentFree = false;
+
+  /// ERG value actually commanded, moving smoothly towards [targetWatts].
+  double? _erg;
+
+  /// W/s of the transition in progress, null when settled.
+  double? _ergRate;
+
+  /// True while the rider has stopped pedalling mid-workout; the trainer
+  /// then holds [restartWatts] so pulling away is easy.
+  bool stopped = false;
+
+  Duration _pedalFor = Duration.zero;
+  Duration _idleFor = Duration.zero;
   Timer? _timer;
   Stopwatch? _stopwatch;
   Duration _lastStopwatch = Duration.zero;
@@ -172,6 +220,18 @@ class WorkoutPlayer extends ChangeNotifier {
 
   String? get cueText => workout.cueAt(elapsed)?.text;
 
+  /// The ERG value the trainer is asked for right now; differs from
+  /// [targetWatts] while a transition or restart ramp runs.
+  int? get commandedWatts => _erg?.round();
+
+  /// Light load held while the rider is stopped: easy to pull away
+  /// against, never above the planned target.
+  int get restartWatts {
+    final low = math.max(40, (ftp * 0.3).round());
+    final t = targetWatts;
+    return t == null ? low : math.min(low, t);
+  }
+
   // ---- Controls ----
 
   void start() {
@@ -181,6 +241,7 @@ class WorkoutPlayer extends ChangeNotifier {
     } else {
       recorder.resume();
     }
+    _stopTimer();
     state = PlayerState.running;
     _stopwatch = Stopwatch()..start();
     _lastStopwatch = Duration.zero;
@@ -189,8 +250,25 @@ class WorkoutPlayer extends ChangeNotifier {
       advance(now - _lastStopwatch);
       _lastStopwatch = now;
     });
-    _syncTrainer(force: true);
+    _pedalFor = Duration.zero;
+    _idleFor = Duration.zero;
+    stopped = false;
+    _syncTrainer(force: true, snap: true);
     notifyListeners();
+  }
+
+  /// Starts the ride timer for [autoStart] while waiting in [PlayerState.ready].
+  /// Call once the ride screen is shown.
+  void armAutoStart() {
+    if (!autoStart || state != PlayerState.ready || _timer != null) return;
+    _stopwatch = Stopwatch()..start();
+    _lastStopwatch = Duration.zero;
+    _timer = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      final now = _stopwatch!.elapsed;
+      final dt = now - _lastStopwatch;
+      _lastStopwatch = now;
+      if (state == PlayerState.ready) advance(dt);
+    });
   }
 
   void pause() {
@@ -202,6 +280,9 @@ class WorkoutPlayer extends ChangeNotifier {
     trainer.setFreeRide();
     _sentFree = true;
     _sentWatts = null;
+    _erg = null;
+    _ergRate = null;
+    stopped = false;
     notifyListeners();
   }
 
@@ -220,7 +301,7 @@ class WorkoutPlayer extends ChangeNotifier {
   /// Nudges intensity in 1 % steps, between 50 % and 150 %.
   void adjustIntensity(int percent) {
     intensity = ((intensity * 100 + percent).clamp(50, 150)) / 100;
-    _syncTrainer(force: true);
+    _syncTrainer(force: true, snap: !stopped);
     notifyListeners();
   }
 
@@ -241,19 +322,76 @@ class WorkoutPlayer extends ChangeNotifier {
   /// Moves workout time forward by [dt] while running.
   @visibleForTesting
   void advance(Duration dt) {
+    if (state == PlayerState.ready) {
+      _watchForStart(dt);
+      return;
+    }
     if (state != PlayerState.running) return;
     elapsed += dt.inMicroseconds / 1e6;
-    _afterTimeChange();
+    _watchForStop(dt);
+    _afterTimeChange(dt);
   }
 
-  void _afterTimeChange() {
+  void _afterTimeChange([Duration dt = Duration.zero]) {
     _record();
     if (elapsed >= workout.durationSec) {
       finish();
       return;
     }
-    if (state == PlayerState.running) _syncTrainer();
+    if (state == PlayerState.running) _syncTrainer(dt: dt);
     notifyListeners();
+  }
+
+  /// Is the rider pedalling? Uses cadence, or power when no cadence
+  /// source exists. Null when there is nothing to go by.
+  bool? _pedalling(double cadenceLimit, int wattsLimit) {
+    final m = readMetrics();
+    if (m.cadence != null) {
+      return m.cadence! >= cadenceLimit ||
+          (m.power != null && m.power! >= wattsLimit);
+    }
+    if (m.power != null) return m.power! >= wattsLimit;
+    return null;
+  }
+
+  void _watchForStart(Duration dt) {
+    if (!autoStart) return;
+    if (_pedalling(startCadence, startWatts) == true) {
+      _pedalFor += dt;
+      if (_pedalFor >= startHold) start();
+    } else {
+      _pedalFor = Duration.zero;
+    }
+  }
+
+  void _watchForStop(Duration dt) {
+    if (!stopped) {
+      final pedalling = _pedalling(stopCadence, 10);
+      if (pedalling == false) {
+        _idleFor += dt;
+        if (_idleFor >= stopHold) {
+          stopped = true;
+          _pedalFor = Duration.zero;
+        }
+      } else {
+        _idleFor = Duration.zero;
+      }
+      return;
+    }
+    if (_pedalling(resumeCadence, startWatts) == true) {
+      _pedalFor += dt;
+      if (_pedalFor >= resumeHold) {
+        stopped = false;
+        _idleFor = Duration.zero;
+        // Climb back over a longer ramp than a normal interval change.
+        final t = targetWatts;
+        if (t != null && _erg != null && t > _erg!) {
+          _ergRate = math.max((t - _erg!) / restartRampSec, 1);
+        }
+      }
+    } else {
+      _pedalFor = Duration.zero;
+    }
   }
 
   void _record() {
@@ -280,9 +418,53 @@ class WorkoutPlayer extends ChangeNotifier {
     }
   }
 
-  void _syncTrainer({bool force = false}) {
+  /// Moves the commanded ERG value towards the goal: the target, or the
+  /// restart load while stopped. Jumps between intervals become a short
+  /// linear ramp; workout ramps and small nudges pass through as they are.
+  void _stepErg(int goal, Duration dt, {required bool snap}) {
+    final cur = _erg;
+    if (snap || cur == null) {
+      _erg = goal.toDouble();
+      _ergRate = null;
+      return;
+    }
+    final gap = goal - cur;
+    if (gap.abs() < 0.5) {
+      _erg = goal.toDouble();
+      _ergRate = null;
+      return;
+    }
+    // Dropping to the restart load happens at once: the rider has stopped.
+    if (stopped && gap < 0) {
+      _erg = goal.toDouble();
+      _ergRate = null;
+      return;
+    }
+    _ergRate ??= math.max(gap.abs() / transitionSec, minRampRate);
+    final step = _ergRate! * dt.inMicroseconds / 1e6;
+    _erg = step >= gap.abs() ? goal.toDouble() : cur + step * gap.sign;
+    if (_erg == goal.toDouble()) _ergRate = null;
+  }
+
+  void _syncTrainer({
+    bool force = false,
+    bool snap = false,
+    Duration dt = Duration.zero,
+  }) {
+    final target = targetWatts;
+    if (target == null) {
+      _erg = null;
+      _ergRate = null;
+    } else {
+      if (_erg == null && !snap) {
+        // Coming out of free ride: start from what the rider pushes now.
+        final p = readMetrics().power;
+        if (p != null && p > 0) _erg = p.toDouble();
+      }
+      _stepErg(stopped ? restartWatts : target, dt, snap: snap);
+    }
     if (!trainer.trainerReady) return;
-    final w = targetWatts;
+    final w = commandedWatts;
     if (w == null) {
       if (!_sentFree || force) {
         trainer.setFreeRide();
