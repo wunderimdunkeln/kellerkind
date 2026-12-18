@@ -10,7 +10,13 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 
 ## Unveröffentlicht
 
+## 1.0.21 – 18.12.2026
+
 ### Neu
+- Die Workoutbibliothek lässt sich nach Länge, TSS, IF, Name, Kategorie
+  und Quelle sortieren, auf- oder absteigend.
+- Neuer Filter nach Quelle: eigene Workouts, Domestique, Cycling Intervals
+  oder Vekta. Jedes Workout zeigt in der Liste, woher es stammt.
 - Das kleine Overlay-Fenster ist zurück, als zusätzliche Option neben dem
   Vollbild-Overlay: alles in einer Kachel, immer im Vordergrund, frei
   verschiebbar und mit einstellbarer Deckkraft (Taste K oder Knopf in der

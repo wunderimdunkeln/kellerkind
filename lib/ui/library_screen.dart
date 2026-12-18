@@ -9,7 +9,7 @@ import '../player/hud_mapping.dart';
 import '../theme/tokens.dart';
 import 'training/workout_profile.dart';
 
-/// Workoutbibliothek: Workouts durchsuchen und filtern. Wird von der
+/// Workoutbibliothek: Workouts durchsuchen, filtern und sortieren. Wird von der
 /// Startseite (Tagesvorschlag) aus geöffnet.
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key, required this.app});
@@ -33,19 +33,26 @@ enum _Length {
 
 class _LibraryScreenState extends State<LibraryScreen> {
   WorkoutCategory? _category;
+  String? _source;
   _Length _length = _Length.any;
   String _query = '';
+  WorkoutSort _sort = WorkoutSort.library;
+  bool _ascending = true;
 
   List<Workout> _visible(WorkoutLibrary lib) {
     final q = _query.trim().toLowerCase();
-    return lib
-        .filter(
-          category: _category,
-          minMinutes: _length.min,
-          maxMinutes: _length.max,
-        )
-        .where((w) => q.isEmpty || w.name.toLowerCase().contains(q))
-        .toList();
+    return sortWorkouts(
+      lib
+          .filter(
+            category: _category,
+            source: _source,
+            minMinutes: _length.min,
+            maxMinutes: _length.max,
+          )
+          .where((w) => q.isEmpty || w.name.toLowerCase().contains(q)),
+      _sort,
+      ascending: _ascending,
+    );
   }
 
   @override
@@ -72,21 +79,38 @@ class _LibraryScreenState extends State<LibraryScreen> {
           if (!snap.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
-          final list = _visible(snap.data!);
+          final lib = snap.data!;
+          final list = _visible(lib);
           return Column(
             children: [
               _Filters(
                 category: _category,
+                source: _source,
+                sources: lib.sources,
                 length: _length,
                 onCategory: (c) => setState(() => _category = c),
+                onSource: (s) => setState(() => _source = s),
                 onLength: (l) => setState(() => _length = l),
                 onQuery: (q) => setState(() => _query = q),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text('${list.length} Workouts'),
+                child: Row(
+                  children: [
+                    Text('${list.length} Workouts'),
+                    const Spacer(),
+                    _SortControl(
+                      sort: _sort,
+                      ascending: _ascending,
+                      onSort: (s) => setState(() {
+                        // Neue Sortierung startet aufsteigend.
+                        if (s != _sort) _ascending = true;
+                        _sort = s;
+                      }),
+                      onToggleDirection: () =>
+                          setState(() => _ascending = !_ascending),
+                    ),
+                  ],
                 ),
               ),
               Expanded(
@@ -115,15 +139,21 @@ class _LibraryScreenState extends State<LibraryScreen> {
 class _Filters extends StatelessWidget {
   const _Filters({
     required this.category,
+    required this.source,
+    required this.sources,
     required this.length,
     required this.onCategory,
+    required this.onSource,
     required this.onLength,
     required this.onQuery,
   });
 
   final WorkoutCategory? category;
+  final String? source;
+  final List<WorkoutSource> sources;
   final _Length length;
   final ValueChanged<WorkoutCategory?> onCategory;
+  final ValueChanged<String?> onSource;
   final ValueChanged<_Length> onLength;
   final ValueChanged<String> onQuery;
 
@@ -173,8 +203,70 @@ class _Filters extends StatelessWidget {
                 ),
             ],
           ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              ChoiceChip(
+                label: const Text('Alle Quellen'),
+                selected: source == null,
+                onSelected: (_) => onSource(null),
+              ),
+              for (final s in sources)
+                ChoiceChip(
+                  label: Text(sourceLabel(s)),
+                  tooltip: s.name,
+                  selected: source == s.name,
+                  onSelected: (_) => onSource(source == s.name ? null : s.name),
+                ),
+            ],
+          ),
         ],
       ),
+    );
+  }
+}
+
+/// Auswahl der Sortierung plus Umschalter für die Richtung.
+class _SortControl extends StatelessWidget {
+  const _SortControl({
+    required this.sort,
+    required this.ascending,
+    required this.onSort,
+    required this.onToggleDirection,
+  });
+
+  final WorkoutSort sort;
+  final bool ascending;
+  final ValueChanged<WorkoutSort> onSort;
+  final VoidCallback onToggleDirection;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Text('Sortieren nach '),
+        DropdownButton<WorkoutSort>(
+          key: const Key('library-sort'),
+          value: sort,
+          underline: const SizedBox.shrink(),
+          items: [
+            for (final s in WorkoutSort.values)
+              DropdownMenuItem(value: s, child: Text(s.label)),
+          ],
+          onChanged: (s) {
+            if (s != null) onSort(s);
+          },
+        ),
+        IconButton(
+          key: const Key('library-sort-direction'),
+          tooltip: ascending ? 'Aufsteigend' : 'Absteigend',
+          icon: Icon(ascending ? Icons.arrow_upward : Icons.arrow_downward),
+          onPressed: onToggleDirection,
+        ),
+      ],
     );
   }
 }
@@ -189,6 +281,7 @@ class _WorkoutTile extends StatelessWidget {
     final w = workout;
     final facts = [
       w.category.label,
+      sourceLabel(w.source),
       formatClock(Duration(seconds: w.durationSec)),
       if (w.tss != null) 'TSS ${w.tss}',
       if (w.intensityFactor != null)
