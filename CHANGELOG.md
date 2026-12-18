@@ -1,0 +1,64 @@
+# Changelog
+
+Was in welchem Kellerkind-Update steckt. Neue Einträge kommen beim Mergen
+unter „Unveröffentlicht“. Für ein Update wird diese Überschrift in die
+Versionsnummer umbenannt (siehe „Updates veröffentlichen“ in der README).
+Der Abschnitt einer Version ist zugleich der Text, den die App beim
+Update-Angebot unter „Was ist neu“ zeigt.
+
+Gruppen: **Neu**, **Verbessert**, **Behoben**.
+
+## Unveröffentlicht
+
+### Verbessert
+- Updates kommen gebündelt statt nach jeder Änderung, jedes mit Changelog.
+- Der Update-Hinweis zeigt „Was ist neu“. Wer Versionen übersprungen hat,
+  sieht die Änderungen aller Versionen seit der installierten.
+
+## 1.0.19 – 18.12.2026
+
+### Neu
+- Overlay-Ansicht „Minimal“ (Taste M): nur die Zahlen am Rand, flacher
+  Trainingsverlauf unten, die Bildmitte bleibt frei für das Video.
+
+## 1.0.17 – 18.12.2026
+
+### Neu
+- Workouts nach Cyclingintervals und Vekta in der Bibliothek.
+- Trainingsverlauf in der App: Fitness, Ermüdung, Form, Wochen-TSS und
+  Fahrten nach Monat.
+- Overlay: durchsichtiger Hintergrund, Kacheln lassen sich verschieben und
+  in der Größe ändern.
+
+### Verbessert
+- Strava-Aktivitäten tragen den Namen des Trainingsprogramms.
+
+## 1.0.13 – 18.12.2026
+
+### Neu
+- Autostart beim Treten, sanfte Wattübergänge im ERG-Modus,
+  Wiederanfahren nach einem Stopp.
+
+### Verbessert
+- Strava meldet „Verbunden“ erst, wenn die Anmeldung gespeichert ist.
+- Ausgewählte Felder und Chips sind lesbar.
+
+## 1.0.10 – 18.12.2026
+
+### Neu
+- Anmeldung mit dem mybrevet-Konto, FTP und Verlauf im Konto.
+- Trainingsberater mit Strava-Verlauf, Schlaf und Tagesvorschlag.
+- Overlay-Modus: Kellerkind über dem Video während der Fahrt.
+- Einstellungsseite für Konto, Strava und Updates.
+
+## 1.0.6 – 18.12.2026
+
+### Behoben
+- Workout-Liste lädt im installierten Build.
+
+## 1.0.5 – 18.12.2026
+
+### Neu
+- Erste installierbare Version: Smarttrainer und Pulsgurt über Bluetooth,
+  Workout-Bibliothek, Workout-Player mit ERG-Steuerung und Hinweisen,
+  Export als FIT und zu Strava, Trainingsberater, automatische Updates.

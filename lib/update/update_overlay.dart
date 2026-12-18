@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'release_notes_view.dart';
 import 'update_controller.dart';
 import 'update_service.dart';
 
@@ -108,7 +109,7 @@ class _UpdateCard extends StatelessWidget {
       elevation: 6,
       color: theme.colorScheme.surfaceContainerHigh,
       child: SizedBox(
-        width: 320,
+        width: 360,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 8, 8),
           child: Column(
@@ -128,6 +129,17 @@ class _UpdateCard extends StatelessWidget {
                   'Installieren dauert etwa eine Minute. '
                       'Kellerkind startet danach neu.',
               }, style: theme.textTheme.bodySmall),
+              if (info.changes.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text('Was ist neu', style: theme.textTheme.labelLarge),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 220),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ReleaseNotesView(changes: info.changes),
+                  ),
+                ),
+              ],
               if (busy) ...[
                 const SizedBox(height: 10),
                 Padding(

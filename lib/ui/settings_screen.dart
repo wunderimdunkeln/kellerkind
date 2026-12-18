@@ -7,6 +7,7 @@ import '../app_state.dart';
 import '../ble/device_manager.dart';
 import '../export/strava/strava_client.dart';
 import '../theme/tokens.dart';
+import '../update/release_notes_view.dart';
 import '../update/update_controller.dart';
 import 'account_screen.dart';
 import 'devices_screen.dart';
@@ -627,6 +628,16 @@ class _UpdateSection extends StatelessWidget {
                 onChanged: (v) => app.settings.autoUpdateCheck.value = v,
               ),
             ),
+            if (info != null &&
+                u.phase != UpdatePhase.upToDate &&
+                info.changes.isNotEmpty) ...[
+              const SizedBox(height: KkSpace.m),
+              Text(
+                'WAS IST NEU',
+                style: KkType.label.copyWith(color: KkColors.inkMuted),
+              ),
+              ReleaseNotesView(changes: info.changes),
+            ],
             _Buttons([
               if (info != null && u.phase != UpdatePhase.upToDate)
                 FilledButton(
@@ -684,7 +695,7 @@ class _AboutSection extends StatelessWidget {
               mode: LaunchMode.externalApplication,
             ),
             icon: const Icon(Icons.open_in_new),
-            label: const Text('Versionshinweise'),
+            label: const Text('Alle Versionshinweise'),
           ),
         ]),
       ],
