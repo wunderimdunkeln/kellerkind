@@ -91,26 +91,27 @@ class StravaClient {
         'http://127.0.0.1:${server.port}/strava-callback',
       );
       final state = _randomState();
-      final code = _awaitCallback(server, state)
+      // The browser only gets its answer once the code is exchanged and
+      // the token stored, so "Verbunden" there really means connected.
+      final result = _awaitCallback(server, state)
         // Errors are surfaced by the await below; this only stops them from
         // being reported as unhandled if we bail out before that.
         ..ignore();
       if (!await openUrl(authorizeUrl(redirectUri: redirect, state: state))) {
         throw const StravaException('Browser konnte nicht geöffnet werden.');
       }
-      final authCode = await code.timeout(
+      return await result.timeout(
         timeout,
         onTimeout: () => throw const StravaException(
           'Keine Antwort von Strava. Bitte erneut verbinden.',
         ),
       );
-      return await exchangeCode(authCode);
     } finally {
       await server.close(force: true);
     }
   }
 
-  Future<String> _awaitCallback(HttpServer server, String state) async {
+  Future<StravaToken> _awaitCallback(HttpServer server, String state) async {
     await for (final req in server) {
       if (req.uri.path != '/strava-callback') {
         req.response.statusCode = HttpStatus.notFound;
@@ -118,23 +119,37 @@ class StravaClient {
         continue;
       }
       final q = req.uri.queryParameters;
-      String? error;
+      StravaToken? token;
+      Object? failure;
       if (q['state'] != state) {
-        error = 'Ungültige Antwort (state stimmt nicht).';
+        failure = const StravaException(
+          'Ungültige Antwort (state stimmt nicht).',
+        );
       } else if (q['error'] != null) {
-        error = 'Zugriff wurde nicht erlaubt.';
+        failure = const StravaException('Zugriff wurde nicht erlaubt.');
       } else if (!(q['scope'] ?? '').split(',').contains(StravaConfig.scope)) {
-        error = 'Bitte beim Verbinden das Hochladen von Aktivitäten erlauben.';
+        failure = const StravaException(
+          'Bitte beim Verbinden das Hochladen von Aktivitäten erlauben.',
+        );
       } else if (q['code'] == null) {
-        error = 'Strava hat keinen Code geschickt.';
+        failure = const StravaException('Strava hat keinen Code geschickt.');
+      } else {
+        try {
+          token = await exchangeCode(q['code']!);
+        } on Object catch (e) {
+          failure = e is StravaException
+              ? e
+              : StravaException('Verbindung fehlgeschlagen: $e');
+        }
       }
+      final message = failure is StravaException ? failure.message : null;
       req.response
-        ..statusCode = error == null ? HttpStatus.ok : HttpStatus.badRequest
+        ..statusCode = token != null ? HttpStatus.ok : HttpStatus.badRequest
         ..headers.contentType = ContentType.html
-        ..write(_callbackPage(error));
+        ..write(_callbackPage(message));
       await req.response.close();
-      if (error != null) throw StravaException(error);
-      return q['code']!;
+      if (token != null) return token;
+      throw failure!;
     }
     throw const StravaException('Anmeldung abgebrochen.');
   }
@@ -160,7 +175,7 @@ class StravaClient {
     final json = await _tokenRequest({
       'grant_type': 'authorization_code',
       'code': code,
-    });
+    }, initial: true);
     final token = StravaToken.fromTokenResponse(json);
     await tokenStore.save(token);
     return token;
@@ -183,7 +198,10 @@ class StravaClient {
     return fresh;
   }
 
-  Future<Map<String, dynamic>> _tokenRequest(Map<String, String> body) async {
+  Future<Map<String, dynamic>> _tokenRequest(
+    Map<String, String> body, {
+    bool initial = false,
+  }) async {
     final res = await _http.post(
       _base.replace(path: '/oauth/token'),
       body: {
@@ -192,6 +210,14 @@ class StravaClient {
         ...body,
       },
     );
+    if (initial && res.statusCode >= 400 && res.statusCode < 500) {
+      // Usually a wrong client secret or client ID in the build.
+      throw StravaException(
+        'Strava hat die Anmeldung abgelehnt (${_reason(res)}). '
+        'Client-ID und Client-Secret der Strava-App prüfen.',
+        statusCode: res.statusCode,
+      );
+    }
     if (res.statusCode == 400 || res.statusCode == 401) {
       // Refresh token revoked (user removed the app on strava.com).
       await tokenStore.clear();
@@ -336,6 +362,24 @@ class StravaClient {
       throw StravaException('Strava hat die Datei abgelehnt: $error');
     }
     return null; // still processing
+  }
+
+  /// Strava's own error text, e.g. "Authorization Error: client_secret
+  /// invalid". Never contains the secret itself.
+  static String _reason(http.Response res) {
+    try {
+      final j = jsonDecode(res.body) as Map<String, dynamic>;
+      final parts = <String>[
+        if (j['message'] is String) j['message'] as String,
+        if (j['errors'] is List)
+          for (final e in j['errors'] as List)
+            if (e is Map) [e['field'], e['code']].whereType<String>().join(' '),
+      ];
+      if (parts.isNotEmpty) return parts.join(': ');
+    } on Object {
+      // not JSON
+    }
+    return 'HTTP ${res.statusCode}';
   }
 
   void _check(http.Response res) {

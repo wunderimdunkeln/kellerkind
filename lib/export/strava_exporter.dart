@@ -44,6 +44,9 @@ class StravaExporter extends ChangeNotifier {
   StravaToken? _token;
   bool _busy = false;
 
+  /// Message of the last failed action, shown until the next one starts.
+  String? lastError;
+
   bool get isAvailable => client.config.isConfigured;
   bool get isConnected => _token != null;
   String? get athleteName => _token?.athleteName;
@@ -102,12 +105,19 @@ class StravaExporter extends ChangeNotifier {
 
   Future<void> _run(Future<void> Function() action) async {
     _busy = true;
+    lastError = null;
     notifyListeners();
     try {
       await action();
-    } on StravaException {
+    } on Object catch (e) {
       _token = await client.tokenStore.load();
-      rethrow;
+      final error = e is StravaException
+          ? e
+          : StravaException('Unerwarteter Fehler: $e');
+      lastError = error.message;
+      // Anything else (file system, parsing) used to escape the UI's
+      // StravaException handlers and fail silently.
+      throw error;
     } finally {
       _busy = false;
       notifyListeners();

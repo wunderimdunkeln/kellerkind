@@ -467,6 +467,8 @@ class _StravaSection extends StatelessWidget {
               const SizedBox(height: KkSpace.s),
               const LinearProgressIndicator(),
             ],
+            if (strava.lastError != null && !strava.busy)
+              _Hint(strava.lastError!),
             _Hint(
               strava.isConnected
                   ? 'Nach jeder Fahrt kannst du sie mit einem Klick zu Strava '

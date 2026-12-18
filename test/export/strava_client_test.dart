@@ -36,6 +36,62 @@ http.Response json(Object body, [int status = 200]) => http.Response(
 );
 
 void main() {
+  test('rejected code exchange shows the reason in browser and app', () async {
+    final store = MemoryTokenStore();
+    final c = client(
+      (_) async => json({
+        'message': 'Bad Request',
+        'errors': [
+          {
+            'resource': 'Application',
+            'field': 'client_secret',
+            'code': 'invalid',
+          },
+        ],
+      }, 400),
+      store: store,
+    );
+    late String page;
+    late int status;
+    await expectLater(
+      c.connect(
+        openUrl: (url) async {
+          final q = url.queryParameters;
+          final back = Uri.parse(q['redirect_uri']!).replace(
+            queryParameters: {
+              'state': q['state'],
+              'code': 'c',
+              'scope': 'read,activity:write',
+            },
+          );
+          final http = HttpClient();
+          final res = await (await http.getUrl(back)).close();
+          status = res.statusCode;
+          page = await res.transform(utf8.decoder).join();
+          http.close();
+          return true;
+        },
+      ),
+      throwsA(
+        isA<StravaException>().having(
+          (e) => e.message,
+          'message',
+          contains('client_secret invalid'),
+        ),
+      ),
+    );
+    expect(status, 400);
+    expect(page, contains('Fehler'));
+    expect(page, isNot(contains('Verbunden')));
+    expect(await store.load(), isNull);
+  });
+
+  test('client credentials are trimmed', () {
+    const cfg = StravaConfig(clientId: ' 123\n', clientSecret: 'abc\r\n');
+    expect(cfg.clientId, '123');
+    expect(cfg.clientSecret, 'abc');
+  });
+
   test('authorize URL asks for activity:write', () {
     final url = client((_) async => json({})).authorizeUrl(
       redirectUri: Uri.parse('http://127.0.0.1:1234/strava-callback'),
