@@ -1,14 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'ble/device_manager.dart';
+import 'overlay/overlay_window.dart';
 import 'workouts/workout_library.dart';
 
 /// App-wide objects, created once in main().
 class AppState {
-  AppState({DeviceManager? devices, this._bundle})
-    : devices = devices ?? DeviceManager();
+  AppState({DeviceManager? devices, OverlayWindow? overlayWindow, this._bundle})
+    : devices = devices ?? DeviceManager(),
+      overlay = OverlayController(overlayWindow ?? defaultOverlayWindow());
 
   final DeviceManager devices;
+
+  /// Compact always-on-top mode for riding with a video behind the app.
+  final OverlayController overlay;
   final AssetBundle? _bundle;
 
   /// Loaded on first use, i.e. once the first screen builds. Loading in the
