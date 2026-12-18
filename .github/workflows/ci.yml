@@ -29,25 +29,21 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - name: Build (mit Strava, falls eingerichtet)
+      - name: Build (mit Strava-Zugangsdaten, falls hinterlegt)
         shell: bash
         env:
           STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
           STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
-          STRAVA_TOKEN_URL: ${{ vars.STRAVA_TOKEN_URL }}
         run: |
-          # Only reports what is set, never the values.
-          strava=(--dart-define=STRAVA_CLIENT_ID="$STRAVA_CLIENT_ID")
-          if [ -n "$STRAVA_TOKEN_URL" ]; then
-            strava+=(--dart-define=STRAVA_TOKEN_URL="$STRAVA_TOKEN_URL")
-            echo "::notice::Strava über Token-Dienst, kein Secret im Build."
-          elif [ -n "$STRAVA_CLIENT_SECRET" ]; then
-            strava+=(--dart-define=STRAVA_CLIENT_SECRET="$STRAVA_CLIENT_SECRET")
-            echo "::warning::STRAVA_CLIENT_SECRET wird in die .exe eingebaut. Token-Dienst einrichten (tools/strava-token-proxy)."
+          # Only reports whether the secrets exist, never their values.
+          if [ -n "$STRAVA_CLIENT_ID" ] && [ -n "$STRAVA_CLIENT_SECRET" ]; then
+            echo "::notice::Strava-Zugangsdaten gefunden, Upload ist in diesem Build aktiv."
           else
-            echo "::warning::Strava nicht eingerichtet, Build ohne Strava-Upload."
+            echo "::warning::Strava-Secrets STRAVA_CLIENT_ID/STRAVA_CLIENT_SECRET fehlen, Build ohne Strava-Upload."
           fi
-          flutter build windows --release "${strava[@]}"
+          flutter build windows --release \
+            --dart-define=STRAVA_CLIENT_ID="$STRAVA_CLIENT_ID" \
+            --dart-define=STRAVA_CLIENT_SECRET="$STRAVA_CLIENT_SECRET"
       - uses: actions/upload-artifact@v4
         with:
           name: kellerkind-windows

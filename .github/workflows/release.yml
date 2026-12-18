@@ -65,26 +65,13 @@ jobs:
       - run: flutter test
 
       - name: Windows-Build
-        shell: bash
-        env:
-          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
-          STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
-          STRAVA_TOKEN_URL: ${{ vars.STRAVA_TOKEN_URL }}
-        run: |
-          strava=(--dart-define=STRAVA_CLIENT_ID="$STRAVA_CLIENT_ID")
-          if [ -n "$STRAVA_TOKEN_URL" ]; then
-            # Secret stays in the token service, never in the .exe.
-            strava+=(--dart-define=STRAVA_TOKEN_URL="$STRAVA_TOKEN_URL")
-            echo "::notice::Strava über Token-Dienst, kein Secret im Build."
-          elif [ -n "$STRAVA_CLIENT_SECRET" ]; then
-            strava+=(--dart-define=STRAVA_CLIENT_SECRET="$STRAVA_CLIENT_SECRET")
-            echo "::warning::STRAVA_CLIENT_SECRET wird in die .exe eingebaut und ist dort auslesbar. Token-Dienst einrichten (tools/strava-token-proxy) und STRAVA_TOKEN_URL setzen."
-          fi
-          flutter build windows --release \
-            --build-name=${{ steps.version.outputs.version }} \
-            --build-number=${{ github.run_number }} \
-            --dart-define=KELLERKIND_VERSION=${{ steps.version.outputs.version }} \
-            "${strava[@]}"
+        run: >
+          flutter build windows --release
+          --build-name=${{ steps.version.outputs.version }}
+          --build-number=${{ github.run_number }}
+          --dart-define=KELLERKIND_VERSION=${{ steps.version.outputs.version }}
+          --dart-define=STRAVA_CLIENT_ID=${{ secrets.STRAVA_CLIENT_ID }}
+          --dart-define=STRAVA_CLIENT_SECRET=${{ secrets.STRAVA_CLIENT_SECRET }}
 
       - name: Visual-C++-Laufzeit beilegen
         shell: pwsh

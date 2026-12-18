@@ -116,19 +116,17 @@ Einmalig einrichten:
 
 1. Auf <https://www.strava.com/settings/api> eine API-Anwendung anlegen.
    Als *Authorization Callback Domain* `localhost` eintragen.
-2. Den Token-Dienst in `tools/strava-token-proxy/` einrichten (Anleitung
-   dort). Er hält das Client-Secret, damit es nicht in der `.exe` steckt.
-3. Im Repo die Variable `STRAVA_TOKEN_URL` und das Secret
-   `STRAVA_CLIENT_ID` hinterlegen. CI und Release bauen sie ein.
-
-Zum lokalen Entwickeln geht es auch ohne Dienst mit
-`--dart-define=STRAVA_CLIENT_SECRET=...`. So gebaute Versionen nicht
-weitergeben: das Secret lässt sich aus der `.exe` auslesen.
+2. Client-ID und Client-Secret beim Bauen mitgeben:
+   ```
+   flutter run -d windows --dart-define=STRAVA_CLIENT_ID=12345 --dart-define=STRAVA_CLIENT_SECRET=...
+   ```
+   Für die CI-Builds die beiden Werte als Repository-Secrets
+   `STRAVA_CLIENT_ID` und `STRAVA_CLIENT_SECRET` hinterlegen. Die Werte
+   niemals ins Repo committen.
 
 Beim ersten Hochladen öffnet sich der Browser zur Strava-Anmeldung. Das
-Token liegt danach verschlüsselt im Windows-Anmeldespeicher (DPAPI, nur für
-den angemeldeten Windows-Benutzer lesbar) und wird automatisch erneuert.
-Ohne Strava-Einrichtung bietet der Dialog nur das Speichern der FIT-Datei an.
+Token liegt danach pro Profil im App-Datenordner und wird automatisch
+erneuert. Ohne Client-ID bietet der Dialog nur das Speichern der FIT-Datei an.
 
 Einbinden (für den Workout-Player): pro Sekunde `RideRecorder.addSample(...)`
 mit den aktuellen Werten aufrufen, am Ende `finish(...)` und
