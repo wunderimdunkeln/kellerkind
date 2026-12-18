@@ -7,6 +7,7 @@ import 'ui/library_screen.dart';
 import 'update/update_overlay.dart';
 
 Future<void> main() async {
+  // Asset loading (workout library) and path_provider need the binding.
   WidgetsFlutterBinding.ensureInitialized();
   final app = AppState(dataDir: await getApplicationSupportDirectory());
   runApp(KellerkindApp(app: app));

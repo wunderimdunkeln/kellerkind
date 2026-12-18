@@ -13,10 +13,10 @@ class AppState {
   /// Without [dataDir] nothing is saved to disk (tests).
   AppState({
     DeviceManager? devices,
+    this._bundle,
     Directory? dataDir,
     AccountService? account,
-  }) : devices = devices ?? DeviceManager(),
-       library = WorkoutLibrary.load() {
+  }) : devices = devices ?? DeviceManager() {
     this.account =
         account ??
         AccountService(
@@ -33,7 +33,12 @@ class AppState {
   }
 
   final DeviceManager devices;
-  final Future<WorkoutLibrary> library;
+  final AssetBundle? _bundle;
+
+  /// Loaded on first use, i.e. once the first screen builds. Loading in the
+  /// constructor ran before the Flutter binding existed in release builds
+  /// ("Null check operator used on a null value").
+  late final Future<WorkoutLibrary> library = WorkoutLibrary.load(_bundle);
 
   /// Functional Threshold Power in watts. Saved locally and, when signed
   /// in, in the shared mybrevet account.
