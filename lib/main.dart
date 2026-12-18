@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'ble/device_manager.dart';
 import 'ui/devices_screen.dart';
+import 'update/update_overlay.dart';
 
 void main() {
   runApp(KellerkindApp(manager: DeviceManager()));
@@ -23,6 +24,7 @@ class KellerkindApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
+      builder: (context, child) => UpdateOverlay(child: child!),
       home: DevicesScreen(manager: manager),
     );
   }
