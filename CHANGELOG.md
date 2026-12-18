@@ -10,7 +10,14 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 
 ## Unveröffentlicht
 
+## 1.0.20 – 18.12.2026
+
+### Neu
+- Die App startet mit dem Tagesvorschlag. Die Workoutbibliothek öffnest du
+  über den Button „Workoutbibliothek“.
+
 ### Verbessert
+- Seitentitel ohne „Kellerkind“ davor.
 - Updates kommen gebündelt statt nach jeder Änderung, jedes mit Changelog.
 - Der Update-Hinweis zeigt „Was ist neu“. Wer Versionen übersprungen hat,
   sieht die Änderungen aller Versionen seit der installierten.
