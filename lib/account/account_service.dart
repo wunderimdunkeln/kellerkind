@@ -128,6 +128,27 @@ class AccountService extends ChangeNotifier {
 
   Future<void> sendPasswordReset(String email) => auth.sendPasswordReset(email);
 
+  /// Changes the password of the signed-in account (also for mybrevet).
+  /// Checks [currentPassword] by signing in again, as Firebase requires a
+  /// fresh login for this.
+  Future<void> changePassword(
+    String currentPassword,
+    String newPassword,
+  ) async {
+    final mail = _session?.email;
+    if (_session == null || mail == null) {
+      throw const AuthException('NOT_SIGNED_IN', 'Nicht angemeldet.');
+    }
+    if (newPassword.length < 6) {
+      throw AuthException('WEAK_PASSWORD', authMessage('WEAK_PASSWORD'));
+    }
+    final fresh = await auth.signIn(mail, currentPassword);
+    final updated = await auth.changePassword(fresh, newPassword);
+    _session = updated;
+    await sessions.save(updated);
+    notifyListeners();
+  }
+
   Future<void> signOut() async {
     _pushTimer?.cancel();
     _session = null;

@@ -100,6 +100,22 @@ class FirebaseAuthClient {
     });
   }
 
+  /// Sets a new password. Firebase wants a recent login for that, so the
+  /// caller signs in again first. Returns the new tokens (the old refresh
+  /// token stops working).
+  Future<AuthSession> changePassword(AuthSession s, String newPassword) async {
+    final j = await _post(_toolkit('update'), {
+      'idToken': s.idToken,
+      'password': newPassword,
+      'returnSecureToken': true,
+    });
+    return s.copyWith(
+      idToken: j['idToken'] as String?,
+      refreshToken: j['refreshToken'] as String?,
+      expiresAt: j['expiresIn'] == null ? null : _expiry(j['expiresIn']),
+    );
+  }
+
   /// Trades the refresh token for a fresh ID token.
   Future<AuthSession> refresh(AuthSession s) async {
     final res = await _http.post(
@@ -186,6 +202,7 @@ String authMessage(String code) => switch (code) {
   'TOKEN_EXPIRED' ||
   'INVALID_REFRESH_TOKEN' ||
   'USER_NOT_FOUND' => 'Die Anmeldung ist abgelaufen. Bitte neu anmelden.',
+  'CREDENTIAL_TOO_OLD_LOGIN_AGAIN' => 'Bitte zur Sicherheit erst neu anmelden.',
   'NETWORK' => 'Keine Verbindung zum Server.',
   _ => 'Anmeldung fehlgeschlagen ($code).',
 };

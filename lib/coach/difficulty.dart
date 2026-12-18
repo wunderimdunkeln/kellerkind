@@ -28,9 +28,14 @@ const Map<WorkoutCategory, double> zoneFloor = {
 };
 
 /// Arbeitsbelastung eines Workouts in "gewichteten Minuten".
-double workStress(Workout w) => workStressOf(w.category, w.segments, w.durationSec);
+double workStress(Workout w) =>
+    workStressOf(w.category, w.segments, w.durationSec);
 
-double workStressOf(WorkoutCategory category, List<WorkoutSegment> segments, int durationSec) {
+double workStressOf(
+  WorkoutCategory category,
+  List<WorkoutSegment> segments,
+  int durationSec,
+) {
   final floor = zoneFloor[category]!;
   if (floor == 0) return durationSec / 60;
   const step = 5;
@@ -74,17 +79,17 @@ class DifficultyScale {
 
   /// Eichpunkte aus der Bibliothek vom 18.12.2026 (p5, p95).
   factory DifficultyScale.defaults() => DifficultyScale({
-        WorkoutCategory.recovery: (15.0, 100.0),
-        WorkoutCategory.endurance: (16.0, 700.0),
-        WorkoutCategory.tempo: (6.0, 128.0),
-        WorkoutCategory.sweetspot: (5.6, 113.0),
-        WorkoutCategory.threshold: (5.0, 100.0),
-        WorkoutCategory.overunder: (12.8, 108.0),
-        WorkoutCategory.vo2max: (1.9, 37.0),
-        WorkoutCategory.anaerobic: (1.2, 18.0),
-        WorkoutCategory.sprint: (1.2, 9.4),
-        WorkoutCategory.test: (10.0, 60.0),
-      });
+    WorkoutCategory.recovery: (15.0, 100.0),
+    WorkoutCategory.endurance: (16.0, 700.0),
+    WorkoutCategory.tempo: (6.0, 128.0),
+    WorkoutCategory.sweetspot: (5.6, 113.0),
+    WorkoutCategory.threshold: (5.0, 100.0),
+    WorkoutCategory.overunder: (12.8, 108.0),
+    WorkoutCategory.vo2max: (1.9, 37.0),
+    WorkoutCategory.anaerobic: (1.2, 18.0),
+    WorkoutCategory.sprint: (1.2, 9.4),
+    WorkoutCategory.test: (10.0, 60.0),
+  });
 
   /// Eicht an einer Workout-Liste. Kategorien mit weniger als 20 Workouts
   /// behalten die Standardwerte.

@@ -5,7 +5,9 @@ import '../ble/device_manager.dart';
 import '../workouts/workout.dart';
 import '../workouts/workout_library.dart';
 import 'account_screen.dart';
+import 'coach/coach_screen.dart';
 import 'devices_screen.dart';
+import 'settings_screen.dart';
 import 'workout_detail_screen.dart';
 import '../player/hud_mapping.dart';
 import '../theme/tokens.dart';
@@ -98,6 +100,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
             ),
           ),
           const SizedBox(width: 8),
+          TextButton.icon(
+            icon: const Icon(Icons.auto_awesome),
+            label: const Text('Tagesvorschlag'),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => CoachScreen(app: app, history: app.history),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
           ListenableBuilder(
             listenable: app.devices,
             builder: (context, _) => IconButton(
@@ -132,6 +145,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   builder: (_) => AccountScreen(app: app),
                 ),
               ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Einstellungen',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => SettingsScreen(app: app)),
             ),
           ),
           const SizedBox(width: 8),

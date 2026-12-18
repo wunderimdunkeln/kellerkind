@@ -68,7 +68,7 @@ class StravaClient {
           'redirect_uri': redirectUri.toString(),
           'response_type': 'code',
           'approval_prompt': 'auto',
-          'scope': StravaConfig.scope,
+          'scope': StravaConfig.requestedScopes,
           'state': state,
         },
       );
@@ -217,6 +217,47 @@ class StravaClient {
     } on Object {
       // Best effort: locally we are disconnected either way.
     }
+  }
+
+  // ------------------------------------------------------------- Activities
+
+  /// Activity summaries started after [after], oldest first, as Strava
+  /// returns them (`GET /athlete/activities`). Fetches up to [maxPages]
+  /// pages of 200.
+  Future<List<Map<String, dynamic>>> listActivities({
+    required DateTime after,
+    int maxPages = 10,
+  }) async {
+    final token = await validToken();
+    if (token == null) {
+      throw const StravaException('Nicht mit Strava verbunden.');
+    }
+    final all = <Map<String, dynamic>>[];
+    for (var page = 1; page <= maxPages; page++) {
+      final res = await _http.get(
+        _base.replace(
+          path: '/api/v3/athlete/activities',
+          queryParameters: {
+            'after': '${after.toUtc().millisecondsSinceEpoch ~/ 1000}',
+            'per_page': '200',
+            'page': '$page',
+          },
+        ),
+        headers: {'Authorization': 'Bearer ${token.accessToken}'},
+      );
+      if (res.statusCode == 401) {
+        throw StravaException(
+          'Kellerkind darf deine Strava-Aktivitäten noch nicht lesen. '
+          'Bitte Strava trennen und neu verbinden, dabei das Lesen erlauben.',
+          statusCode: res.statusCode,
+        );
+      }
+      _check(res);
+      final list = (jsonDecode(res.body) as List).cast<Map<String, dynamic>>();
+      all.addAll(list);
+      if (list.length < 200) break;
+    }
+    return all;
   }
 
   // --------------------------------------------------------------- Upload

@@ -1,0 +1,64 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:material_ui/material_ui.dart';
+
+/// App preferences of this computer (not synced to the account), kept as
+/// `settings.json` in the app-support folder.
+///
+/// Add a new preference as a [ValueNotifier] plus a line in [toJson] and
+/// [_apply]; every change is saved right away.
+class AppSettings {
+  AppSettings({this.file}) {
+    for (final n in _all) {
+      n.addListener(_changed);
+    }
+  }
+
+  /// Null keeps everything in memory (tests).
+  final File? file;
+
+  /// Look for a new version on start and offer it in the corner.
+  final ValueNotifier<bool> autoUpdateCheck = ValueNotifier(true);
+
+  late final List<ValueNotifier<Object?>> _all = [autoUpdateCheck];
+  bool _loading = false;
+
+  Map<String, dynamic> toJson() => {'autoUpdateCheck': autoUpdateCheck.value};
+
+  void _apply(Map<String, dynamic> j) {
+    final auto = j['autoUpdateCheck'];
+    if (auto is bool) autoUpdateCheck.value = auto;
+  }
+
+  /// Reads the file; a missing or broken file keeps the defaults.
+  Future<void> load() async {
+    final f = file;
+    if (f == null || !await f.exists()) return;
+    try {
+      _loading = true;
+      _apply(jsonDecode(await f.readAsString()) as Map<String, dynamic>);
+    } on Object {
+      // Corrupt file: keep defaults, it is overwritten on the next change.
+    } finally {
+      _loading = false;
+    }
+  }
+
+  void _changed() {
+    if (_loading) return;
+    unawaited(_save());
+  }
+
+  Future<void> _save() async {
+    final f = file;
+    if (f == null) return;
+    try {
+      await f.parent.create(recursive: true);
+      await f.writeAsString(jsonEncode(toJson()), flush: true);
+    } on Object {
+      // Not fatal: the setting still applies until the app closes.
+    }
+  }
+}

@@ -10,6 +10,7 @@ Future<void> main() async {
   // Asset loading (workout library) and path_provider need the binding.
   WidgetsFlutterBinding.ensureInitialized();
   final app = AppState(dataDir: await getApplicationSupportDirectory());
+  await app.loadLocal();
   runApp(KellerkindApp(app: app));
   // Local profile and remembered login; syncing runs in the background.
   await app.account.init();
@@ -26,7 +27,11 @@ class KellerkindApp extends StatelessWidget {
       title: 'Kellerkind',
       debugShowCheckedModeBanner: false,
       theme: kellerkindTheme(),
-      builder: (context, child) => UpdateOverlay(child: child!),
+      builder: (context, child) => UpdateOverlay(
+        controller: app.updates,
+        autoCheck: app.settings.autoUpdateCheck.value,
+        child: child!,
+      ),
       home: LibraryScreen(app: app),
     );
   }
