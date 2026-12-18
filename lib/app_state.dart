@@ -6,7 +6,13 @@ import 'account/account_service.dart';
 import 'account/rider_profile.dart';
 import 'ble/device_manager.dart';
 import 'coach/history.dart';
+import 'export/strava/strava_client.dart';
+import 'export/strava/strava_config.dart';
+import 'export/strava/strava_token.dart';
+import 'export/strava_exporter.dart';
 import 'overlay/overlay_window.dart';
+import 'settings/app_settings.dart';
+import 'update/update_controller.dart';
 import 'workouts/workout_library.dart';
 
 /// App-wide objects, created once in main().
@@ -16,22 +22,47 @@ class AppState {
     DeviceManager? devices,
     OverlayWindow? overlayWindow,
     this._bundle,
-    Directory? dataDir,
+    this.dataDir,
     AccountService? account,
+    AppSettings? settings,
+    UpdateController? updates,
+    StravaExporter? strava,
   }) : devices = devices ?? DeviceManager(),
-       overlay = OverlayController(overlayWindow ?? defaultOverlayWindow()) {
+       overlay = OverlayController(overlayWindow ?? defaultOverlayWindow()),
+       settings =
+           settings ??
+           AppSettings(
+             file: dataDir == null
+                 ? null
+                 : File('${dataDir.path}/settings.json'),
+           ),
+       updates = updates ?? UpdateController(),
+       strava =
+           strava ??
+           StravaExporter(
+             StravaClient(
+               config: StravaConfig.fromEnvironment,
+               // Same file as StravaExporter.forProfile('default').
+               tokenStore: dataDir == null
+                   ? MemoryTokenStore()
+                   : FileTokenStore(
+                       File('${dataDir.path}/strava_default.json'),
+                     ),
+             ),
+           ) {
+    final dir = dataDir;
     this.account =
         account ??
         AccountService(
           ftp: ftp,
           history: history,
           weightKg: weightKg,
-          sessions: dataDir == null
+          sessions: dir == null
               ? null
-              : FileSessionStore(File('${dataDir.path}/account.json')),
-          localFile: dataDir == null
+              : FileSessionStore(File('${dir.path}/account.json')),
+          localFile: dir == null
               ? null
-              : RiderProfileFile(File('${dataDir.path}/profile.json')),
+              : RiderProfileFile(File('${dir.path}/profile.json')),
         );
   }
 
@@ -39,6 +70,18 @@ class AppState {
 
   /// Compact always-on-top mode for riding with a video behind the app.
   final OverlayController overlay;
+
+  /// App-support folder (Windows: %APPDATA%\\…\\kellerkind), null in tests.
+  final Directory? dataDir;
+
+  /// Preferences of this computer (settings screen).
+  final AppSettings settings;
+
+  /// Update check, shared by the corner notice and the settings screen.
+  final UpdateController updates;
+
+  /// Strava connection of the local profile.
+  final StravaExporter strava;
   final AssetBundle? _bundle;
 
   /// Loaded on first use, i.e. once the first screen builds. Loading in the
@@ -60,4 +103,10 @@ class AppState {
 
   /// Login with the mybrevet account and profile sync.
   late final AccountService account;
+
+  /// Loads what is saved on disk. Call once before the first frame.
+  Future<void> loadLocal() async {
+    await settings.load();
+    await strava.refresh();
+  }
 }
