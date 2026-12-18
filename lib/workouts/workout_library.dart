@@ -11,6 +11,8 @@ class WorkoutLibrary {
   static const assetFiles = [
     'assets/workouts/kellerkind.json',
     'assets/workouts/domestique.json',
+    'assets/workouts/cyclingintervals.json',
+    'assets/workouts/vekta.json',
   ];
 
   final List<Workout> workouts;
