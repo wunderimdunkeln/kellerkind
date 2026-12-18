@@ -209,6 +209,85 @@ def load_metrics(segments: list[dict]) -> tuple[int, float]:
     return round(tss), round(np_, 2)
 
 
+def profile(w: dict, step: int = 15) -> list[float]:
+    """Leistungsverlauf in 15-s-Schritten, freie Fahrt als 60 %."""
+    out: list[float] = []
+    for s in w["segments"]:
+        a = s["powerStart"] if s["powerStart"] is not None else 0.6
+        b = s["powerEnd"] if s["powerEnd"] is not None else 0.6
+        n = max(1, round(s["durationSec"] / step))
+        out += [a + (b - a) * (i + 0.5) / n for i in range(n)]
+    return out
+
+
+def core(w: dict) -> list[tuple[int, float | None]]:
+    """Hauptteil: alles vom ersten bis zum letzten Arbeits- oder Freifahrt-Segment."""
+    segs = w["segments"]
+    idx = [i for i, x in enumerate(segs) if x["kind"] in ("work", "free")]
+    if not idx:
+        return []
+    return [(x["durationSec"], seg_avg(x)) for x in segs[idx[0]:idx[-1] + 1]]
+
+
+def same_core(a: list, b: list) -> bool:
+    if not a or len(a) != len(b):
+        return False
+    for (da, pa), (db, pb) in zip(a, b):
+        if abs(da - db) > max(15, 0.1 * max(da, db)):
+            return False
+        if (pa is None) != (pb is None) or (pa is not None and abs(pa - pb) > 0.03):
+            return False
+    return True
+
+
+# Dublette heißt: für Fahrerinnen und Fahrer praktisch dasselbe Workout.
+# Entweder gleicher Hauptteil (Dauer je Segment ±10 %, Leistung ±3 % FTP)
+# bei höchstens 10 Minuten Unterschied in der Gesamtdauer, oder ein fast
+# gleicher Leistungsverlauf (im Mittel unter 2,5 % FTP Abstand, höchstens
+# 5 Minuten Unterschied), was vor allem gleichmäßige Grundlagenfahrten trifft.
+DUP_CORE_DIFF_SEC = 600
+DUP_PROFILE_DIFF_SEC = 300
+DUP_MAX_DIST = 0.025
+
+
+def is_duplicate(a: dict, b: dict) -> bool:
+    diff = abs(a["durationSec"] - b["durationSec"])
+    if diff > DUP_CORE_DIFF_SEC:
+        return False
+    ca = a.get("_core") if "_core" in a else core(a)
+    cb = b.get("_core") if "_core" in b else core(b)
+    if len(ca) > 1 and same_core(ca, cb):
+        return True
+    if diff > DUP_PROFILE_DIFF_SEC:
+        return False
+    x = a.get("_profile") or profile(a)
+    y = b.get("_profile") or profile(b)
+    n = max(len(x), len(y))
+    x = x + [0.45] * (n - len(x))
+    y = y + [0.45] * (n - len(y))
+    return sum(abs(p - q) for p, q in zip(x, y)) / n < DUP_MAX_DIST
+
+
+class DupIndex:
+    """Sammelt behaltene Workouts und findet Dubletten neuer Kandidaten."""
+
+    def __init__(self, workouts: list[dict] = ()):
+        self.items: list[dict] = []
+        for w in workouts:
+            self.add(w)
+
+    def add(self, w: dict) -> None:
+        self.items.append({"id": w["id"], "name": w["name"], "durationSec": w["durationSec"],
+                           "_core": core(w), "_profile": profile(w)})
+
+    def find(self, w: dict) -> dict | None:
+        probe = {**w, "_core": core(w), "_profile": profile(w)}
+        for k in self.items:
+            if is_duplicate(probe, k):
+                return k
+        return None
+
+
 def is_hard(s: dict) -> bool:
     a = seg_avg(s)
     return a is not None and a >= 0.76 and s["kind"] not in ("warmup", "cooldown")
@@ -240,7 +319,9 @@ def label_kinds(segments: list[dict]) -> None:
         # reine Grundlagen-/Regenerationsfahrt: längster Block ist die Arbeit
         cands = [i for i, s in enumerate(segments) if s["powerStart"] is not None]
         if cands:
-            main = max(cands, key=lambda i: segments[i]["durationSec"])
+            # konstante Blöcke vor Rampen, sonst gewinnt eine lange Aufwärmrampe
+            steady = [i for i in cands if segments[i]["powerStart"] == segments[i]["powerEnd"]] or cands
+            main = max(steady, key=lambda i: segments[i]["durationSec"])
             for i in cands:
                 segments[i]["kind"] = "warmup" if i < main else ("cooldown" if i > main else "work")
             # gleich hohe Nachbarn gehören zur Arbeit

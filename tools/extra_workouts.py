@@ -528,16 +528,33 @@ SOURCE_VK = {
 }
 
 
+def load(name: str) -> list[dict]:
+    return json.loads((ROOT / "assets" / "workouts" / name).read_text(encoding="utf-8"))["workouts"]
+
+
+def keep(w: dict, index: wl.DupIndex) -> bool:
+    """Dubletten eigener oder bereits übernommener Workouts weglassen."""
+    dup = index.find(w)
+    if dup:
+        print(f"  Dublette: {w['id']} ({w['name']}) wie {dup['id']} ({dup['name']})")
+        return False
+    index.add(w)
+    return True
+
+
 def main() -> int:
+    index = wl.DupIndex(load("kellerkind.json"))
     ci = []
     seen = set()
     for oid, cat, segs in CI:
         w = build("ci-" + oid, None, cat, None, segs)
         assert w["name"] not in seen, w["name"]
         seen.add(w["name"])
-        ci.append(w)
+        if keep(w, index):
+            ci.append(w)
     write(ROOT / "assets" / "workouts" / "cyclingintervals.json", SOURCE_CI, ci)
     vk = [build("vk-" + dq.slug(slug), name, cat, lead, segs) for slug, cat, name, lead, segs in VK]
+    vk = [w for w in vk if keep(w, index)]
     write(ROOT / "assets" / "workouts" / "vekta.json", SOURCE_VK, vk)
     return 0
 

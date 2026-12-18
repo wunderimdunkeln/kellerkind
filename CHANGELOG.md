@@ -10,6 +10,24 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 
 ## Unveröffentlicht
 
+### Neu
+- 34 neue eigene Workouts mit deutschen Texthinweisen, darunter weitere
+  Tests (8-Minuten-Test, 5-Minuten-Test, langer FTP-Test,
+  Leistungsprofil, Critical Power), Sweet Spot 4×10, 3×15, 2×20 und 2×30,
+  Schwelle 3×10, 4×8 und 3×15, Criss-Cross, drei Over-Under-Varianten,
+  VO2max 5×5, 6×3, 40/20, 15/15 und 4×8 nach Seiler, anaerobe
+  Minutenintervalle, rollende Sprints, Antritte aus dem Stand,
+  Kraftausdauer mit niedriger Trittfrequenz sowie Grundlage über 2 und 3
+  Stunden.
+
+### Verbessert
+- Die Workoutbibliothek ist aufgeräumt: rund 470 doppelte oder überflüssige
+  Workouts sind entfernt, vor allem fast gleiche Varianten und dutzende
+  gleichmäßige Grundlagenfahrten in 5-Minuten-Schritten.
+
+### Behoben
+- Einige gleichmäßige Grundlagenfahrten hießen fälschlich „Regeneration“.
+
 ## 1.0.21 – 18.12.2026
 
 ### Neu
