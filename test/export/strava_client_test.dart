@@ -227,8 +227,14 @@ void main() {
     'upload posts the FIT file and polls until the activity exists',
     () async {
       var polls = 0;
+      Map<String, String>? renamed;
       final c = client((req) async {
         expect(req.headers['Authorization'], 'Bearer old-access');
+        if (req.method == 'PUT') {
+          expect(req.url.path, '/api/v3/activities/555');
+          renamed = req.bodyFields;
+          return json({'id': 555});
+        }
         if (req.method == 'POST') {
           expect(req.url.path, '/api/v3/uploads');
           final body = latin1.decode(req.bodyBytes);
@@ -261,8 +267,19 @@ void main() {
       expect(r.activityId, 555);
       expect(r.activityUrl.toString(), 'https://www.strava.com/activities/555');
       expect(polls, 2);
+      // Title is set again on the activity, Strava may ignore the upload's.
+      expect(renamed, {'name': 'Sweet Spot'});
     },
   );
+
+  test('a failed rename does not fail the upload', () async {
+    final c = client((req) async {
+      if (req.method == 'PUT') return json({'message': 'nope'}, 500);
+      return json({'id': 1, 'activity_id': 7, 'error': null}, 201);
+    });
+    final r = await c.uploadFit([1], externalId: 'x', name: 'VO2 5x3');
+    expect(r.activityId, 7);
+  });
 
   test('duplicate upload reports the existing activity', () async {
     final c = client(

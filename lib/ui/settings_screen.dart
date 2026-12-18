@@ -10,6 +10,7 @@ import '../theme/tokens.dart';
 import '../update/update_controller.dart';
 import 'account_screen.dart';
 import 'devices_screen.dart';
+import 'history_screen.dart';
 
 /// All settings in one place: account and login, training values, Strava,
 /// Bluetooth devices, updates and app info.
@@ -409,8 +410,17 @@ class _TrainingSection extends StatelessWidget {
       ),
       ValueListenableBuilder(
         valueListenable: app.history,
-        builder: (context, h, _) =>
-            _Row(label: 'Trainings im Verlauf', value: '${h.rides.length}'),
+        builder: (context, h, _) => _Row(
+          label: 'Trainings im Verlauf',
+          value: '${h.rides.length}',
+          trailing: TextButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => HistoryScreen(app: app)),
+            ),
+            child: const Text('Ansehen'),
+          ),
+        ),
       ),
     ],
   );
