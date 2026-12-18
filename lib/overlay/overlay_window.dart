@@ -25,6 +25,16 @@ abstract interface class OverlayWindow {
   /// else they go to the window behind. Null: the whole window takes clicks.
   Future<void> setClickRegion(List<Rect>? rects);
 
+  /// The small variant: a frameless, always-on-top window of [size] at the
+  /// bottom right of the screen, at [opacity] (0..1).
+  Future<void> enterCompact(Size size, double opacity);
+
+  /// Window opacity of the small variant.
+  Future<void> setOpacity(double opacity);
+
+  /// Starts moving the window with the mouse (small variant, on pan start).
+  void startDragging();
+
   /// Back to the normal window, at its previous size and place.
   Future<void> exit();
 }
@@ -38,6 +48,12 @@ class NoopOverlayWindow implements OverlayWindow {
   Future<void> setTransparent(bool transparent) async {}
   @override
   Future<void> setClickRegion(List<Rect>? rects) async {}
+  @override
+  Future<void> enterCompact(Size size, double opacity) async {}
+  @override
+  Future<void> setOpacity(double opacity) async {}
+  @override
+  void startDragging() {}
   @override
   Future<void> exit() async {}
 }
@@ -60,10 +76,11 @@ class NativeOverlayWindow implements OverlayWindow {
   @override
   bool get supported => true;
 
-  @override
-  Future<void> enter({required bool transparent}) async {
+  /// Remembers the normal window once and makes it frameless and always on
+  /// top. Switching between the two overlay variants keeps the first save.
+  wm.Window? _prepare() {
     final w = _window;
-    if (w == null) return;
+    if (w == null) return null;
     _savedBounds ??= w.bounds.toRect();
     _savedTitleBar ??= w.titleBarStyle;
     _savedBackground ??= w.backgroundColor.toColor();
@@ -71,11 +88,44 @@ class NativeOverlayWindow implements OverlayWindow {
     if (w.isMaximized) w.unmaximize();
     if (w.isFullScreen) w.isFullScreen = false;
     w.titleBarStyle = wm.TitleBarStyle.hidden;
-    w.hasShadow = false;
     w.isAlwaysOnTop = true;
+    return w;
+  }
+
+  @override
+  Future<void> enter({required bool transparent}) async {
+    final w = _prepare();
+    if (w == null) return;
+    w.opacity = 1.0;
+    w.hasShadow = false;
     w.bounds = _workAreaFor(_savedBounds!).toNative();
     await setTransparent(transparent);
   }
+
+  @override
+  Future<void> enterCompact(Size size, double opacity) async {
+    final w = _prepare();
+    if (w == null) return;
+    await setTransparent(false);
+    w.hasShadow = _savedShadow ?? true;
+    // Bottom right of the screen the window is on.
+    final area = _workAreaFor(_savedBounds!);
+    w.bounds = Rect.fromLTWH(
+      area.right - size.width - 24,
+      area.bottom - size.height - 24,
+      size.width,
+      size.height,
+    ).toNative();
+    w.opacity = opacity.clamp(0.2, 1.0);
+  }
+
+  @override
+  Future<void> setOpacity(double opacity) async {
+    _window?.opacity = opacity.clamp(0.2, 1.0);
+  }
+
+  @override
+  void startDragging() => _window?.startDragging();
 
   /// The work area (screen minus taskbar) of the display under the middle
   /// of [bounds], or the primary one.
@@ -127,6 +177,7 @@ class NativeOverlayWindow implements OverlayWindow {
     final w = _window;
     if (w == null) return;
     w.setShape(null);
+    w.opacity = 1.0;
     final bg = _savedBackground;
     if (bg != null) w.backgroundColor = bg.toNative();
     _transparent = false;
@@ -145,7 +196,19 @@ class NativeOverlayWindow implements OverlayWindow {
 OverlayWindow defaultOverlayWindow() =>
     !kIsWeb && Platform.isWindows ? NativeOverlayWindow() : NoopOverlayWindow();
 
-/// Overlay mode state for the ride screen: the app covers the screen,
+/// The two overlay variants.
+enum OverlayMode {
+  /// The app covers the screen; with a transparent background only the
+  /// tiles stay visible.
+  screen,
+
+  /// One small window with everything in a single block, at an adjustable
+  /// opacity, that the rider moves wherever it fits.
+  compact,
+}
+
+/// Overlay mode state for the ride screen. [OverlayMode.screen]: the app
+/// covers the screen,
 /// always on top, and with a [transparent] background only the training
 /// tiles stay visible over a video playing in another window. Clicks then
 /// go through to that window everywhere except on the tiles.
@@ -158,26 +221,59 @@ class OverlayController extends ChangeNotifier {
   /// See-through background in overlay mode. Saved with the app settings.
   final ValueNotifier<bool> transparent;
 
+  static const compactSize = Size(480, 270);
+
   bool active = false;
+
+  /// Which variant is on while [active].
+  OverlayMode mode = OverlayMode.screen;
+
+  bool get compact => active && mode == OverlayMode.compact;
+
+  /// Window opacity of the small variant, 30–100 %.
+  double opacity = 0.85;
 
   bool get supported => window.supported;
 
   /// Whether the app currently shows what is behind it.
-  bool get seeThrough => active && transparent.value;
+  bool get seeThrough =>
+      active && mode == OverlayMode.screen && transparent.value;
 
   List<Rect>? _tiles;
   List<Rect>? _sent;
   int _holds = 0;
 
-  Future<void> toggle() => active ? exit() : enter();
+  /// Key O: full-screen overlay on or off (from the small window: over to
+  /// the full-screen one).
+  Future<void> toggle() =>
+      active && mode == OverlayMode.screen ? exit() : enter();
 
+  /// Full-screen variant. Also switches over from the small one.
   Future<void> enter() async {
-    if (active || !supported) return;
+    if (!supported || (active && mode == OverlayMode.screen)) return;
     active = true;
+    mode = OverlayMode.screen;
     _sent = null;
     notifyListeners();
     await window.enter(transparent: transparent.value);
     await _applyRegion();
+  }
+
+  /// Small-window variant. Also switches over from the full-screen one.
+  Future<void> enterCompact() async {
+    if (!supported || compact) return;
+    active = true;
+    mode = OverlayMode.compact;
+    _sent = null;
+    notifyListeners();
+    await window.enterCompact(compactSize, opacity);
+  }
+
+  /// Changes the small window's opacity in 5 % steps, 30–100 %.
+  Future<void> adjustOpacity(int percent) async {
+    opacity = ((opacity * 100).round() + percent).clamp(30, 100) / 100;
+    notifyListeners();
+    if (compact) await window.setOpacity(opacity);
   }
 
   Future<void> exit() async {
@@ -192,7 +288,7 @@ class OverlayController extends ChangeNotifier {
     if (transparent.value == value) return;
     transparent.value = value;
     notifyListeners();
-    if (!active) return;
+    if (!active || mode != OverlayMode.screen) return;
     _sent = null;
     await window.setTransparent(value);
     await _applyRegion();
@@ -218,7 +314,7 @@ class OverlayController extends ChangeNotifier {
   }
 
   Future<void> _applyRegion() async {
-    if (!active || !transparent.value) return;
+    if (!seeThrough) return;
     final region = _holds > 0 ? null : _tiles;
     if (_sameRects(region, _sent) && _sent != null) return;
     _sent = region;
@@ -229,4 +325,21 @@ class OverlayController extends ChangeNotifier {
     if (a == null || b == null) return a == b;
     return listEquals(a, b);
   }
+}
+
+/// Lets the rider move the small overlay window by dragging anywhere.
+/// Unlike window_manager's DragToMoveArea it has no double-tap handler, so
+/// buttons inside react at once and a double click doesn't maximise.
+class OverlayDragArea extends StatelessWidget {
+  const OverlayDragArea({super.key, required this.window, required this.child});
+
+  final OverlayWindow window;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.translucent,
+    onPanStart: (_) => window.startDragging(),
+    child: child,
+  );
 }

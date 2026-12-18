@@ -10,6 +10,7 @@ import '../player/hud_mapping.dart';
 import '../player/workout_player.dart';
 import '../theme/tokens.dart';
 import '../workouts/workout.dart';
+import 'training/compact_hud.dart';
 import 'training/hud_data.dart';
 import 'training/hud_layout.dart';
 import 'training/training_hud.dart';
@@ -20,7 +21,8 @@ import 'training/training_hud.dart';
 ///
 /// Keys: Space = Pause/Weiter, ↑/↓ = Intensität ±1 %, → = Intervall
 /// überspringen, O = Overlay-Modus (ganzer Bildschirm, immer im
-/// Vordergrund), T = durchsichtiger Hintergrund im Overlay-Modus,
+/// Vordergrund), K = kleines Overlay-Fenster mit allem in einer Kachel,
+/// T = durchsichtiger Hintergrund im Overlay-Modus,
 /// M = Ansicht Kacheln/Minimal.
 class RideScreen extends StatefulWidget {
   const RideScreen({
@@ -115,6 +117,9 @@ class _RideScreenState extends State<RideScreen> {
         if (player.state != PlayerState.ready) player.skipSegment();
       case LogicalKeyboardKey.keyO:
         widget.app.overlay.toggle();
+      case LogicalKeyboardKey.keyK:
+        final o = widget.app.overlay;
+        o.compact ? o.exit() : o.enterCompact();
       case LogicalKeyboardKey.keyM:
         final hud = widget.app.settings.hud;
         hud.style = hud.style == HudStyle.tiles
@@ -163,6 +168,24 @@ class _RideScreenState extends State<RideScreen> {
             heartRate: m.heartRate,
             cadence: m.cadence,
           );
+          if (overlay.compact) {
+            return Scaffold(
+              body: Focus(
+                autofocus: true,
+                onKeyEvent: _onKey,
+                child: OverlayDragArea(
+                  window: overlay.window,
+                  child: CompactHud(
+                    data: hud,
+                    controls: _CompactControls(
+                      player: player,
+                      overlay: overlay,
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }
           final layout = widget.app.settings.hud;
           return Scaffold(
             // See-through overlay: nothing but the tiles is painted.
@@ -320,6 +343,12 @@ class _ControlBar extends StatelessWidget {
               onPressed: overlay.enter,
               icon: const Icon(Icons.picture_in_picture_alt),
             ),
+          if (overlay.supported)
+            IconButton(
+              tooltip: 'Kleines Fenster: alles in einer Kachel (K)',
+              onPressed: overlay.enterCompact,
+              icon: const Icon(Icons.branding_watermark_outlined),
+            ),
           if (overlay.active) ...[
             IconButton(
               tooltip: overlay.transparent.value
@@ -361,6 +390,57 @@ class _Divider extends StatelessWidget {
     margin: const EdgeInsets.symmetric(horizontal: KkSpace.s),
     color: KkColors.line,
   );
+}
+
+/// Small buttons inside the compact overlay window.
+class _CompactControls extends StatelessWidget {
+  const _CompactControls({required this.player, required this.overlay});
+  final WorkoutPlayer player;
+  final OverlayController overlay;
+
+  @override
+  Widget build(BuildContext context) {
+    final running = player.state == PlayerState.running;
+    const dense = VisualDensity.compact;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          visualDensity: dense,
+          tooltip: 'Durchsichtiger',
+          onPressed: () => overlay.adjustOpacity(-5),
+          icon: const Icon(Icons.remove, size: 18),
+        ),
+        Text('${(overlay.opacity * 100).round()} %', style: KkType.label),
+        IconButton(
+          visualDensity: dense,
+          tooltip: 'Deckender',
+          onPressed: () => overlay.adjustOpacity(5),
+          icon: const Icon(Icons.add, size: 18),
+        ),
+        IconButton(
+          visualDensity: dense,
+          tooltip: running ? 'Pause' : 'Weiter',
+          onPressed: player.state == PlayerState.ready
+              ? player.start
+              : player.togglePause,
+          icon: Icon(running ? Icons.pause : Icons.play_arrow, size: 20),
+        ),
+        IconButton(
+          visualDensity: dense,
+          tooltip: 'Overlay über den ganzen Bildschirm (O)',
+          onPressed: overlay.enter,
+          icon: const Icon(Icons.picture_in_picture_alt, size: 18),
+        ),
+        IconButton(
+          visualDensity: dense,
+          tooltip: 'Großes Fenster (K)',
+          onPressed: overlay.exit,
+          icon: const Icon(Icons.open_in_full, size: 18),
+        ),
+      ],
+    );
+  }
 }
 
 class _StartCard extends StatelessWidget {

@@ -20,7 +20,7 @@ Schritt 2 von 4: Workout-Player.
    und den Export als FIT-Datei oder zu Strava.
 
 Tastatur während der Fahrt: Leertaste = Pause/Weiter, ↑/↓ = Intensität
-±1 %, → = Intervall überspringen, O = Overlay-Modus, T = durchsichtiger
+±1 %, → = Intervall überspringen, O = Overlay-Modus, K = kleines Overlay-Fenster, T = durchsichtiger
 Hintergrund im Overlay-Modus, M = Ansicht Kacheln/Minimal.
 
 **Ansicht Minimal** (Knopf mit dem leeren Rahmen oder M): Statt der Kacheln
@@ -45,6 +45,13 @@ oder YouTube im Browser, und Klicks neben den Kacheln gehen an dieses Fenster.
 Ist er aus, hat Kellerkind wieder seinen normalen Hintergrund und alle Klicks
 bleiben in der App. Das Vergrößern-Symbol oder O bringt das normale Fenster
 zurück, am Ende der Fahrt passiert das automatisch.
+
+**Kleines Fenster** (Taste K oder Knopf mit dem kleinen Rahmen): Die zweite
+Overlay-Variante. Kellerkind wird zu einem kleinen, rahmenlosen Fenster
+(480×270) unten rechts, immer im Vordergrund, mit allem in einer Kachel. Das
+Fenster lässt sich mit der Maus verschieben, die Deckkraft mit −/+ einstellen
+(30–100 %). Von dort geht es mit O ins Vollbild-Overlay und mit K oder dem
+Vergrößern-Symbol zurück ins normale Fenster.
 
 Tests unter Linux brauchen für window_manager die Pakete
 `libgtk-3-dev libx11-dev libxi-dev`.
