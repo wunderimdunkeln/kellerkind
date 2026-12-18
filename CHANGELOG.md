@@ -15,6 +15,12 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 - Der Update-Hinweis zeigt „Was ist neu“. Wer Versionen übersprungen hat,
   sieht die Änderungen aller Versionen seit der installierten.
 
+## 1.0.19 – 18.12.2026
+
+### Neu
+- Overlay-Ansicht „Minimal“ (Taste M): nur die Zahlen am Rand, flacher
+  Trainingsverlauf unten, die Bildmitte bleibt frei für das Video.
+
 ## 1.0.17 – 18.12.2026
 
 ### Neu
