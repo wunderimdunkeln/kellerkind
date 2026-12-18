@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kellerkind/theme/kellerkind_theme.dart';
 import 'package:kellerkind/ui/design_preview.dart';
 import 'package:kellerkind/ui/training/hud_data.dart';
+import 'package:kellerkind/ui/training/hud_layout.dart';
 import 'package:kellerkind/ui/training/training_hud.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -105,6 +106,27 @@ void main() {
       'training-overlay-1280',
       const TrainingHud(data: sampleHudData, background: VideoStandIn()),
       size: const Size(1280, 720),
+    );
+    // Tiles moved by the rider and scaled up (overlay mode).
+    final moved = HudLayout()
+      ..applyJson({
+        'scale': 1.25,
+        'opacity': 0.8,
+        'tiles': {
+          'power': [0.02, 0.35],
+          'heartRate': [0.02, 0.52],
+          'cue': [0.62, 0.12],
+          'total': [0.4, 0.02],
+        },
+      });
+    await _shoot(
+      tester,
+      'training-overlay-verschoben',
+      TrainingHud(
+        data: sampleHudData,
+        background: const VideoStandIn(),
+        layout: moved,
+      ),
     );
     await _shoot(
       tester,

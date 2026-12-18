@@ -28,7 +28,6 @@ class AppState {
     UpdateController? updates,
     StravaExporter? strava,
   }) : devices = devices ?? DeviceManager(),
-       overlay = OverlayController(overlayWindow ?? defaultOverlayWindow()),
        settings =
            settings ??
            AppSettings(
@@ -36,6 +35,7 @@ class AppState {
                  ? null
                  : File('${dataDir.path}/settings.json'),
            ),
+       _overlayWindow = overlayWindow ?? defaultOverlayWindow(),
        updates = updates ?? UpdateController(),
        strava =
            strava ??
@@ -68,8 +68,13 @@ class AppState {
 
   final DeviceManager devices;
 
-  /// Compact always-on-top mode for riding with a video behind the app.
-  final OverlayController overlay;
+  final OverlayWindow _overlayWindow;
+
+  /// Full-screen always-on-top mode for riding with a video behind the app.
+  late final OverlayController overlay = OverlayController(
+    _overlayWindow,
+    transparent: settings.overlayTransparent,
+  );
 
   /// App-support folder (Windows: %APPDATA%\\…\\kellerkind), null in tests.
   final Directory? dataDir;
