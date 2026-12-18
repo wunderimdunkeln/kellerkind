@@ -326,7 +326,10 @@ class StravaClient {
     final deadline = _clock().add(pollTimeout);
     while (true) {
       final result = _uploadOutcome(status);
-      if (result != null) return result;
+      if (result != null) {
+        await _applyTitle(token, result.activityId, name, description);
+        return result;
+      }
       if (_clock().isAfter(deadline)) {
         throw const StravaException(
           'Strava verarbeitet die Fahrt noch. Sie erscheint gleich in '
@@ -342,6 +345,32 @@ class StravaClient {
       );
       _check(poll);
       status = jsonDecode(poll.body) as Map<String, dynamic>;
+    }
+  }
+
+  /// Strava does not reliably take the title from the upload form and
+  /// may name the ride "Abendfahrt" or similar instead, so it is set again
+  /// on the finished activity. Best effort: the upload itself succeeded.
+  Future<void> _applyTitle(
+    StravaToken token,
+    int activityId,
+    String? name,
+    String? description,
+  ) async {
+    final fields = {
+      if (name != null && name.isNotEmpty) 'name': name,
+      if (description != null && description.isNotEmpty)
+        'description': description,
+    };
+    if (fields.isEmpty) return;
+    try {
+      await _http.put(
+        _base.replace(path: '/api/v3/activities/$activityId'),
+        headers: {'Authorization': 'Bearer ${token.accessToken}'},
+        body: fields,
+      );
+    } on Object {
+      // Keep the upload result even if renaming fails.
     }
   }
 
