@@ -38,15 +38,18 @@ void main() {
   late FakeTrainer trainer;
   late WorkoutPlayer player;
   var power = 150;
+  double? cadence = 90;
 
   setUp(() {
+    power = 150;
+    cadence = 90;
     trainer = FakeTrainer();
     player = WorkoutPlayer(
       workout: _workout(),
       ftp: 200,
       trainer: trainer,
       readMetrics: () =>
-          (power: power, cadence: 90.0, heartRate: 140, speed: 30.0),
+          (power: power, cadence: cadence, heartRate: 140, speed: 30.0),
     );
   });
 
@@ -146,6 +149,167 @@ void main() {
     player.start();
     ride(25);
     expect(trainer.log, isEmpty);
+  });
+
+  Workout steps() => parseWorkoutFile({
+    'formatVersion': 1,
+    'source': {'name': 'T'},
+    'workouts': [
+      {
+        'id': 's',
+        'name': 'S',
+        'category': 'vo2max',
+        'segments': [
+          {'durationSec': 20, 'powerStart': 0.5, 'powerEnd': 0.5},
+          {'durationSec': 60, 'powerStart': 1.5, 'powerEnd': 1.5},
+        ],
+      },
+    ],
+  }).single;
+
+  WorkoutPlayer stepPlayer({bool autoStart = true}) => WorkoutPlayer(
+    workout: steps(),
+    ftp: 200,
+    trainer: trainer,
+    autoStart: autoStart,
+    readMetrics: () =>
+        (power: power, cadence: cadence, heartRate: null, speed: null),
+  );
+
+  void tick(WorkoutPlayer p, int quarterSeconds) {
+    for (var i = 0; i < quarterSeconds; i++) {
+      p.advance(const Duration(milliseconds: 250));
+    }
+  }
+
+  group('auto start', () {
+    test('starts after a second of pedalling', () {
+      final p = stepPlayer();
+      cadence = 0;
+      power = 0;
+      tick(p, 8);
+      expect(p.state, PlayerState.ready);
+      cadence = 70;
+      tick(p, 3);
+      expect(p.state, PlayerState.ready);
+      tick(p, 1);
+      expect(p.state, PlayerState.running);
+      expect(trainer.log, ['erg 100']);
+      p.dispose();
+    });
+
+    test('a short crank nudge does not start', () {
+      final p = stepPlayer();
+      power = 0;
+      cadence = 60;
+      tick(p, 2);
+      cadence = 0;
+      tick(p, 2);
+      cadence = 60;
+      tick(p, 2);
+      expect(p.state, PlayerState.ready);
+      p.dispose();
+    });
+
+    test('power alone starts when there is no cadence', () {
+      final p = stepPlayer();
+      cadence = null;
+      power = 120;
+      tick(p, 4);
+      expect(p.state, PlayerState.running);
+      p.dispose();
+    });
+
+    test('can be switched off', () {
+      final p = stepPlayer(autoStart: false);
+      tick(p, 20);
+      expect(p.state, PlayerState.ready);
+      p.dispose();
+    });
+  });
+
+  group('interval transitions', () {
+    test('step up becomes a short ramp, not a jump', () {
+      final p = stepPlayer()..start();
+      tick(p, 79); // just before the 300 W block
+      expect(p.commandedWatts, 100);
+      tick(p, 4); // first second of the 300 W block
+      expect(p.targetWatts, 300);
+      expect(p.commandedWatts, closeTo(167, 1));
+      tick(p, 4);
+      expect(p.commandedWatts, closeTo(233, 1));
+      tick(p, 4);
+      expect(p.commandedWatts, 300);
+      final sent = trainer.log
+          .where((e) => e.startsWith('erg'))
+          .map((e) => int.parse(e.substring(4)))
+          .toList();
+      for (var i = 1; i < sent.length; i++) {
+        expect(sent[i] - sent[i - 1], lessThanOrEqualTo(17));
+      }
+      expect(sent.last, 300);
+      p.dispose();
+    });
+
+    test('intensity nudges apply at once', () {
+      final p = stepPlayer()..start();
+      p.adjustIntensity(5);
+      expect(trainer.log.last, 'erg 105');
+      p.dispose();
+    });
+  });
+
+  group('restart after stopping', () {
+    test('drops the load when pedalling stops and ramps back up', () {
+      final p = stepPlayer()..start();
+      tick(p, 120); // 30 s, in the 300 W block
+      expect(p.commandedWatts, 300);
+
+      cadence = 0;
+      power = 0;
+      tick(p, 7);
+      expect(p.stopped, isFalse);
+      tick(p, 1); // 2 s without pedalling
+      expect(p.stopped, isTrue);
+      expect(p.commandedWatts, 60); // 30 % FTP
+      expect(trainer.log.last, 'erg 60');
+
+      cadence = 50;
+      power = 80;
+      tick(p, 4);
+      expect(p.stopped, isFalse);
+      tick(p, 16); // halfway up the 8 s climb from 60 W to 300 W
+      expect(p.commandedWatts, closeTo(188, 2));
+      tick(p, 16);
+      expect(p.commandedWatts, 300);
+      expect(trainer.log.last, 'erg 300');
+      p.dispose();
+    });
+
+    test('workout time keeps running while stopped', () {
+      final p = stepPlayer()..start();
+      cadence = 0;
+      power = 0;
+      tick(p, 40);
+      expect(p.elapsed, 10);
+      expect(p.state, PlayerState.running);
+      p.dispose();
+    });
+
+    test('restart load never exceeds the target', () {
+      final p = stepPlayer()..start();
+      expect(p.restartWatts, 60);
+      final low = WorkoutPlayer(
+        workout: steps(),
+        ftp: 100,
+        trainer: trainer,
+        readMetrics: () =>
+            (power: null, cadence: null, heartRate: null, speed: null),
+      );
+      expect(low.restartWatts, 40); // floor of 40 W, target is 50 W
+      p.dispose();
+      low.dispose();
+    });
   });
 
   test('flatRoad command layout', () {

@@ -51,7 +51,10 @@ TrainingHudData hudDataOf(
     power: power,
     heartRate: heartRate,
     cadence: cadence,
-    cue: p.cueText,
+    cue: p.stopped
+        ? 'Widerstand gesenkt: einfach wieder antreten, danach steigt '
+              'die Leistung sanft auf ${p.targetWatts ?? 0} W.'
+        : p.cueText,
     paused: p.state == PlayerState.paused,
   );
 }

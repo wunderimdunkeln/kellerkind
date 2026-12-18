@@ -54,7 +54,7 @@ class _RideScreenState extends State<RideScreen> {
         heartRate: devices.metrics.heartRate,
         speed: devices.metrics.speed,
       ),
-    );
+    )..armAutoStart();
   }
 
   @override
@@ -336,6 +336,13 @@ class _StartCard extends StatelessWidget {
               icon: const Icon(Icons.play_arrow),
               label: const Text('Start'),
             ),
+            if (player.autoStart) ...[
+              const SizedBox(height: KkSpace.s),
+              Text(
+                'oder einfach lostreten',
+                style: KkType.body.copyWith(color: KkColors.inkMuted),
+              ),
+            ],
           ],
         ),
       ),
