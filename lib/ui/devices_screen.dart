@@ -16,7 +16,7 @@ class DevicesScreen extends StatelessWidget {
       listenable: manager,
       builder: (context, _) => Scaffold(
         appBar: AppBar(
-          title: const Text('Kellerkind · Geräte'),
+          title: const Text('Geräte'),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).push(

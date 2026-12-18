@@ -3,7 +3,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app_state.dart';
 import 'theme/kellerkind_theme.dart';
-import 'ui/library_screen.dart';
+import 'ui/coach/coach_screen.dart';
 import 'update/update_overlay.dart';
 
 Future<void> main() async {
@@ -32,7 +32,7 @@ class KellerkindApp extends StatelessWidget {
         autoCheck: app.settings.autoUpdateCheck.value,
         child: child!,
       ),
-      home: LibraryScreen(app: app),
+      home: CoachScreen(app: app, history: app.history, isHome: true),
     );
   }
 }

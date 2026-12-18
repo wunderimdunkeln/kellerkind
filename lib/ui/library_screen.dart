@@ -1,20 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
-import '../ble/device_manager.dart';
 import '../workouts/workout.dart';
 import '../workouts/workout_library.dart';
-import 'account_screen.dart';
-import 'coach/coach_screen.dart';
-import 'devices_screen.dart';
-import 'history_screen.dart';
-import 'settings_screen.dart';
+import 'main_actions.dart';
 import 'workout_detail_screen.dart';
 import '../player/hud_mapping.dart';
 import '../theme/tokens.dart';
 import 'training/workout_profile.dart';
 
-/// Start screen: browse and filter the workout library.
+/// Workoutbibliothek: Workouts durchsuchen und filtern. Wird von der
+/// Startseite (Tagesvorschlag) aus geöffnet.
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key, required this.app});
   final AppState app;
@@ -52,118 +48,15 @@ class _LibraryScreenState extends State<LibraryScreen> {
         .toList();
   }
 
-  Future<void> _editFtp() async {
-    final controller = TextEditingController(
-      text: widget.app.ftp.value.toString(),
-    );
-    final result = await showDialog<int>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Deine FTP'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(suffixText: 'W'),
-          onSubmitted: (v) => Navigator.pop(context, int.tryParse(v)),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Abbrechen'),
-          ),
-          FilledButton(
-            onPressed: () =>
-                Navigator.pop(context, int.tryParse(controller.text)),
-            child: const Text('Speichern'),
-          ),
-        ],
-      ),
-    );
-    if (result != null && result >= 50 && result <= 600) {
-      widget.app.ftp.value = result;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final app = widget.app;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Kellerkind · Workouts'),
+        title: const Text('Workouts'),
         actions: [
-          ValueListenableBuilder(
-            valueListenable: app.ftp,
-            builder: (context, ftp, _) => ActionChip(
-              avatar: const Icon(Icons.bolt, size: 18),
-              label: Text('FTP $ftp W'),
-              onPressed: _editFtp,
-            ),
-          ),
-          const SizedBox(width: 8),
-          TextButton.icon(
-            icon: const Icon(Icons.auto_awesome),
-            label: const Text('Tagesvorschlag'),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) => CoachScreen(app: app, history: app.history),
-              ),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Trainingsverlauf',
-            icon: const Icon(Icons.history),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(builder: (_) => HistoryScreen(app: app)),
-            ),
-          ),
-          ListenableBuilder(
-            listenable: app.devices,
-            builder: (context, _) => IconButton(
-              tooltip: 'Geräte',
-              icon: Icon(
-                Icons.bluetooth,
-                color: app.devices.trainerState == LinkState.connected
-                    ? KkColors.success
-                    : null,
-              ),
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (_) => DevicesScreen(manager: app.devices),
-                ),
-              ),
-            ),
-          ),
-          ListenableBuilder(
-            listenable: app.account,
-            builder: (context, _) => IconButton(
-              tooltip: app.account.signedIn
-                  ? 'Konto: ${app.account.email ?? ''}'
-                  : 'Mit mybrevet-Konto anmelden',
-              icon: Icon(
-                app.account.signedIn ? Icons.person : Icons.person_outline,
-                color: app.account.signedIn ? KkColors.success : null,
-              ),
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (_) => AccountScreen(app: app),
-                ),
-              ),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Einstellungen',
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(builder: (_) => SettingsScreen(app: app)),
-            ),
-          ),
-          const SizedBox(width: 8),
+          FtpChip(app: app),
+          const SizedBox(width: 16),
         ],
       ),
       body: FutureBuilder(

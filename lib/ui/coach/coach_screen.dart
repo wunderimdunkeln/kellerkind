@@ -15,6 +15,8 @@ import '../../export/strava_exporter.dart';
 import '../../player/hud_mapping.dart';
 import '../../theme/tokens.dart';
 import '../../workouts/workout.dart';
+import '../library_screen.dart';
+import '../main_actions.dart';
 import '../training/workout_profile.dart';
 import '../workout_detail_screen.dart';
 
@@ -28,6 +30,7 @@ class CoachScreen extends StatefulWidget {
     this.storeFile,
     this.stravaFactory,
     this.clock = DateTime.now,
+    this.isHome = false,
   });
 
   final AppState app;
@@ -42,6 +45,10 @@ class CoachScreen extends StatefulWidget {
   /// Liefert die Strava-Anbindung. Null in Tests ohne Strava.
   final Future<StravaExporter?> Function()? stravaFactory;
   final DateTime Function() clock;
+
+  /// Als Startseite: zeigt FTP, Bibliothek-Button und die Hauptnavigation
+  /// in der Titelleiste.
+  final bool isHome;
 
   @override
   State<CoachScreen> createState() => _CoachScreenState();
@@ -171,7 +178,27 @@ class _CoachScreenState extends State<CoachScreen> {
   Widget build(BuildContext context) {
     final plan = _plan();
     return Scaffold(
-      appBar: AppBar(title: const Text('Kellerkind · Trainingsvorschlag')),
+      appBar: AppBar(
+        title: const Text('Trainingsvorschlag'),
+        actions: widget.isHome
+            ? [
+                FtpChip(app: widget.app),
+                const SizedBox(width: 8),
+                TextButton.icon(
+                  icon: const Icon(Icons.list),
+                  label: const Text('Workoutbibliothek'),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => LibraryScreen(app: widget.app),
+                    ),
+                  ),
+                ),
+                ...mainNavActions(context, widget.app),
+                const SizedBox(width: 8),
+              ]
+            : null,
+      ),
       body: LayoutBuilder(
         builder: (context, box) {
           final inputs = _Inputs(

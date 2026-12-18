@@ -22,7 +22,7 @@ class HistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Kellerkind · Trainingsverlauf')),
+      appBar: AppBar(title: const Text('Trainingsverlauf')),
       body: FutureBuilder<WorkoutLibrary>(
         future: app.library,
         builder: (context, lib) => ValueListenableBuilder(
