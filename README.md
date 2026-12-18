@@ -35,4 +35,7 @@ Alternativ lädt jeder CI-Lauf eine fertige Windows-Version als Artefakt
 
 - `lib/ble/` Bluetooth: FTMS-Protokoll, Herzfrequenz, Geräteverwaltung
 - `lib/ui/` Bildschirme
+- `lib/workouts/` Workout-Modell und Bibliothek
+- `assets/workouts/` mitgelieferte Workouts (über 1.500, Quellen und Format im dortigen README)
+- `tools/` Skripte, die die Workout-Dateien erzeugen
 - `test/` Tests für die Protokoll-Decoder
