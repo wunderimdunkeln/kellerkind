@@ -8,12 +8,19 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Dry run for PRs that touch the release path: builds the installer
+  # and uploads it as an artifact, but publishes nothing.
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - installer/**
+      - lib/update/**
 
 permissions:
   contents: write
 
 concurrency:
-  group: release
+  group: release-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -66,7 +73,15 @@ jobs:
           & $iscc "/DAppVersion=${{ steps.version.outputs.version }}" installer\kellerkind.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Installer als Artefakt (Probelauf)
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kellerkind-setup
+          path: build/installer/*.exe
+
       - name: Release veröffentlichen
+        if: github.event_name != 'pull_request'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
