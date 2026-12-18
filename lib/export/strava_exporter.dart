@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'fit_encoder.dart';
 import 'ride_recording.dart';
+import 'strava/secure_token_store.dart';
 import 'strava/strava_client.dart';
 import 'strava/strava_config.dart';
 import 'strava/strava_token.dart';
@@ -18,16 +19,20 @@ class StravaExporter extends ChangeNotifier {
   StravaExporter(this.client, {UrlOpener? openUrl})
     : _openUrl = openUrl ?? _launch;
 
-  /// Uses the credentials from `--dart-define` and stores the token in the
-  /// app-support folder, separately per [profileId].
+  /// Uses the credentials from `--dart-define` and keeps the token in the
+  /// OS-protected storage, separately per [profileId].
   static Future<StravaExporter> forProfile(String profileId) async {
     final dir = await getApplicationSupportDirectory();
     final safeId = profileId.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
     final exporter = StravaExporter(
       StravaClient(
         config: StravaConfig.fromEnvironment,
-        tokenStore: FileTokenStore(
-          File('${dir.path}${Platform.pathSeparator}strava_$safeId.json'),
+        tokenStore: SecureTokenStore(
+          key: 'strava_$safeId',
+          // Plaintext file of versions up to 1.0.20, migrated and deleted.
+          legacyFile: File(
+            '${dir.path}${Platform.pathSeparator}strava_$safeId.json',
+          ),
         ),
       ),
     );

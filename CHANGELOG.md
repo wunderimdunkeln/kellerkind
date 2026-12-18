@@ -10,6 +10,11 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 
 ## Unveröffentlicht
 
+### Verbessert
+- Die Strava-Anmeldung liegt jetzt verschlüsselt im Windows-Anmeldespeicher
+  statt als lesbare Datei im Benutzerordner. Bestehende Verbindungen werden
+  beim ersten Start übernommen.
+
 ## 1.0.20 – 18.12.2026
 
 ### Neu
