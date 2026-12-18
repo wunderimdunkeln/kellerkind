@@ -4,7 +4,9 @@ import 'package:kellerkind/app_state.dart';
 import 'package:kellerkind/main.dart';
 
 void main() {
-  testWidgets('library loads and opens a workout', (tester) async {
+  testWidgets('start page opens library, library opens a workout', (
+    tester,
+  ) async {
     final app = (await tester.runAsync(() async {
       final a = AppState();
       await a.library;
@@ -19,7 +21,16 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.textContaining('Workouts'), findsWidgets);
+    // Startseite ist der Tagesvorschlag, die Bibliothek kommt per Button.
+    expect(find.text('Trainingsvorschlag'), findsOneWidget);
+    await tester.tap(find.text('Workoutbibliothek'));
+    await tester.pump(const Duration(milliseconds: 500));
+    // Let the library future deliver to the new screen's FutureBuilder.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Workouts'), findsOneWidget);
     expect(find.text('Rampentest'), findsOneWidget);
 
     await tester.tap(find.text('Rampentest'));

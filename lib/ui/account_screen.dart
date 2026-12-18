@@ -17,7 +17,7 @@ class AccountScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: account,
       builder: (context, _) => Scaffold(
-        appBar: AppBar(title: const Text('Kellerkind · Konto')),
+        appBar: AppBar(title: const Text('Konto')),
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),

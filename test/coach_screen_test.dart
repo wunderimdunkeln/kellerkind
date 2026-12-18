@@ -6,6 +6,7 @@ import 'package:kellerkind/player/workout_player.dart';
 import 'package:kellerkind/theme/kellerkind_theme.dart';
 import 'package:kellerkind/ui/coach/coach_screen.dart';
 import 'package:kellerkind/ui/coach/ride_feedback.dart';
+import 'package:kellerkind/ui/library_screen.dart';
 import 'package:kellerkind/workouts/workout.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,6 +20,46 @@ class _Trainer implements TrainerTarget {
 }
 
 void main() {
+  testWidgets('Startseite öffnet die Workoutbibliothek per Button', (
+    tester,
+  ) async {
+    final app = (await tester.runAsync(() async {
+      final a = AppState();
+      await a.library;
+      return a;
+    }))!;
+    await tester.binding.setSurfaceSize(const Size(1400, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: kellerkindTheme(),
+        home: CoachScreen(
+          app: app,
+          isHome: true,
+          storeFile: () async => null,
+          stravaFactory: () async => null,
+          clock: () => DateTime(2026, 12, 18, 17),
+        ),
+      ),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Trainingsvorschlag'), findsOneWidget);
+    expect(find.textContaining('Kellerkind ·'), findsNothing);
+
+    await tester.tap(find.text('Workoutbibliothek'));
+    await tester.pump(const Duration(milliseconds: 500));
+    // Let the library future deliver to the new screen's FutureBuilder.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(LibraryScreen), findsOneWidget);
+    expect(find.text('Workouts'), findsOneWidget);
+  });
+
   testWidgets('Tagesvorschlag reagiert auf Erholung', (tester) async {
     final app = (await tester.runAsync(() async {
       final a = AppState();
