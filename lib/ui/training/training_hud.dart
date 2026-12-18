@@ -95,6 +95,7 @@ class _TrainingHudState extends State<TrainingHud> {
     final layout = _layout;
     final movable = widget.layout != null;
     final opacity = movable ? layout.opacity : widget.panelOpacity;
+    final minimal = layout.style == HudStyle.minimal;
     final data = widget.data;
     if (widget.onTileRects != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _report());
@@ -121,84 +122,12 @@ class _TrainingHudState extends State<TrainingHud> {
           CustomMultiChildLayout(
             delegate: _HudLayoutDelegate(layout),
             children: [
-              tile(
-                HudTile.interval,
-                _IntervalPanel(data: data, opacity: opacity),
-              ),
-              tile(HudTile.total, _TotalPanel(data: data, opacity: opacity)),
-              tile(
-                HudTile.power,
-                HudPanel(
-                  opacity: opacity,
-                  padding: EdgeInsets.zero,
-                  child: SizedBox(
-                    height: _bandHeight,
-                    child: _PowerTile(data: data),
-                  ),
-                ),
-              ),
-              tile(
-                HudTile.heartRate,
-                HudPanel(
-                  opacity: opacity,
-                  padding: EdgeInsets.zero,
-                  child: SizedBox(
-                    height: _bandHeight,
-                    child: _MetricTile(
-                      label: 'Puls',
-                      value: data.heartRate?.toString(),
-                      unit: 'bpm',
-                    ),
-                  ),
-                ),
-              ),
-              tile(
-                HudTile.cadence,
-                HudPanel(
-                  opacity: opacity,
-                  padding: EdgeInsets.zero,
-                  child: SizedBox(
-                    height: _bandHeight,
-                    child: _MetricTile(
-                      label: 'Trittfrequenz',
-                      value: data.cadence?.round().toString(),
-                      unit: 'rpm',
-                    ),
-                  ),
-                ),
-              ),
-              tile(
-                HudTile.profile,
-                HudPanel(
-                  opacity: opacity,
-                  padding: const EdgeInsets.fromLTRB(
-                    KkSpace.m,
-                    KkSpace.m,
-                    KkSpace.m,
-                    0,
-                  ),
-                  child: SizedBox(
-                    height: _bandHeight - KkSpace.m,
-                    child: WorkoutProfile(
-                      segments: data.segments,
-                      progress: data.progress,
-                    ),
-                  ),
-                ),
-              ),
-              tile(
-                HudTile.cue,
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 200),
-                  child: data.cue == null
-                      ? const SizedBox.shrink()
-                      : CuePanel(
-                          key: ValueKey(data.cue),
-                          text: data.cue!,
-                          opacity: opacity,
-                        ),
-                ),
-              ),
+              for (final MapEntry(:key, :value)
+                  in (minimal
+                          ? _minimalTiles(data, opacity)
+                          : _panelTiles(data, opacity))
+                      .entries)
+                tile(key, value),
               if (widget.controls != null)
                 tile(HudTile.controls, widget.controls!),
               if (widget.center != null) tile(HudTile.start, widget.center!),
@@ -209,6 +138,189 @@ class _TrainingHudState extends State<TrainingHud> {
     );
   }
 }
+
+/// The panels of [HudStyle.tiles].
+Map<HudTile, Widget> _panelTiles(TrainingHudData data, double opacity) => {
+  HudTile.interval: _IntervalPanel(data: data, opacity: opacity),
+  HudTile.total: _TotalPanel(data: data, opacity: opacity),
+  HudTile.power: HudPanel(
+    opacity: opacity,
+    padding: EdgeInsets.zero,
+    child: SizedBox(
+      height: _bandHeight,
+      child: _PowerTile(data: data),
+    ),
+  ),
+  HudTile.heartRate: HudPanel(
+    opacity: opacity,
+    padding: EdgeInsets.zero,
+    child: SizedBox(
+      height: _bandHeight,
+      child: _MetricTile(
+        label: 'Puls',
+        value: data.heartRate?.toString(),
+        unit: 'bpm',
+      ),
+    ),
+  ),
+  HudTile.cadence: HudPanel(
+    opacity: opacity,
+    padding: EdgeInsets.zero,
+    child: SizedBox(
+      height: _bandHeight,
+      child: _MetricTile(
+        label: 'Trittfrequenz',
+        value: data.cadence?.round().toString(),
+        unit: 'rpm',
+      ),
+    ),
+  ),
+  HudTile.profile: HudPanel(
+    opacity: opacity,
+    padding: const EdgeInsets.fromLTRB(KkSpace.m, KkSpace.m, KkSpace.m, 0),
+    child: SizedBox(
+      height: _bandHeight - KkSpace.m,
+      child: WorkoutProfile(segments: data.segments, progress: data.progress),
+    ),
+  ),
+  HudTile.cue: AnimatedSwitcher(
+    duration: const Duration(milliseconds: 200),
+    child: data.cue == null
+        ? const SizedBox.shrink()
+        : CuePanel(key: ValueKey(data.cue), text: data.cue!, opacity: opacity),
+  ),
+};
+
+/// The pieces of [HudStyle.minimal]: only the numbers on a small backing,
+/// and a flat profile strip. No labels except where a number alone would be
+/// ambiguous.
+Map<HudTile, Widget> _minimalTiles(TrainingHudData data, double opacity) {
+  final zone = PowerZone.of(data.targetPower / data.ftp);
+  final free = data.targetPower == 0;
+  Widget pill(Widget child, {Color? marker}) => HudPanel(
+    opacity: opacity,
+    marker: marker,
+    padding: const EdgeInsets.symmetric(
+      horizontal: KkSpace.m,
+      vertical: KkSpace.xs,
+    ),
+    child: child,
+  );
+  Widget number(String value, String unit, {Color? color, IconData? icon}) =>
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 14, color: KkColors.inkMuted),
+            const SizedBox(width: KkSpace.xs),
+          ],
+          Text(value, style: KkType.metricM.copyWith(color: color)),
+          const SizedBox(width: 2),
+          Text(unit, style: KkType.unit),
+        ],
+      );
+  return {
+    HudTile.interval: pill(
+      marker: zone.color,
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 200),
+            child: Text(
+              data.intervalName,
+              style: KkType.body.copyWith(color: KkColors.inkMuted),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: KkSpace.s),
+          Text(formatClock(data.intervalRemaining), style: KkType.metricM),
+        ],
+      ),
+    ),
+    HudTile.total: pill(
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Text(data.paused ? 'PAUSE · REST' : 'REST', style: KkType.label),
+          const SizedBox(width: KkSpace.s),
+          Text(formatClock(data.remaining), style: KkType.metricM),
+        ],
+      ),
+    ),
+    HudTile.power: pill(
+      marker: zone.color,
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Text(data.power?.toString() ?? '–', style: KkType.metricL),
+          const SizedBox(width: 2),
+          const Text('W', style: KkType.unit),
+          const SizedBox(width: KkSpace.s),
+          Text(
+            free ? 'frei' : '/ ${data.targetPower}',
+            style: KkType.metricM.copyWith(color: KkColors.accent),
+          ),
+        ],
+      ),
+    ),
+    HudTile.heartRate: pill(
+      number(data.heartRate?.toString() ?? '–', 'bpm', icon: Icons.favorite),
+    ),
+    HudTile.cadence: pill(
+      number(
+        data.cadence?.round().toString() ?? '–',
+        'rpm',
+        icon: Icons.autorenew,
+      ),
+    ),
+    HudTile.profile: HudPanel(
+      opacity: opacity,
+      padding: const EdgeInsets.fromLTRB(KkSpace.s, KkSpace.xs, KkSpace.s, 0),
+      child: SizedBox(
+        height: _stripHeight,
+        child: WorkoutProfile(
+          segments: data.segments,
+          progress: data.progress,
+          showFtpLine: false,
+        ),
+      ),
+    ),
+    HudTile.cue: AnimatedSwitcher(
+      duration: const Duration(milliseconds: 200),
+      child: data.cue == null
+          ? const SizedBox.shrink()
+          : HudPanel(
+              key: ValueKey(data.cue),
+              opacity: opacity,
+              marker: KkColors.accent,
+              padding: const EdgeInsets.symmetric(
+                horizontal: KkSpace.m,
+                vertical: KkSpace.s,
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: Text(
+                  data.cue!,
+                  style: KkType.body.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+    ),
+  };
+}
+
+/// Height of the flat profile strip in [HudStyle.minimal].
+const double _stripHeight = 32;
 
 /// Inner height of the bottom-row tiles (without their border).
 const double _bandHeight = 118;
@@ -223,14 +335,11 @@ class _HudLayoutDelegate extends MultiChildLayoutDelegate {
   @override
   void performLayout(Size size) {
     final s = layout.scale;
-    const gap = KkSpace.s;
     double f(HudTile t) => t.scales ? s : 1;
-    final edge = KkSpace.l * s;
     final sizes = <HudTile, Size>{};
     Size measure(HudTile t, BoxConstraints c) =>
         sizes[t] = layoutChild(t, c) * f(t);
 
-    final loose = BoxConstraints.loose(size / s);
     for (final t in [
       HudTile.interval,
       HudTile.total,
@@ -245,45 +354,14 @@ class _HudLayoutDelegate extends MultiChildLayoutDelegate {
         measure(t, BoxConstraints.loose(size / f(t)));
       }
     }
-    // The profile fills the rest of the bottom row (at least 240 wide).
-    final rowWidth = [
-      HudTile.power,
-      HudTile.heartRate,
-      HudTile.cadence,
-    ].fold(0.0, (w, t) => w + sizes[t]!.width + gap * s);
-    final profileWidth = ((size.width - 2 * edge - rowWidth) / s).clamp(
-      240.0,
-      size.width / s,
-    );
-    measure(
-      HudTile.profile,
-      BoxConstraints.tightFor(width: profileWidth).enforce(loose),
-    );
-
-    // Default places.
-    final defaults = <HudTile, Offset>{};
-    final bottom = size.height - edge;
-    defaults[HudTile.interval] = Offset(edge, edge);
-    defaults[HudTile.total] = Offset(
-      size.width - edge - sizes[HudTile.total]!.width,
-      edge,
-    );
-    var x = edge;
-    for (final t in [
-      HudTile.power,
-      HudTile.heartRate,
-      HudTile.cadence,
-      HudTile.profile,
-    ]) {
-      defaults[t] = Offset(x, bottom - sizes[t]!.height);
-      x += sizes[t]!.width + gap * s;
-    }
-    defaults[HudTile.cue] = Offset(
-      edge,
-      defaults[HudTile.power]!.dy - gap * s - sizes[HudTile.cue]!.height,
-    );
+    final defaults = layout.style == HudStyle.minimal
+        ? _minimalDefaults(size, sizes, measure, s)
+        : _panelDefaults(size, sizes, measure, s);
     if (sizes[HudTile.controls] case final c?) {
-      defaults[HudTile.controls] = Offset((size.width - c.width) / 2, edge);
+      defaults[HudTile.controls] = Offset(
+        (size.width - c.width) / 2,
+        KkSpace.l,
+      );
     }
     if (sizes[HudTile.start] case final c?) {
       defaults[HudTile.start] = Offset(
@@ -313,6 +391,97 @@ class _HudLayoutDelegate extends MultiChildLayoutDelegate {
 
   @override
   bool shouldRelayout(_HudLayoutDelegate oldDelegate) => true;
+
+  /// [HudStyle.tiles]: panels on the edges, a bottom row of power, heart
+  /// rate, cadence and a profile that fills the rest of the row.
+  Map<HudTile, Offset> _panelDefaults(
+    Size size,
+    Map<HudTile, Size> sizes,
+    Size Function(HudTile, BoxConstraints) measure,
+    double s,
+  ) {
+    const gap = KkSpace.s;
+    final edge = KkSpace.l * s;
+    final rowWidth = [
+      HudTile.power,
+      HudTile.heartRate,
+      HudTile.cadence,
+    ].fold(0.0, (w, t) => w + sizes[t]!.width + gap * s);
+    final profileWidth = ((size.width - 2 * edge - rowWidth) / s).clamp(
+      240.0,
+      size.width / s,
+    );
+    measure(
+      HudTile.profile,
+      BoxConstraints.tightFor(width: profileWidth)
+          .enforce(BoxConstraints.loose(size / s)),
+    );
+    final defaults = <HudTile, Offset>{};
+    final bottom = size.height - edge;
+    defaults[HudTile.interval] = Offset(edge, edge);
+    defaults[HudTile.total] = Offset(
+      size.width - edge - sizes[HudTile.total]!.width,
+      edge,
+    );
+    var x = edge;
+    for (final t in [
+      HudTile.power,
+      HudTile.heartRate,
+      HudTile.cadence,
+      HudTile.profile,
+    ]) {
+      defaults[t] = Offset(x, bottom - sizes[t]!.height);
+      x += sizes[t]!.width + gap * s;
+    }
+    defaults[HudTile.cue] = Offset(
+      edge,
+      defaults[HudTile.power]!.dy - gap * s - sizes[HudTile.cue]!.height,
+    );
+    return defaults;
+  }
+
+  /// [HudStyle.minimal]: small number badges in the corners and just above
+  /// a flat profile strip that spans the bottom edge.
+  Map<HudTile, Offset> _minimalDefaults(
+    Size size,
+    Map<HudTile, Size> sizes,
+    Size Function(HudTile, BoxConstraints) measure,
+    double s,
+  ) {
+    final gap = KkSpace.s * s;
+    final edge = KkSpace.m * s;
+    measure(
+      HudTile.profile,
+      BoxConstraints.tightFor(
+        width: ((size.width - 2 * edge) / s).clamp(0.0, size.width / s),
+      ).enforce(BoxConstraints.loose(size / s)),
+    );
+    final defaults = <HudTile, Offset>{};
+    defaults[HudTile.interval] = Offset(edge, edge);
+    defaults[HudTile.total] = Offset(
+      size.width - edge - sizes[HudTile.total]!.width,
+      edge,
+    );
+    final profileTop = size.height - edge - sizes[HudTile.profile]!.height;
+    defaults[HudTile.profile] = Offset(edge, profileTop);
+    final rowHeight = [
+      HudTile.power,
+      HudTile.heartRate,
+      HudTile.cadence,
+    ].fold(0.0, (h, t) => h > sizes[t]!.height ? h : sizes[t]!.height);
+    final rowTop = profileTop - gap - rowHeight;
+    var x = edge;
+    for (final t in [HudTile.power, HudTile.heartRate, HudTile.cadence]) {
+      // Bottom-aligned, so the badges sit on one line.
+      defaults[t] = Offset(x, rowTop + rowHeight - sizes[t]!.height);
+      x += sizes[t]!.width + gap;
+    }
+    defaults[HudTile.cue] = Offset(
+      edge,
+      rowTop - gap - sizes[HudTile.cue]!.height,
+    );
+    return defaults;
+  }
 }
 
 /// Lets the rider drag [tile] by this area. Put it around a whole tile, or

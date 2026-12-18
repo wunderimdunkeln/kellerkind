@@ -20,7 +20,8 @@ import 'training/training_hud.dart';
 ///
 /// Keys: Space = Pause/Weiter, ↑/↓ = Intensität ±1 %, → = Intervall
 /// überspringen, O = Overlay-Modus (ganzer Bildschirm, immer im
-/// Vordergrund), T = durchsichtiger Hintergrund im Overlay-Modus.
+/// Vordergrund), T = durchsichtiger Hintergrund im Overlay-Modus,
+/// M = Ansicht Kacheln/Minimal.
 class RideScreen extends StatefulWidget {
   const RideScreen({
     super.key,
@@ -114,6 +115,11 @@ class _RideScreenState extends State<RideScreen> {
         if (player.state != PlayerState.ready) player.skipSegment();
       case LogicalKeyboardKey.keyO:
         widget.app.overlay.toggle();
+      case LogicalKeyboardKey.keyM:
+        final hud = widget.app.settings.hud;
+        hud.style = hud.style == HudStyle.tiles
+            ? HudStyle.minimal
+            : HudStyle.tiles;
       case LogicalKeyboardKey.keyT when widget.app.overlay.active:
         widget.app.overlay.setTransparent(
           !widget.app.overlay.transparent.value,
@@ -290,6 +296,18 @@ class _ControlBar extends StatelessWidget {
             onPressed: () => layout.adjustOpacity(5),
             icon: const Icon(Icons.add, size: 18),
           ),
+          if (layout.style == HudStyle.tiles)
+            IconButton(
+              tooltip: 'Ansicht Minimal: nur Zahlen, Mitte frei (M)',
+              onPressed: () => layout.style = HudStyle.minimal,
+              icon: const Icon(Icons.crop_free),
+            )
+          else
+            IconButton(
+              tooltip: 'Ansicht Kacheln (M)',
+              onPressed: () => layout.style = HudStyle.tiles,
+              icon: const Icon(Icons.dashboard_outlined),
+            ),
           IconButton(
             tooltip: 'Kacheln, Größe und Deckkraft zurücksetzen',
             onPressed: layout.isDefault ? null : layout.reset,

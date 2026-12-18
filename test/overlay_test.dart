@@ -159,6 +159,28 @@ void main() {
       expect(b.positionOf(HudTile.power), isNull);
     });
 
+    test('each style keeps its own positions; old files still load', () {
+      final l = HudLayout()
+        ..area = const Size(1000, 500)
+        ..rects[HudTile.power] = const Rect.fromLTWH(0, 0, 100, 50);
+      l.moveBy(HudTile.power, const Offset(100, 50));
+      l.style = HudStyle.minimal;
+      expect(l.positionOf(HudTile.power), isNull);
+      final b = HudLayout()..applyJson(l.toJson());
+      expect(b.style, HudStyle.minimal);
+      b.style = HudStyle.tiles;
+      expect(b.positionOf(HudTile.power), const Offset(0.1, 0.1));
+      // Settings from before the minimal style: no 'style' key.
+      final old = HudLayout()
+        ..applyJson({
+          'tiles': {
+            'cue': [0.5, 0.5],
+          },
+        });
+      expect(old.style, HudStyle.tiles);
+      expect(old.positionOf(HudTile.cue), const Offset(0.5, 0.5));
+    });
+
     test('tiles stay inside the area and limits hold', () {
       final l = HudLayout()
         ..area = const Size(1000, 500)
@@ -245,6 +267,27 @@ void main() {
     await tester.pump();
     expect(layout.isDefault, isTrue);
     expect(layout.rects[HudTile.power]!.top, closeTo(before.top, 1));
+
+    // Minimal style: numbers and a flat strip, the middle stays free.
+    await tester.tap(
+      find.byTooltip('Ansicht Minimal: nur Zahlen, Mitte frei (M)'),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(layout.style, HudStyle.minimal);
+    expect(find.text('LEISTUNG'), findsNothing);
+    final strip = layout.rects[HudTile.profile]!;
+    expect(strip.height, lessThan(60));
+    expect(strip.bottom, greaterThan(680));
+    final middle = const Rect.fromLTWH(0, 0, 1280, 720).deflate(200);
+    for (final MapEntry(:key, :value) in layout.rects.entries) {
+      if (key == HudTile.controls) continue;
+      expect(value.overlaps(middle), isFalse, reason: '$key');
+    }
+    expect(window.region, contains(strip));
+    await tester.tap(find.byTooltip('Ansicht Kacheln (M)'));
+    await tester.pump();
+    expect(layout.style, HudStyle.tiles);
 
     // Background on: the app is opaque again.
     await tester.tap(
