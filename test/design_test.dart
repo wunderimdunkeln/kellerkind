@@ -74,4 +74,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Training starten'), findsOneWidget);
   });
+
+  testWidgets('selected chips and segments stay readable', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: kellerkindTheme(),
+        home: Scaffold(
+          body: Column(
+            children: [
+              ChoiceChip(
+                label: const Text('an'),
+                selected: true,
+                onSelected: (_) {},
+              ),
+              ChoiceChip(
+                label: const Text('aus'),
+                selected: false,
+                onSelected: (_) {},
+              ),
+              SegmentedButton<int>(
+                segments: const [
+                  ButtonSegment(value: 1, label: Text('eins')),
+                  ButtonSegment(value: 2, label: Text('zwei')),
+                ],
+                selected: const {1},
+                onSelectionChanged: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    Color? colorOf(String text) => tester
+        .widget<RichText>(
+          find
+              .descendant(of: find.text(text), matching: find.byType(RichText))
+              .first,
+        )
+        .text
+        .style
+        ?.color;
+    expect(colorOf('an'), KkColors.surface);
+    expect(colorOf('aus'), KkColors.ink);
+    expect(colorOf('eins'), KkColors.surface);
+    expect(colorOf('zwei'), KkColors.ink);
+  });
 }

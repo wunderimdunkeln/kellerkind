@@ -255,6 +255,19 @@ class ComponentSheet extends StatelessWidget {
               selected: false,
               onSelected: (_) {},
             ),
+            ChoiceChip(
+              label: const Text('60 min'),
+              selected: true,
+              onSelected: (_) {},
+            ),
+            SegmentedButton<int>(
+              segments: const [
+                ButtonSegment(value: 1, label: Text('Ruhig')),
+                ButtonSegment(value: 2, label: Text('Normal')),
+              ],
+              selected: const {2},
+              onSelectionChanged: (_) {},
+            ),
           ],
         ),
         const SizedBox(height: KkSpace.xl),
