@@ -40,27 +40,30 @@ class CompletedRide {
   final double? level;
   final RideFeeling? feeling;
 
-  bool get isHard => hardCategories.contains(category) && feeling != RideFeeling.failed;
+  bool get isHard =>
+      hardCategories.contains(category) && feeling != RideFeeling.failed;
 
   Map<String, dynamic> toJson() => {
-        'date': date.toIso8601String(),
-        if (workoutId != null) 'workoutId': workoutId,
-        'category': category.name,
-        'durationSec': durationSec,
-        'tss': tss,
-        if (level != null) 'level': level,
-        if (feeling != null) 'feeling': feeling!.name,
-      };
+    'date': date.toIso8601String(),
+    if (workoutId != null) 'workoutId': workoutId,
+    'category': category.name,
+    'durationSec': durationSec,
+    'tss': tss,
+    if (level != null) 'level': level,
+    if (feeling != null) 'feeling': feeling!.name,
+  };
 
   factory CompletedRide.fromJson(Map<String, dynamic> j) => CompletedRide(
-        date: DateTime.parse(j['date'] as String),
-        workoutId: j['workoutId'] as String?,
-        category: WorkoutCategory.parse(j['category'] as String),
-        durationSec: (j['durationSec'] as num).toInt(),
-        tss: (j['tss'] as num).toDouble(),
-        level: (j['level'] as num?)?.toDouble(),
-        feeling: j['feeling'] == null ? null : RideFeeling.values.byName(j['feeling'] as String),
-      );
+    date: DateTime.parse(j['date'] as String),
+    workoutId: j['workoutId'] as String?,
+    category: WorkoutCategory.parse(j['category'] as String),
+    durationSec: (j['durationSec'] as num).toInt(),
+    tss: (j['tss'] as num).toDouble(),
+    level: (j['level'] as num?)?.toDouble(),
+    feeling: j['feeling'] == null
+        ? null
+        : RideFeeling.values.byName(j['feeling'] as String),
+  );
 }
 
 /// Kategorien, die als intensive Einheit zählen.
@@ -75,7 +78,8 @@ const hardCategories = {
 };
 
 /// Kalendertag als fortlaufende Nummer, unabhängig von Uhrzeit und Sommerzeit.
-int _dayIndex(DateTime d) => DateTime.utc(d.year, d.month, d.day).millisecondsSinceEpoch ~/ 86400000;
+int _dayIndex(DateTime d) =>
+    DateTime.utc(d.year, d.month, d.day).millisecondsSinceEpoch ~/ 86400000;
 int _daysBetween(DateTime a, DateTime b) => _dayIndex(b) - _dayIndex(a);
 
 /// Fitness (CTL, 42 Tage), Ermüdung (ATL, 7 Tage) und Form (TSB) nach dem
@@ -91,7 +95,9 @@ class LoadState {
 
 class TrainingHistory {
   TrainingHistory(Iterable<CompletedRide> rides)
-      : rides = List.unmodifiable(rides.toList()..sort((a, b) => a.date.compareTo(b.date)));
+    : rides = List.unmodifiable(
+        rides.toList()..sort((a, b) => a.date.compareTo(b.date)),
+      );
 
   final List<CompletedRide> rides;
 
@@ -131,7 +137,9 @@ class TrainingHistory {
   int hardDayStreak(DateTime today) {
     var n = 0;
     for (var d = 1; d <= 7; d++) {
-      final hard = rides.any((r) => _daysBetween(r.date, today) == d && r.isHard);
+      final hard = rides.any(
+        (r) => _daysBetween(r.date, today) == d && r.isHard,
+      );
       if (!hard) break;
       n++;
     }
@@ -141,7 +149,9 @@ class TrainingHistory {
   /// Tage seit der letzten Einheit der Kategorie, null wenn nie.
   int? daysSince(WorkoutCategory c, DateTime today) {
     for (final r in rides.reversed) {
-      if (r.category == c && !r.date.isAfter(today)) return _daysBetween(r.date, today);
+      if (r.category == c && !r.date.isAfter(today)) {
+        return _daysBetween(r.date, today);
+      }
     }
     return null;
   }
@@ -164,10 +174,15 @@ class TrainingHistory {
     return p;
   }
 
-  Map<String, dynamic> toJson() => {'rides': rides.map((r) => r.toJson()).toList()};
+  Map<String, dynamic> toJson() => {
+    'rides': rides.map((r) => r.toJson()).toList(),
+  };
 
   factory TrainingHistory.fromJson(Map<String, dynamic> j) => TrainingHistory(
-      ((j['rides'] as List?) ?? const []).map((e) => CompletedRide.fromJson(e as Map<String, dynamic>)));
+    ((j['rides'] as List?) ?? const []).map(
+      (e) => CompletedRide.fromJson(e as Map<String, dynamic>),
+    ),
+  );
 }
 
 /// Was der Fahrer in jeder Kategorie aktuell schafft (Stufe 1–10).
@@ -176,7 +191,8 @@ class TrainingHistory {
 /// mehr, je leichter sie sich angefühlt haben. Sinkt nach Abbrüchen und
 /// langsam, wenn eine Kategorie länger nicht trainiert wurde.
 class ProgressionLevels {
-  ProgressionLevels([Map<WorkoutCategory, double>? start]) : _levels = {...?start};
+  ProgressionLevels([Map<WorkoutCategory, double>? start])
+    : _levels = {...?start};
 
   /// Startwert für Kategorien ohne Verlauf.
   static const initial = 3.0;
@@ -202,9 +218,13 @@ class ProgressionLevels {
         next = diff > 0 ? cur + diff * 0.8 + 0.1 : cur + 0.05;
       case RideFeeling.moderate:
       case null:
-        next = diff > 0 ? rideLevel + 0.1 : cur + math.max(0.0, 0.2 + diff * 0.1);
+        next = diff > 0
+            ? rideLevel + 0.1
+            : cur + math.max(0.0, 0.2 + diff * 0.1);
       case RideFeeling.easy:
-        next = diff > 0 ? rideLevel + 0.3 : cur + math.max(0.0, 0.3 + diff * 0.1);
+        next = diff > 0
+            ? rideLevel + 0.3
+            : cur + math.max(0.0, 0.3 + diff * 0.1);
     }
     _levels[r.category] = next.clamp(1.0, 10.0);
   }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../overlay/overlay_window.dart';
+import 'coach/ride_feedback.dart';
 import '../export/ride_export_dialog.dart';
 import '../export/strava_exporter.dart';
 import '../player/hud_mapping.dart';
@@ -135,7 +136,7 @@ class _RideScreenState extends State<RideScreen> {
             if (overlay.active) overlay.exit();
             return Scaffold(
               appBar: AppBar(title: Text(widget.workout.name)),
-              body: _Summary(player: player),
+              body: _Summary(app: widget.app, player: player),
             );
           }
           final m = widget.app.devices.metrics;
@@ -343,7 +344,8 @@ class _StartCard extends StatelessWidget {
 }
 
 class _Summary extends StatelessWidget {
-  const _Summary({required this.player});
+  const _Summary({required this.app, required this.player});
+  final AppState app;
   final WorkoutPlayer player;
 
   Future<void> _export(BuildContext context) async {
@@ -378,7 +380,7 @@ class _Summary extends StatelessWidget {
             title: Text(label),
             trailing: Text(value, style: KkType.metricM),
           ),
-        const SizedBox(height: KkSpace.l),
+        RideFeedback(app: app, player: player),
         if (player.recording != null && player.recording!.samples.isNotEmpty)
           FilledButton.icon(
             onPressed: () => _export(context),

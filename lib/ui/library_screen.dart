@@ -5,6 +5,7 @@ import '../ble/device_manager.dart';
 import '../workouts/workout.dart';
 import '../workouts/workout_library.dart';
 import 'account_screen.dart';
+import 'coach/coach_screen.dart';
 import 'devices_screen.dart';
 import 'workout_detail_screen.dart';
 import '../player/hud_mapping.dart';
@@ -95,6 +96,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
               avatar: const Icon(Icons.bolt, size: 18),
               label: Text('FTP $ftp W'),
               onPressed: _editFtp,
+            ),
+          ),
+          const SizedBox(width: 8),
+          TextButton.icon(
+            icon: const Icon(Icons.auto_awesome),
+            label: const Text('Tagesvorschlag'),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => CoachScreen(app: app, history: app.history),
+              ),
             ),
           ),
           const SizedBox(width: 8),

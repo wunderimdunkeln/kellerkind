@@ -23,4 +23,11 @@ class StravaConfig {
 
   /// Needed to upload activities. `read` is implied.
   static const scope = 'activity:write';
+
+  /// Needed to read the ride history for the coach, including rides set
+  /// to "only me". Optional: uploads work without it.
+  static const readScope = 'activity:read_all';
+
+  /// What the app asks for when connecting.
+  static const requestedScopes = '$scope,$readScope';
 }
