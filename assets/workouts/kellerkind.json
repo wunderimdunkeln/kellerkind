@@ -856,6 +856,816 @@
    ]
   },
   {
+   "id": "kk-grundlage-120",
+   "name": "Grundlage mit Tritt-Drills (120 min)",
+   "category": "endurance",
+   "description": "120 Minuten im Grundlagenbereich (65–72 %). Damit es nicht langweilig wird, kommen alle 10 Minuten kurze Trittfrequenz-Übungen. Perfekt für ein Video nebenbei.",
+   "durationSec": 7200,
+   "tss": 94,
+   "intensityFactor": 0.69,
+   "segments": [
+    {
+     "durationSec": 600,
+     "powerStart": 0.45,
+     "powerEnd": 0.65,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 85
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 62
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 85
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 62
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 85
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.68,
+     "powerEnd": 0.68,
+     "kind": "work"
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.55,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Grundlage heute: lang, ruhig, effektiv. Rein ins Video, wir melden uns zwischendurch.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 600,
+     "text": "Jetzt 70 %. Du solltest dich noch locker unterhalten können.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1140,
+     "text": "Drill: 1 Minute hohe Trittfrequenz, 100–110 U/min. Oberkörper ruhig!",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1195,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 1200,
+     "text": "Runder Tritt, 85–95 U/min.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1740,
+     "text": "Drill: 1 Minute einbeinig betonen: konzentrier dich auf den rechten Fuß, dann wechseln.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1795,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 1800,
+     "text": "Runder Tritt, 85–95 U/min.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2340,
+     "text": "Drill: 1 Minute niedrige Trittfrequenz, 60–65 U/min. Kraftausdauer, sitzend.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2395,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 2400,
+     "text": "Locker im Grundlagenbereich: du solltest dich noch unterhalten können.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2940,
+     "text": "Drill: 1 Minute rund treten: denk an das Abstreifen von Schlamm am unteren Totpunkt.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2995,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 3000,
+     "text": "Regelmäßig trinken, bei längeren Einheiten auch essen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 3540,
+     "text": "Drill: 1 Minute hohe Trittfrequenz, 100–110 U/min. Oberkörper ruhig!",
+     "durationSec": 12
+    },
+    {
+     "atSec": 3595,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 3600,
+     "text": "Regelmäßig trinken, bei längeren Einheiten auch essen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 4140,
+     "text": "Drill: 1 Minute einbeinig betonen: konzentrier dich auf den rechten Fuß, dann wechseln.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 4195,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 4200,
+     "text": "Gute Phase für das Video im Hintergrund. Einfach rollen lassen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 4740,
+     "text": "Drill: 1 Minute niedrige Trittfrequenz, 60–65 U/min. Kraftausdauer, sitzend.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 4795,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 4800,
+     "text": "Gute Phase für das Video im Hintergrund. Einfach rollen lassen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 5340,
+     "text": "Drill: 1 Minute rund treten: denk an das Abstreifen von Schlamm am unteren Totpunkt.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 5395,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 5400,
+     "text": "Regelmäßig trinken, bei längeren Einheiten auch essen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 5940,
+     "text": "Drill: 1 Minute hohe Trittfrequenz, 100–110 U/min. Oberkörper ruhig!",
+     "durationSec": 12
+    },
+    {
+     "atSec": 5995,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 6000,
+     "text": "Regelmäßig trinken, bei längeren Einheiten auch essen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 6540,
+     "text": "Drill: 1 Minute einbeinig betonen: konzentrier dich auf den rechten Fuß, dann wechseln.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 6595,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 6900,
+     "text": "Stark! Grundlage ist das Fundament, heute hast du einen Stein draufgelegt.",
+     "durationSec": 12
+    }
+   ]
+  },
+  {
+   "id": "kk-grundlage-180",
+   "name": "Grundlage mit Tritt-Drills (180 min)",
+   "category": "endurance",
+   "description": "180 Minuten im Grundlagenbereich (65–72 %). Damit es nicht langweilig wird, kommen alle 10 Minuten kurze Trittfrequenz-Übungen. Perfekt für ein Video nebenbei.",
+   "durationSec": 10800,
+   "tss": 144,
+   "intensityFactor": 0.69,
+   "segments": [
+    {
+     "durationSec": 600,
+     "powerStart": 0.45,
+     "powerEnd": 0.65,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 85
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 62
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 85
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 62
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 85
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 62
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 85
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 62
+    },
+    {
+     "durationSec": 540,
+     "powerStart": 0.7,
+     "powerEnd": 0.7,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.72,
+     "powerEnd": 0.72,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.68,
+     "powerEnd": 0.68,
+     "kind": "work"
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.55,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Grundlage heute: lang, ruhig, effektiv. Rein ins Video, wir melden uns zwischendurch.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 600,
+     "text": "Jetzt 70 %. Du solltest dich noch locker unterhalten können.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1140,
+     "text": "Drill: 1 Minute hohe Trittfrequenz, 100–110 U/min. Oberkörper ruhig!",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1195,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 1200,
+     "text": "Gute Phase für das Video im Hintergrund. Einfach rollen lassen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1740,
+     "text": "Drill: 1 Minute einbeinig betonen: konzentrier dich auf den rechten Fuß, dann wechseln.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1795,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 1800,
+     "text": "Runder Tritt, 85–95 U/min.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2340,
+     "text": "Drill: 1 Minute niedrige Trittfrequenz, 60–65 U/min. Kraftausdauer, sitzend.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2395,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 2400,
+     "text": "Runder Tritt, 85–95 U/min.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2940,
+     "text": "Drill: 1 Minute rund treten: denk an das Abstreifen von Schlamm am unteren Totpunkt.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2995,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 3000,
+     "text": "Runder Tritt, 85–95 U/min.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 3540,
+     "text": "Drill: 1 Minute hohe Trittfrequenz, 100–110 U/min. Oberkörper ruhig!",
+     "durationSec": 12
+    },
+    {
+     "atSec": 3595,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 3600,
+     "text": "Regelmäßig trinken, bei längeren Einheiten auch essen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 4140,
+     "text": "Drill: 1 Minute einbeinig betonen: konzentrier dich auf den rechten Fuß, dann wechseln.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 4195,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 4200,
+     "text": "Regelmäßig trinken, bei längeren Einheiten auch essen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 4740,
+     "text": "Drill: 1 Minute niedrige Trittfrequenz, 60–65 U/min. Kraftausdauer, sitzend.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 4795,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 4800,
+     "text": "Gute Phase für das Video im Hintergrund. Einfach rollen lassen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 5340,
+     "text": "Drill: 1 Minute rund treten: denk an das Abstreifen von Schlamm am unteren Totpunkt.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 5395,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 5400,
+     "text": "Locker im Grundlagenbereich: du solltest dich noch unterhalten können.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 5940,
+     "text": "Drill: 1 Minute hohe Trittfrequenz, 100–110 U/min. Oberkörper ruhig!",
+     "durationSec": 12
+    },
+    {
+     "atSec": 5995,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 6000,
+     "text": "Gute Phase für das Video im Hintergrund. Einfach rollen lassen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 6540,
+     "text": "Drill: 1 Minute einbeinig betonen: konzentrier dich auf den rechten Fuß, dann wechseln.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 6595,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 6600,
+     "text": "Runder Tritt, 85–95 U/min.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 7140,
+     "text": "Drill: 1 Minute niedrige Trittfrequenz, 60–65 U/min. Kraftausdauer, sitzend.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 7195,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 7200,
+     "text": "Gute Phase für das Video im Hintergrund. Einfach rollen lassen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 7740,
+     "text": "Drill: 1 Minute rund treten: denk an das Abstreifen von Schlamm am unteren Totpunkt.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 7795,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 7800,
+     "text": "Gute Phase für das Video im Hintergrund. Einfach rollen lassen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 8340,
+     "text": "Drill: 1 Minute hohe Trittfrequenz, 100–110 U/min. Oberkörper ruhig!",
+     "durationSec": 12
+    },
+    {
+     "atSec": 8395,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 8400,
+     "text": "Gute Phase für das Video im Hintergrund. Einfach rollen lassen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 8940,
+     "text": "Drill: 1 Minute einbeinig betonen: konzentrier dich auf den rechten Fuß, dann wechseln.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 8995,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 9000,
+     "text": "Regelmäßig trinken, bei längeren Einheiten auch essen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 9540,
+     "text": "Drill: 1 Minute niedrige Trittfrequenz, 60–65 U/min. Kraftausdauer, sitzend.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 9595,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 9600,
+     "text": "Gute Phase für das Video im Hintergrund. Einfach rollen lassen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 10140,
+     "text": "Drill: 1 Minute rund treten: denk an das Abstreifen von Schlamm am unteren Totpunkt.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 10195,
+     "text": "Und wieder normal treten.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 10500,
+     "text": "Stark! Grundlage ist das Fundament, heute hast du einen Stein draufgelegt.",
+     "durationSec": 12
+    }
+   ]
+  },
+  {
    "id": "kk-tempo-2x20",
    "name": "Tempo 2×20",
    "category": "tempo",
@@ -3459,6 +4269,7341 @@
     {
      "atSec": 1800,
      "text": "Die Beine sind wach. Viel Erfolg morgen!",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-ftp-test-2x8",
+   "name": "8-Minuten-FTP-Test (2×8)",
+   "category": "test",
+   "description": "Zwei Mal 8 Minuten so hart, wie du es gleichmäßig durchhältst, dazwischen 10 Minuten locker. Kürzer und für den Kopf leichter als der 20-Minuten-Test. Deine FTP liegt bei etwa 90 % des besseren der beiden 8-Minuten-Werte. Der Trainer gibt in den Testblöcken keine Leistung vor.",
+   "durationSec": 3360,
+   "tss": 32,
+   "intensityFactor": 0.59,
+   "segments": [
+    {
+     "durationSec": 900,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 1.05,
+     "powerEnd": 1.05,
+     "kind": "work"
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 480,
+     "powerStart": null,
+     "powerEnd": null,
+     "kind": "free"
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 480,
+     "powerStart": null,
+     "powerEnd": null,
+     "kind": "free"
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.5,
+     "powerEnd": 0.35,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 840,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 900,
+     "text": "Eine Minute zügig, damit der Körper weiß, was gleich kommt.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 965,
+     "text": "Locker kurbeln. In vier Minuten startet der erste Testblock.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1190,
+     "text": "Gleich geht's los, der Trainer lässt dich jetzt frei fahren.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1200,
+     "text": "Testblock 1 von 2: 8 Minuten volle Kraft, aber gleichmäßig. Starte etwas vorsichtig.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1440,
+     "text": "Halbzeit! Jetzt nicht nachlassen.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1620,
+     "text": "Letzte Minute, alles raus!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1685,
+     "text": "10 Minuten locker. Trinken, Puls runter, Kopf frei.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2270,
+     "text": "Zweiter Block gleich. Frei fahren!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2280,
+     "text": "Testblock 2 von 2: 8 Minuten volle Kraft, aber gleichmäßig. Versuch, den ersten Block zu schlagen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2520,
+     "text": "Halbzeit! Jetzt nicht nachlassen.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2700,
+     "text": "Letzte Minute, alles raus!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2760,
+     "text": "Geschafft! Nimm den besseren 8-Minuten-Schnitt mal 0,9: das ist deine FTP.",
+     "durationSec": 15
+    }
+   ]
+  },
+  {
+   "id": "kk-test-5min",
+   "name": "5-Minuten-Test (VO2max-Leistung)",
+   "category": "test",
+   "description": "Fünf Minuten so hart wie möglich, gleichmäßig eingeteilt. Das Ergebnis ist deine maximale aerobe Leistung, eine gute Bezugsgröße für VO2max-Intervalle wie 30/15 oder 40/20.",
+   "durationSec": 2340,
+   "tss": 26,
+   "intensityFactor": 0.63,
+   "segments": [
+    {
+     "durationSec": 900,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 1.1,
+     "powerEnd": 1.1,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 1.1,
+     "powerEnd": 1.1,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 300,
+     "powerStart": null,
+     "powerEnd": null,
+     "kind": "free"
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.5,
+     "powerEnd": 0.35,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 840,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 900,
+     "text": "Vorbelastung 1/2: eine Minute bei 110 %.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1080,
+     "text": "Vorbelastung 2/2: eine Minute bei 110 %.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1260,
+     "text": "Noch drei Minuten locker, dann bist du dran.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1430,
+     "text": "Gleich frei fahren. Konzentrier dich!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1440,
+     "text": "5 Minuten Vollgas, aber eingeteilt! Die erste Minute nicht überziehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1560,
+     "text": "Zwei Minuten geschafft. Halten!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1680,
+     "text": "Letzte Minute! Jetzt alles, was noch da ist.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1740,
+     "text": "Stark! Merk dir deinen 5-Minuten-Schnitt.",
+     "durationSec": 12
+    }
+   ]
+  },
+  {
+   "id": "kk-ftp-test-lang",
+   "name": "Langer FTP-Test",
+   "category": "test",
+   "description": "FTP direkt gemessen statt umgerechnet: nach dem Aufwärmen fährst du an deiner geschätzten FTP, so lange es geht, mindestens aber rund 40 Minuten. Deine FTP ist der Schnitt über den ganzen Block. Der Block ist frei gefahren, du beendest ihn selbst, wenn die Leistung nicht mehr zu halten ist.",
+   "durationSec": 4800,
+   "tss": 55,
+   "intensityFactor": 0.64,
+   "segments": [
+    {
+     "durationSec": 900,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.97,
+     "powerEnd": 0.97,
+     "kind": "work"
+    },
+    {
+     "durationSec": 3000,
+     "powerStart": null,
+     "powerEnd": null,
+     "kind": "free"
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.5,
+     "powerEnd": 0.35,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 840,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 900,
+     "text": "5 Minuten knapp unter deiner FTP zum Einpendeln. So soll es sich die nächste Zeit anfühlen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1190,
+     "text": "Jetzt frei fahren. Ziel: deine aktuelle FTP.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1200,
+     "text": "Halte deine aktuelle FTP. Gleichmäßig, kein Heldentum am Anfang.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2100,
+     "text": "20 Minuten im Test. Wenn es sich gut anfühlt, darfst du jetzt ein paar Watt drauflegen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 3000,
+     "text": "35 Minuten! Ab jetzt ist jede Minute ein Gewinn.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 3600,
+     "text": "Wenn nichts mehr geht, beende den Block selbst. Der Schnitt bis hier zählt.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 4200,
+     "text": "Respekt! Dein Schnitt über den Testblock ist deine FTP.",
+     "durationSec": 12
+    }
+   ]
+  },
+  {
+   "id": "kk-leistungsprofil",
+   "name": "Leistungsprofil-Test",
+   "category": "test",
+   "description": "Vier Tests in einer Stunde: Sprint, 5 Minuten, 20 Minuten und zum Schluss 1 Minute, jeweils so hart wie möglich. Zeigt deine Stärken und Schwächen über alle Dauern. Hart, aber aufschlussreich.",
+   "durationSec": 4740,
+   "tss": 41,
+   "intensityFactor": 0.56,
+   "segments": [
+    {
+     "durationSec": 900,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 5,
+     "powerStart": null,
+     "powerEnd": null,
+     "kind": "free"
+    },
+    {
+     "durationSec": 175,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 5,
+     "powerStart": null,
+     "powerEnd": null,
+     "kind": "free"
+    },
+    {
+     "durationSec": 295,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 300,
+     "powerStart": null,
+     "powerEnd": null,
+     "kind": "free"
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 1200,
+     "powerStart": null,
+     "powerEnd": null,
+     "kind": "free"
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": null,
+     "powerEnd": null,
+     "kind": "free"
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.5,
+     "powerEnd": 0.35,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 840,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 900,
+     "text": "Sprint 1/2: 5 Sekunden maximal!",
+     "durationSec": 5
+    },
+    {
+     "atSec": 910,
+     "text": "Voll erholen.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1080,
+     "text": "Sprint 2/2: 5 Sekunden maximal!",
+     "durationSec": 5
+    },
+    {
+     "atSec": 1090,
+     "text": "Voll erholen.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1380,
+     "text": "5 Minuten maximal, gleichmäßig eingeteilt.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1620,
+     "text": "Letzte Minute!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1685,
+     "text": "10 Minuten Erholung. Der längste Test kommt als Nächstes.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2280,
+     "text": "20 Minuten so hart wie möglich. Vorsichtig beginnen!",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2880,
+     "text": "Halbzeit. Rhythmus halten.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 3420,
+     "text": "Letzte Minute!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3485,
+     "text": "10 Minuten locker. Einer fehlt noch.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 4080,
+     "text": "1 Minute alles, was übrig ist!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 4140,
+     "text": "Alle vier Tests geschafft! Ausrollen.",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-cp-test",
+   "name": "Critical-Power-Test (3 + 12 min)",
+   "category": "test",
+   "description": "Zwei Bestleistungen mit langer Pause: 3 Minuten und 12 Minuten. Aus beiden lassen sich Critical Power (etwa deine FTP) und deine anaerobe Reserve W′ berechnen.",
+   "durationSec": 4320,
+   "tss": 36,
+   "intensityFactor": 0.55,
+   "segments": [
+    {
+     "durationSec": 900,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.55,
+     "powerEnd": 0.55,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 180,
+     "powerStart": null,
+     "powerEnd": null,
+     "kind": "free"
+    },
+    {
+     "durationSec": 1800,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 720,
+     "powerStart": null,
+     "powerEnd": null,
+     "kind": "free"
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.5,
+     "powerEnd": 0.35,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 840,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 905,
+     "text": "Kurz sammeln. Gleich kommen 3 Minuten Vollgas.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1020,
+     "text": "3 Minuten maximal! Nicht in den ersten 30 Sekunden verpulvern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1140,
+     "text": "Letzte Minute!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1205,
+     "text": "30 Minuten locker. Ja, wirklich so lange: der zweite Test soll ehrlich sein.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2100,
+     "text": "Halbzeit der Pause. Trinken!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2970,
+     "text": "Gleich 12 Minuten maximal. Konzentration.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 3000,
+     "text": "12 Minuten so hart wie möglich, gleichmäßig.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 3360,
+     "text": "Halbzeit!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3660,
+     "text": "Letzte Minute, alles raus!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 3720,
+     "text": "Geschafft! Trag beide Schnitte in einen CP-Rechner ein.",
+     "durationSec": 12
+    }
+   ]
+  },
+  {
+   "id": "kk-trittfrequenz-pyramide",
+   "name": "Trittfrequenz-Pyramide",
+   "category": "endurance",
+   "description": "Lockere Grundlage mit drei Pyramiden von 90 bis 120 U/min und zurück, jede Stufe eine Minute. Schult einen runden, ökonomischen Tritt.",
+   "durationSec": 3600,
+   "tss": 39,
+   "intensityFactor": 0.63,
+   "segments": [
+    {
+     "durationSec": 600,
+     "powerStart": 0.45,
+     "powerEnd": 0.65,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work",
+     "cadence": 110
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work",
+     "cadence": 120
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work",
+     "cadence": 110
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 480,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work",
+     "cadence": 110
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work",
+     "cadence": 120
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work",
+     "cadence": 110
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 480,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work",
+     "cadence": 110
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work",
+     "cadence": 120
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work",
+     "cadence": 110
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 480,
+     "powerStart": 0.65,
+     "powerEnd": 0.65,
+     "kind": "work"
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.55,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Heute geht es um die Beine, nicht um die Watt. Locker einrollen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 600,
+     "text": "Pyramide 1 von 3: 90 U/min. Oberkörper ruhig, nicht hüpfen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 660,
+     "text": "100 U/min.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 720,
+     "text": "110 U/min.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 780,
+     "text": "120 U/min. Spitze! Locker bleiben.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 840,
+     "text": "110 U/min.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 900,
+     "text": "100 U/min.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 960,
+     "text": "90 U/min.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1023,
+     "text": "8 Minuten frei treten, wie es sich natürlich anfühlt.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1500,
+     "text": "Pyramide 2 von 3: 90 U/min. Oberkörper ruhig, nicht hüpfen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1560,
+     "text": "100 U/min.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1620,
+     "text": "110 U/min.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1680,
+     "text": "120 U/min. Spitze! Locker bleiben.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1740,
+     "text": "110 U/min.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1800,
+     "text": "100 U/min.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1860,
+     "text": "90 U/min.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1923,
+     "text": "8 Minuten frei treten, wie es sich natürlich anfühlt.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2400,
+     "text": "Pyramide 3 von 3: 90 U/min. Oberkörper ruhig, nicht hüpfen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2460,
+     "text": "100 U/min.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2520,
+     "text": "110 U/min.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2580,
+     "text": "120 U/min. Spitze! Locker bleiben.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2640,
+     "text": "110 U/min.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2700,
+     "text": "100 U/min.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2760,
+     "text": "90 U/min.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2823,
+     "text": "8 Minuten frei treten, wie es sich natürlich anfühlt.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 3300,
+     "text": "Fertig. Runder Tritt, gute Arbeit.",
+     "durationSec": 8
+    }
+   ]
+  },
+  {
+   "id": "kk-tempo-3x15",
+   "name": "Tempo 3×15",
+   "category": "tempo",
+   "description": "Drei Blöcke à 15 Minuten bei 85 % FTP. Ein guter Einstieg in längere Tempoarbeit.",
+   "durationSec": 4500,
+   "tss": 74,
+   "intensityFactor": 0.77,
+   "segments": [
+    {
+     "durationSec": 600,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 900,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.55,
+     "powerEnd": 0.55,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 900,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.55,
+     "powerEnd": 0.55,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 900,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 540,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 600,
+     "text": "Block 1 von 3: 15 min bei 85 %. Ruhig und gleichmäßig.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1050,
+     "text": "Die Hälfte ist rum. Weiter so gleichmäßig!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1470,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1503,
+     "text": "5 min Pause. Erholung: locker kurbeln und trinken.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1800,
+     "text": "Block 2 von 3: 15 min bei 85 %. Rhythmus halten.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2250,
+     "text": "Die Hälfte ist rum. Weiter so gleichmäßig!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2670,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2703,
+     "text": "5 min Pause. Durchatmen, Beine lockern, kurz die Hände ausschütteln.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 3000,
+     "text": "Block 3 von 3: 15 min bei 85 %. Das letzte! Danach ist der harte Teil geschafft.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 3450,
+     "text": "Die Hälfte ist rum. Weiter so gleichmäßig!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 3870,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3900,
+     "text": "45 Minuten Tempo erledigt!",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-tempo-antritte",
+   "name": "Tempo mit Antritten",
+   "category": "tempo",
+   "description": "Zwei Tempoblöcke à 18 Minuten bei 83 %, alle 3 Minuten unterbrochen von einem 15-Sekunden-Antritt bei 150 %. So fühlt sich ein Rennen in der Gruppe an.",
+   "durationSec": 3660,
+   "tss": 68,
+   "intensityFactor": 0.82,
+   "segments": [
+    {
+     "durationSec": 600,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 165,
+     "powerStart": 0.83,
+     "powerEnd": 0.83,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.5,
+     "powerEnd": 1.5,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 165,
+     "powerStart": 0.83,
+     "powerEnd": 0.83,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.5,
+     "powerEnd": 1.5,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 165,
+     "powerStart": 0.83,
+     "powerEnd": 0.83,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.5,
+     "powerEnd": 1.5,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 165,
+     "powerStart": 0.83,
+     "powerEnd": 0.83,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.5,
+     "powerEnd": 1.5,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 165,
+     "powerStart": 0.83,
+     "powerEnd": 0.83,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.5,
+     "powerEnd": 1.5,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 165,
+     "powerStart": 0.83,
+     "powerEnd": 0.83,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.5,
+     "powerEnd": 1.5,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.55,
+     "powerEnd": 0.55,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 165,
+     "powerStart": 0.83,
+     "powerEnd": 0.83,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.5,
+     "powerEnd": 1.5,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 165,
+     "powerStart": 0.83,
+     "powerEnd": 0.83,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.5,
+     "powerEnd": 1.5,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 165,
+     "powerStart": 0.83,
+     "powerEnd": 0.83,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.5,
+     "powerEnd": 1.5,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 165,
+     "powerStart": 0.83,
+     "powerEnd": 0.83,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.5,
+     "powerEnd": 1.5,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 165,
+     "powerStart": 0.83,
+     "powerEnd": 0.83,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.5,
+     "powerEnd": 1.5,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 165,
+     "powerStart": 0.83,
+     "powerEnd": 0.83,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.5,
+     "powerEnd": 1.5,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 540,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 600,
+     "text": "Block 1 von 2: Tempo bei 83 %. Alle drei Minuten kommt ein Antritt.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 765,
+     "text": "Antritt! 15 Sekunden, dann sofort zurück ins Tempo.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 945,
+     "text": "Antritt! 15 Sekunden, dann sofort zurück ins Tempo.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 1125,
+     "text": "Antritt! 15 Sekunden, dann sofort zurück ins Tempo.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 1305,
+     "text": "Antritt! 15 Sekunden, dann sofort zurück ins Tempo.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 1485,
+     "text": "Antritt! 15 Sekunden, dann sofort zurück ins Tempo.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 1665,
+     "text": "Antritt! 15 Sekunden, dann sofort zurück ins Tempo.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 1683,
+     "text": "5 Minuten locker. Gleich noch einmal.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1980,
+     "text": "Block 2 von 2: Tempo bei 83 %. Alle drei Minuten kommt ein Antritt.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2145,
+     "text": "Antritt! 15 Sekunden, dann sofort zurück ins Tempo.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 2325,
+     "text": "Antritt! 15 Sekunden, dann sofort zurück ins Tempo.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 2505,
+     "text": "Antritt! 15 Sekunden, dann sofort zurück ins Tempo.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 2685,
+     "text": "Antritt! 15 Sekunden, dann sofort zurück ins Tempo.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 2865,
+     "text": "Antritt! 15 Sekunden, dann sofort zurück ins Tempo.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 3045,
+     "text": "Antritt! 15 Sekunden, dann sofort zurück ins Tempo.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 3060,
+     "text": "Zwölf Antritte! Locker ausrollen.",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-kraftausdauer-5x6",
+   "name": "Kraftausdauer 5×6",
+   "category": "tempo",
+   "description": "Fünf Mal 6 Minuten bei 85 % mit niedriger Trittfrequenz (55–65 U/min), sitzend. Kraft auf dem Rad statt im Studio. Knie ruhig führen, bei Knieschmerzen abbrechen.",
+   "durationSec": 3720,
+   "tss": 57,
+   "intensityFactor": 0.74,
+   "segments": [
+    {
+     "durationSec": 600,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 360,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work",
+     "cadence": 60
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 0.55,
+     "powerEnd": 0.55,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 360,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work",
+     "cadence": 60
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 0.55,
+     "powerEnd": 0.55,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 360,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work",
+     "cadence": 60
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 0.55,
+     "powerEnd": 0.55,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 360,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work",
+     "cadence": 60
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 0.55,
+     "powerEnd": 0.55,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 360,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work",
+     "cadence": 60
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 540,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 600,
+     "text": "Kraftblock 1 von 5: 6 min bei 85 %. 60 U/min, sitzend, Oberkörper still.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 930,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 963,
+     "text": "3 min Pause. Mit hoher Trittfrequenz lockern, 95 U/min.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1140,
+     "text": "Kraftblock 2 von 5: 6 min bei 85 %. Druck über die ganze Umdrehung, nicht nur nach unten.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1470,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1503,
+     "text": "3 min Pause. Mit hoher Trittfrequenz lockern, 95 U/min.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1680,
+     "text": "Kraftblock 3 von 5: 6 min bei 85 %. Rumpf fest, die Kraft kommt aus Hüfte und Oberschenkeln.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2010,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2043,
+     "text": "3 min Pause. Mit hoher Trittfrequenz lockern, 95 U/min.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2220,
+     "text": "Kraftblock 4 von 5: 6 min bei 85 %. Knie ruhig in einer Linie führen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2550,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2583,
+     "text": "3 min Pause. Mit hoher Trittfrequenz lockern, 95 U/min.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2760,
+     "text": "Kraftblock 5 von 5: 6 min bei 85 %. Das letzte! Danach ist der harte Teil geschafft.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 3090,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3120,
+     "text": "Kraftausdauer erledigt. Locker und schnell ausrollen.",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-sweetspot-4x10",
+   "name": "Sweet Spot 4×10",
+   "category": "sweetspot",
+   "description": "Vier Blöcke à 10 Minuten bei 90 % FTP. Der Einstieg in die Sweet-Spot-Arbeit.",
+   "durationSec": 4320,
+   "tss": 77,
+   "intensityFactor": 0.8,
+   "segments": [
+    {
+     "durationSec": 600,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.9,
+     "powerEnd": 0.9,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.55,
+     "powerEnd": 0.55,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.9,
+     "powerEnd": 0.9,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.55,
+     "powerEnd": 0.55,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.9,
+     "powerEnd": 0.9,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.55,
+     "powerEnd": 0.55,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.9,
+     "powerEnd": 0.9,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 540,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 600,
+     "text": "Block 1 von 4: 10 min bei 90 %. Finde einen ruhigen Rhythmus.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 900,
+     "text": "Halbzeit! Du hast schon die Hälfte geschafft.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1170,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1203,
+     "text": "4 min Pause. Erholung: locker kurbeln und trinken.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1440,
+     "text": "Block 2 von 4: 10 min bei 90 %. Schultern locker, Hände entspannt.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1740,
+     "text": "Halbzeit! Du hast schon die Hälfte geschafft.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2010,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2043,
+     "text": "4 min Pause. Durchatmen, Beine lockern, kurz die Hände ausschütteln.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2280,
+     "text": "Block 3 von 4: 10 min bei 90 %. Gleichmäßiger Druck, 85–95 U/min.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2580,
+     "text": "Halbzeit! Du hast schon die Hälfte geschafft.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2850,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2883,
+     "text": "4 min Pause. Pause aktiv nutzen: leicht weitertreten, Puls sinken lassen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 3120,
+     "text": "Block 4 von 4: 10 min bei 90 %. Letztes Intervall! Jetzt noch einmal alles, was sauber geht.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 3420,
+     "text": "Halbzeit! Du hast schon die Hälfte geschafft.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 3690,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3720,
+     "text": "Sweet Spot 4×10 erledigt! Locker ausrollen.",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-sweetspot-3x15",
+   "name": "Sweet Spot 3×15",
+   "category": "sweetspot",
+   "description": "Drei Blöcke à 15 Minuten bei 90 % FTP. Die nächste Stufe nach 4×10.",
+   "durationSec": 4500,
+   "tss": 82,
+   "intensityFactor": 0.81,
+   "segments": [
+    {
+     "durationSec": 600,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 900,
+     "powerStart": 0.9,
+     "powerEnd": 0.9,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.55,
+     "powerEnd": 0.55,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 900,
+     "powerStart": 0.9,
+     "powerEnd": 0.9,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.55,
+     "powerEnd": 0.55,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 900,
+     "powerStart": 0.9,
+     "powerEnd": 0.9,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 540,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 600,
+     "text": "Block 1 von 3: 15 min bei 90 %. Finde einen ruhigen Rhythmus.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1050,
+     "text": "Halbzeit! Du hast schon die Hälfte geschafft.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1470,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1503,
+     "text": "5 min Pause. Erholung: locker kurbeln und trinken.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1800,
+     "text": "Block 2 von 3: 15 min bei 90 %. Schultern locker, Hände entspannt.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2250,
+     "text": "Halbzeit: kurz Haltung checken, Schultern runter, weiter.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2670,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2703,
+     "text": "5 min Pause. Durchatmen, Beine lockern, kurz die Hände ausschütteln.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 3000,
+     "text": "Block 3 von 3: 15 min bei 90 %. Das letzte! Danach ist der harte Teil geschafft.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 3450,
+     "text": "Die Hälfte ist rum. Weiter so gleichmäßig!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 3870,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3900,
+     "text": "Sweet Spot 3×15 erledigt! Locker ausrollen.",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-sweetspot-2x20",
+   "name": "Sweet Spot 2×20",
+   "category": "sweetspot",
+   "description": "Der Klassiker: zwei Mal 20 Minuten bei 90 % FTP. Viel Reiz für die Schwelle, trotzdem gut verdaulich.",
+   "durationSec": 3900,
+   "tss": 72,
+   "intensityFactor": 0.82,
+   "segments": [
+    {
+     "durationSec": 600,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 1200,
+     "powerStart": 0.9,
+     "powerEnd": 0.9,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.55,
+     "powerEnd": 0.55,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 1200,
+     "powerStart": 0.9,
+     "powerEnd": 0.9,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 540,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 600,
+     "text": "Block 1 von 2: 20 min bei 90 %. Finde einen ruhigen Rhythmus.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1200,
+     "text": "Halbzeit: kurz Haltung checken, Schultern runter, weiter.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1770,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1803,
+     "text": "5 min Pause. Erholung: locker kurbeln und trinken.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2100,
+     "text": "Block 2 von 2: 20 min bei 90 %. Endspurt: das ist das letzte Intervall.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2700,
+     "text": "Halbzeit: kurz Haltung checken, Schultern runter, weiter.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 3270,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3300,
+     "text": "Sweet Spot 2×20 erledigt! Locker ausrollen.",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-sweetspot-2x30",
+   "name": "Sweet Spot 2×30",
+   "category": "sweetspot",
+   "description": "Zwei lange Blöcke à 30 Minuten bei 88 % FTP. Für die späte Grundlagenphase und lange Anstiege.",
+   "durationSec": 5400,
+   "tss": 99,
+   "intensityFactor": 0.81,
+   "segments": [
+    {
+     "durationSec": 600,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 1800,
+     "powerStart": 0.88,
+     "powerEnd": 0.88,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.55,
+     "powerEnd": 0.55,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 1800,
+     "powerStart": 0.88,
+     "powerEnd": 0.88,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 540,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 600,
+     "text": "Block 1 von 2: 30 min bei 88 %. Finde einen ruhigen Rhythmus.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1500,
+     "text": "Halbzeit! Du hast schon die Hälfte geschafft.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2370,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2403,
+     "text": "10 min Pause. Erholung: locker kurbeln und trinken.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 3000,
+     "text": "Block 2 von 2: 30 min bei 88 %. Endspurt: das ist das letzte Intervall.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 3900,
+     "text": "Halbzeit: kurz Haltung checken, Schultern runter, weiter.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 4770,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 4800,
+     "text": "Sweet Spot 2×30 erledigt! Locker ausrollen.",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-sweetspot-progressiv",
+   "name": "Sweet Spot progressiv 3×15",
+   "category": "sweetspot",
+   "description": "Drei Blöcke à 15 Minuten, jeder in drei Stufen: 5 Minuten bei 85 %, 90 % und 94 %. Du lernst, dich einzuteilen und stark zu beenden.",
+   "durationSec": 4500,
+   "tss": 82,
+   "intensityFactor": 0.81,
+   "segments": [
+    {
+     "durationSec": 600,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.9,
+     "powerEnd": 0.9,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.94,
+     "powerEnd": 0.94,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.55,
+     "powerEnd": 0.55,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.9,
+     "powerEnd": 0.9,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.94,
+     "powerEnd": 0.94,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.55,
+     "powerEnd": 0.55,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.9,
+     "powerEnd": 0.9,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.94,
+     "powerEnd": 0.94,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 540,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 600,
+     "text": "Block 1 von 3, Stufe 1: 85 %. Ruhig anfangen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 900,
+     "text": "Stufe 2: 90 %.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1200,
+     "text": "Stufe 3: 94 %. Die letzten 5 Minuten, stark beenden!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1503,
+     "text": "5 Minuten locker.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1800,
+     "text": "Block 2 von 3, Stufe 1: 85 %. Ruhig anfangen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2100,
+     "text": "Stufe 2: 90 %.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2400,
+     "text": "Stufe 3: 94 %. Die letzten 5 Minuten, stark beenden!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2703,
+     "text": "5 Minuten locker.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 3000,
+     "text": "Block 3 von 3, Stufe 1: 85 %. Ruhig anfangen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 3300,
+     "text": "Stufe 2: 90 %.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 3600,
+     "text": "Stufe 3: 94 %. Die letzten 5 Minuten, stark beenden!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 3900,
+     "text": "Neun Stufen geschafft. Gut eingeteilt!",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-schwelle-3x10",
+   "name": "Schwelle 3×10",
+   "category": "threshold",
+   "description": "Drei Mal 10 Minuten an der Schwelle. Der Einstieg in die Schwellenarbeit.",
+   "durationSec": 3900,
+   "tss": 74,
+   "intensityFactor": 0.82,
+   "segments": [
+    {
+     "durationSec": 900,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.97,
+     "powerEnd": 0.97,
+     "kind": "work",
+     "cadence": 92
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.97,
+     "powerEnd": 0.97,
+     "kind": "work",
+     "cadence": 92
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.97,
+     "powerEnd": 0.97,
+     "kind": "work",
+     "cadence": 92
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 840,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 900,
+     "text": "Block 1 von 3: 10 min bei 97 %. Nicht über-pacen, der ERG-Modus hält die Leistung.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1200,
+     "text": "Halbzeit: kurz Haltung checken, Schultern runter, weiter.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1470,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1503,
+     "text": "5 min Pause. Erholung: locker kurbeln und trinken.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1800,
+     "text": "Block 2 von 3: 10 min bei 97 %. Ruhig atmen, Minute für Minute.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2100,
+     "text": "Halbzeit: kurz Haltung checken, Schultern runter, weiter.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2370,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2403,
+     "text": "5 min Pause. Durchatmen, Beine lockern, kurz die Hände ausschütteln.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2700,
+     "text": "Block 3 von 3: 10 min bei 97 %. Das letzte! Danach ist der harte Teil geschafft.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 3000,
+     "text": "Die Hälfte ist rum. Weiter so gleichmäßig!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 3270,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3300,
+     "text": "Schwelle 3×10 geschafft!",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-schwelle-4x8",
+   "name": "Schwelle 4×8",
+   "category": "threshold",
+   "description": "Vier Mal 8 Minuten bei 100 % FTP mit 4 Minuten Pause. Kurz genug, um sauber an der Schwelle zu bleiben.",
+   "durationSec": 4140,
+   "tss": 82,
+   "intensityFactor": 0.85,
+   "segments": [
+    {
+     "durationSec": 900,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 480,
+     "powerStart": 1.0,
+     "powerEnd": 1.0,
+     "kind": "work",
+     "cadence": 92
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 480,
+     "powerStart": 1.0,
+     "powerEnd": 1.0,
+     "kind": "work",
+     "cadence": 92
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 480,
+     "powerStart": 1.0,
+     "powerEnd": 1.0,
+     "kind": "work",
+     "cadence": 92
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 480,
+     "powerStart": 1.0,
+     "powerEnd": 1.0,
+     "kind": "work",
+     "cadence": 92
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 840,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 900,
+     "text": "Block 1 von 4: 8 min bei 100 %. Nicht über-pacen, der ERG-Modus hält die Leistung.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1140,
+     "text": "Halbzeit: kurz Haltung checken, Schultern runter, weiter.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1350,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1383,
+     "text": "4 min Pause. Erholung: locker kurbeln und trinken.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1620,
+     "text": "Block 2 von 4: 8 min bei 100 %. Ruhig atmen, Minute für Minute.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1860,
+     "text": "Halbzeit: kurz Haltung checken, Schultern runter, weiter.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2070,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2103,
+     "text": "4 min Pause. Durchatmen, Beine lockern, kurz die Hände ausschütteln.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2340,
+     "text": "Block 3 von 4: 8 min bei 100 %. Trittfrequenz stabil halten.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2580,
+     "text": "Halbzeit! Du hast schon die Hälfte geschafft.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2790,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2823,
+     "text": "4 min Pause. Pause aktiv nutzen: leicht weitertreten, Puls sinken lassen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 3060,
+     "text": "Block 4 von 4: 8 min bei 100 %. Endspurt: das ist das letzte Intervall.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 3300,
+     "text": "Halbzeit: kurz Haltung checken, Schultern runter, weiter.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 3510,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3540,
+     "text": "Schwelle 4×8 geschafft!",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-schwelle-3x15",
+   "name": "Schwelle 3×15",
+   "category": "threshold",
+   "description": "Drei Mal 15 Minuten bei 96 %. Verlängert die Zeit, die du an der Schwelle durchhältst.",
+   "durationSec": 4920,
+   "tss": 98,
+   "intensityFactor": 0.84,
+   "segments": [
+    {
+     "durationSec": 900,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 900,
+     "powerStart": 0.96,
+     "powerEnd": 0.96,
+     "kind": "work",
+     "cadence": 92
+    },
+    {
+     "durationSec": 360,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 900,
+     "powerStart": 0.96,
+     "powerEnd": 0.96,
+     "kind": "work",
+     "cadence": 92
+    },
+    {
+     "durationSec": 360,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 900,
+     "powerStart": 0.96,
+     "powerEnd": 0.96,
+     "kind": "work",
+     "cadence": 92
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 840,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 900,
+     "text": "Block 1 von 3: 15 min bei 96 %. Nicht über-pacen, der ERG-Modus hält die Leistung.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1350,
+     "text": "Die Hälfte ist rum. Weiter so gleichmäßig!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1770,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1803,
+     "text": "6 min Pause. Erholung: locker kurbeln und trinken.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2160,
+     "text": "Block 2 von 3: 15 min bei 96 %. Ruhig atmen, Minute für Minute.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2610,
+     "text": "Halbzeit! Du hast schon die Hälfte geschafft.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 3030,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3063,
+     "text": "6 min Pause. Durchatmen, Beine lockern, kurz die Hände ausschütteln.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 3420,
+     "text": "Block 3 von 3: 15 min bei 96 %. Endspurt: das ist das letzte Intervall.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 3870,
+     "text": "Halbzeit: kurz Haltung checken, Schultern runter, weiter.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 4290,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 4320,
+     "text": "Schwelle 3×15 geschafft!",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-schwelle-progressiv",
+   "name": "Schwelle progressiv 3×12",
+   "category": "threshold",
+   "description": "Drei Blöcke à 12 Minuten, jeder in drei Stufen: 92 %, 97 % und 102 %. Trainiert das kontrollierte Steigern bis knapp über die Schwelle.",
+   "durationSec": 4260,
+   "tss": 84,
+   "intensityFactor": 0.84,
+   "segments": [
+    {
+     "durationSec": 900,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.92,
+     "powerEnd": 0.92,
+     "kind": "work",
+     "cadence": 92
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.97,
+     "powerEnd": 0.97,
+     "kind": "work",
+     "cadence": 92
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 1.02,
+     "powerEnd": 1.02,
+     "kind": "work",
+     "cadence": 92
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.92,
+     "powerEnd": 0.92,
+     "kind": "work",
+     "cadence": 92
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.97,
+     "powerEnd": 0.97,
+     "kind": "work",
+     "cadence": 92
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 1.02,
+     "powerEnd": 1.02,
+     "kind": "work",
+     "cadence": 92
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.92,
+     "powerEnd": 0.92,
+     "kind": "work",
+     "cadence": 92
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.97,
+     "powerEnd": 0.97,
+     "kind": "work",
+     "cadence": 92
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 1.02,
+     "powerEnd": 1.02,
+     "kind": "work",
+     "cadence": 92
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 840,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 900,
+     "text": "Block 1 von 3: 4 Minuten bei 92 %, dann geht es stufenweise hoch.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1140,
+     "text": "Stufe 2: 97 %.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1380,
+     "text": "Stufe 3: 102 %. Über der Schwelle, 4 Minuten. Halten!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1623,
+     "text": "5 Minuten Pause. Trinken!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1920,
+     "text": "Block 2 von 3: 4 Minuten bei 92 %, dann geht es stufenweise hoch.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2160,
+     "text": "Stufe 2: 97 %.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2400,
+     "text": "Stufe 3: 102 %. Über der Schwelle, 4 Minuten. Halten!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2643,
+     "text": "5 Minuten Pause. Trinken!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2940,
+     "text": "Block 3 von 3: 4 Minuten bei 92 %, dann geht es stufenweise hoch.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 3180,
+     "text": "Stufe 2: 97 %.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 3420,
+     "text": "Stufe 3: 102 %. Über der Schwelle, 4 Minuten. Halten!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 3660,
+     "text": "Stark beendet. Ausrollen!",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-criss-cross",
+   "name": "Criss-Cross 3×12",
+   "category": "threshold",
+   "description": "Drei Blöcke à 12 Minuten bei 92 %, in jedem kommen drei einminütige Tempoverschärfungen auf 120 %. Danach geht es ohne Pause zurück auf Schwellenniveau, wie nach einer Attacke im Rennen.",
+   "durationSec": 4380,
+   "tss": 91,
+   "intensityFactor": 0.86,
+   "segments": [
+    {
+     "durationSec": 900,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 0.92,
+     "powerEnd": 0.92,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 1.2,
+     "powerEnd": 1.2,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 0.92,
+     "powerEnd": 0.92,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 1.2,
+     "powerEnd": 1.2,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 0.92,
+     "powerEnd": 0.92,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 1.2,
+     "powerEnd": 1.2,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 360,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 0.92,
+     "powerEnd": 0.92,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 1.2,
+     "powerEnd": 1.2,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 0.92,
+     "powerEnd": 0.92,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 1.2,
+     "powerEnd": 1.2,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 0.92,
+     "powerEnd": 0.92,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 1.2,
+     "powerEnd": 1.2,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 360,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 0.92,
+     "powerEnd": 0.92,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 1.2,
+     "powerEnd": 1.2,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 0.92,
+     "powerEnd": 0.92,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 1.2,
+     "powerEnd": 1.2,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 0.92,
+     "powerEnd": 0.92,
+     "kind": "work",
+     "cadence": 90
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 1.2,
+     "powerEnd": 1.2,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 840,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 900,
+     "text": "Block 1 von 3: 92 %. Bei Minute 3, 7 und 11 wird es kurz hart.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1080,
+     "text": "Verschärfung! 1 Minute bei 120 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1143,
+     "text": "Zurück auf 92 %. Nicht nachlassen, Laktat abbauen, während du drückst.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1320,
+     "text": "Verschärfung! 1 Minute bei 120 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1383,
+     "text": "Zurück auf 92 %. Nicht nachlassen, Laktat abbauen, während du drückst.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1560,
+     "text": "Verschärfung! 1 Minute bei 120 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1623,
+     "text": "6 Minuten locker.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1980,
+     "text": "Block 2 von 3: 92 %. Bei Minute 3, 7 und 11 wird es kurz hart.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2160,
+     "text": "Verschärfung! 1 Minute bei 120 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2223,
+     "text": "Zurück auf 92 %. Nicht nachlassen, Laktat abbauen, während du drückst.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2400,
+     "text": "Verschärfung! 1 Minute bei 120 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2463,
+     "text": "Zurück auf 92 %. Nicht nachlassen, Laktat abbauen, während du drückst.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2640,
+     "text": "Verschärfung! 1 Minute bei 120 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2703,
+     "text": "6 Minuten locker.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 3060,
+     "text": "Block 3 von 3: 92 %. Bei Minute 3, 7 und 11 wird es kurz hart.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 3240,
+     "text": "Verschärfung! 1 Minute bei 120 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3303,
+     "text": "Zurück auf 92 %. Nicht nachlassen, Laktat abbauen, während du drückst.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 3480,
+     "text": "Verschärfung! 1 Minute bei 120 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3543,
+     "text": "Zurück auf 92 %. Nicht nachlassen, Laktat abbauen, während du drückst.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 3720,
+     "text": "Verschärfung! 1 Minute bei 120 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3780,
+     "text": "Neun Attacken pariert. Ausrollen!",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-overunder-3x12",
+   "name": "Over-Under 3×12 (2/2)",
+   "category": "overunder",
+   "description": "Drei Blöcke à 12 Minuten im Wechsel aus 2 Minuten bei 95 % und 2 Minuten bei 105 %. Die klassische Form mit gleich langen Phasen.",
+   "durationSec": 3960,
+   "tss": 85,
+   "intensityFactor": 0.88,
+   "segments": [
+    {
+     "durationSec": 600,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 1.05,
+     "powerEnd": 1.05,
+     "kind": "work",
+     "cadence": 95
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 1.05,
+     "powerEnd": 1.05,
+     "kind": "work",
+     "cadence": 95
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 1.05,
+     "powerEnd": 1.05,
+     "kind": "work",
+     "cadence": 95
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 1.05,
+     "powerEnd": 1.05,
+     "kind": "work",
+     "cadence": 95
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 1.05,
+     "powerEnd": 1.05,
+     "kind": "work",
+     "cadence": 95
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 1.05,
+     "powerEnd": 1.05,
+     "kind": "work",
+     "cadence": 95
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 1.05,
+     "powerEnd": 1.05,
+     "kind": "work",
+     "cadence": 95
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 1.05,
+     "powerEnd": 1.05,
+     "kind": "work",
+     "cadence": 95
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 1.05,
+     "powerEnd": 1.05,
+     "kind": "work",
+     "cadence": 95
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 540,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 600,
+     "text": "Block 1/3: Under, 95 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 720,
+     "text": "Over: 105 %, zwei Minuten.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 840,
+     "text": "Under: 95 %. Weiterdrücken.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 960,
+     "text": "Over: 105 %, zwei Minuten.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1080,
+     "text": "Under: 95 %. Weiterdrücken.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1200,
+     "text": "Over: 105 %, zwei Minuten.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1323,
+     "text": "5 Minuten Erholung.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1620,
+     "text": "Block 2/3: Under, 95 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1740,
+     "text": "Over: 105 %, zwei Minuten.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1860,
+     "text": "Under: 95 %. Weiterdrücken.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1980,
+     "text": "Over: 105 %, zwei Minuten.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2100,
+     "text": "Under: 95 %. Weiterdrücken.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2220,
+     "text": "Over: 105 %, zwei Minuten.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2343,
+     "text": "5 Minuten Erholung.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2640,
+     "text": "Block 3/3: Under, 95 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2760,
+     "text": "Over: 105 %, zwei Minuten.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2880,
+     "text": "Under: 95 %. Weiterdrücken.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3000,
+     "text": "Over: 105 %, zwei Minuten.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3120,
+     "text": "Under: 95 %. Weiterdrücken.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3240,
+     "text": "Over: 105 %, zwei Minuten.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3360,
+     "text": "Over-Unders erledigt!",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-overunder-sweetspot",
+   "name": "Sweet-Spot-Over-Under 4×12",
+   "category": "overunder",
+   "description": "Vier Blöcke à 12 Minuten im Wechsel aus 2 Minuten bei 85 % und 2 Minuten bei 97 %. Die sanfte Einstiegsform, bevor es über die Schwelle geht.",
+   "durationSec": 4800,
+   "tss": 90,
+   "intensityFactor": 0.82,
+   "segments": [
+    {
+     "durationSec": 600,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.97,
+     "powerEnd": 0.97,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.97,
+     "powerEnd": 0.97,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.97,
+     "powerEnd": 0.97,
+     "kind": "work"
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.97,
+     "powerEnd": 0.97,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.97,
+     "powerEnd": 0.97,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.97,
+     "powerEnd": 0.97,
+     "kind": "work"
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.97,
+     "powerEnd": 0.97,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.97,
+     "powerEnd": 0.97,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.97,
+     "powerEnd": 0.97,
+     "kind": "work"
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.97,
+     "powerEnd": 0.97,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.97,
+     "powerEnd": 0.97,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.85,
+     "powerEnd": 0.85,
+     "kind": "work"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.97,
+     "powerEnd": 0.97,
+     "kind": "work"
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 540,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 600,
+     "text": "Block 1/4: Under, 85 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 720,
+     "text": "Over: 97 %.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 840,
+     "text": "Under: 85 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 960,
+     "text": "Over: 97 %.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 1080,
+     "text": "Under: 85 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1200,
+     "text": "Over: 97 %.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 1323,
+     "text": "4 Minuten Erholung.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1560,
+     "text": "Block 2/4: Under, 85 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1680,
+     "text": "Over: 97 %.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 1800,
+     "text": "Under: 85 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1920,
+     "text": "Over: 97 %.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 2040,
+     "text": "Under: 85 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2160,
+     "text": "Over: 97 %.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 2283,
+     "text": "4 Minuten Erholung.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2520,
+     "text": "Block 3/4: Under, 85 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2640,
+     "text": "Over: 97 %.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 2760,
+     "text": "Under: 85 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2880,
+     "text": "Over: 97 %.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 3000,
+     "text": "Under: 85 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3120,
+     "text": "Over: 97 %.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 3243,
+     "text": "4 Minuten Erholung.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 3480,
+     "text": "Block 4/4: Under, 85 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3600,
+     "text": "Over: 97 %.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 3720,
+     "text": "Under: 85 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3840,
+     "text": "Over: 97 %.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 3960,
+     "text": "Under: 85 %.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 4080,
+     "text": "Over: 97 %.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 4200,
+     "text": "Fertig! Nächstes Mal darf das Over über 100 % gehen.",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-overunder-45-15",
+   "name": "Mikro-Over-Under 45/15",
+   "category": "overunder",
+   "description": "Drei Blöcke à 8 Minuten aus 45 Sekunden bei 95 % und 15 Sekunden bei 115 %. Kurze, häufige Spitzen wie beim Fahren in einer schnellen Gruppe.",
+   "durationSec": 3240,
+   "tss": 63,
+   "intensityFactor": 0.84,
+   "segments": [
+    {
+     "durationSec": 600,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 45,
+     "powerStart": 0.95,
+     "powerEnd": 0.95,
+     "kind": "work"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 540,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 600,
+     "text": "Block 1/3: 8 Minuten 45/15. Kurze Spitzen, sitzen bleiben.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 645,
+     "text": "Spitze!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 705,
+     "text": "Spitze!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 765,
+     "text": "Spitze!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 825,
+     "text": "Spitze!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 885,
+     "text": "Spitze!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 945,
+     "text": "Spitze!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 1005,
+     "text": "Spitze!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 1065,
+     "text": "Letzte Spitze!",
+     "durationSec": 4
+    },
+    {
+     "atSec": 1083,
+     "text": "5 Minuten locker.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1380,
+     "text": "Block 2/3: 8 Minuten 45/15. Kurze Spitzen, sitzen bleiben.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1425,
+     "text": "Spitze!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 1485,
+     "text": "Spitze!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 1545,
+     "text": "Spitze!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 1605,
+     "text": "Spitze!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 1665,
+     "text": "Spitze!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 1725,
+     "text": "Spitze!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 1785,
+     "text": "Spitze!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 1845,
+     "text": "Letzte Spitze!",
+     "durationSec": 4
+    },
+    {
+     "atSec": 1863,
+     "text": "5 Minuten locker.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2160,
+     "text": "Block 3/3: 8 Minuten 45/15. Kurze Spitzen, sitzen bleiben.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2205,
+     "text": "Spitze!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 2265,
+     "text": "Spitze!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 2325,
+     "text": "Spitze!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 2385,
+     "text": "Spitze!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 2445,
+     "text": "Spitze!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 2505,
+     "text": "Spitze!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 2565,
+     "text": "Spitze!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 2625,
+     "text": "Letzte Spitze!",
+     "durationSec": 4
+    },
+    {
+     "atSec": 2640,
+     "text": "72 Spitzen erledigt!",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-vo2-5x5",
+   "name": "VO2max 5×5",
+   "category": "vo2max",
+   "description": "Fünf Intervalle à 5 Minuten bei 110 % mit 5 Minuten Pause. Die längste der klassischen VO2max-Formen.",
+   "durationSec": 3900,
+   "tss": 84,
+   "intensityFactor": 0.88,
+   "segments": [
+    {
+     "durationSec": 600,
+     "powerStart": 0.45,
+     "powerEnd": 0.8,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 1.1,
+     "powerEnd": 1.1,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 1.1,
+     "powerEnd": 1.1,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 1.1,
+     "powerEnd": 1.1,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 1.1,
+     "powerEnd": 1.1,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 1.1,
+     "powerEnd": 1.1,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 540,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 600,
+     "text": "Intervall 1 von 5: 5 min bei 110 %. Hohe Trittfrequenz, 95–105 U/min.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 870,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 903,
+     "text": "5 min Pause. Erholung: locker kurbeln und trinken.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1200,
+     "text": "Intervall 2 von 5: 5 min bei 110 %. Atmung darf schwer werden.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1470,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1503,
+     "text": "5 min Pause. Durchatmen, Beine lockern, kurz die Hände ausschütteln.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1800,
+     "text": "Intervall 3 von 5: 5 min bei 110 %. Die zweite Hälfte ist der Reiz.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2070,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2103,
+     "text": "5 min Pause. Pause aktiv nutzen: leicht weitertreten, Puls sinken lassen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2400,
+     "text": "Intervall 4 von 5: 5 min bei 110 %. Lockere Schultern.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2670,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2703,
+     "text": "5 min Pause. Gut gemacht. Schluck trinken und für das nächste Intervall sammeln.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 3000,
+     "text": "Intervall 5 von 5: 5 min bei 110 %. Endspurt: das ist das letzte Intervall.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 3270,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3300,
+     "text": "25 Minuten an der VO2max. Starke Leistung!",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-vo2-6x3",
+   "name": "VO2max 6×3",
+   "category": "vo2max",
+   "description": "Sechs Intervalle à 3 Minuten bei 118 % mit 3 Minuten Pause. Kürzer und intensiver als 5×5.",
+   "durationSec": 3180,
+   "tss": 74,
+   "intensityFactor": 0.91,
+   "segments": [
+    {
+     "durationSec": 600,
+     "powerStart": 0.45,
+     "powerEnd": 0.8,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 1.18,
+     "powerEnd": 1.18,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 1.18,
+     "powerEnd": 1.18,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 1.18,
+     "powerEnd": 1.18,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 1.18,
+     "powerEnd": 1.18,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 1.18,
+     "powerEnd": 1.18,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 1.18,
+     "powerEnd": 1.18,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 540,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 600,
+     "text": "Intervall 1 von 6: 3 min bei 118 %. Hohe Trittfrequenz, 95–105 U/min.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 750,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 783,
+     "text": "3 min Pause. Erholung: locker kurbeln und trinken.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 960,
+     "text": "Intervall 2 von 6: 3 min bei 118 %. Atmung darf schwer werden.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1110,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1143,
+     "text": "3 min Pause. Durchatmen, Beine lockern, kurz die Hände ausschütteln.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1320,
+     "text": "Intervall 3 von 6: 3 min bei 118 %. Die zweite Hälfte ist der Reiz.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1470,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1503,
+     "text": "3 min Pause. Pause aktiv nutzen: leicht weitertreten, Puls sinken lassen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1680,
+     "text": "Intervall 4 von 6: 3 min bei 118 %. Lockere Schultern.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1830,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1863,
+     "text": "3 min Pause. Gut gemacht. Schluck trinken und für das nächste Intervall sammeln.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2040,
+     "text": "Intervall 5 von 6: 3 min bei 118 %. Hohe Trittfrequenz, 95–105 U/min.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2190,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2223,
+     "text": "3 min Pause. Erholung: locker kurbeln und trinken.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2400,
+     "text": "Intervall 6 von 6: 3 min bei 118 %. Das letzte! Danach ist der harte Teil geschafft.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2550,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2580,
+     "text": "Sechs geschafft! Locker ausrollen.",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-seiler-4x8",
+   "name": "4×8 nach Seiler",
+   "category": "vo2max",
+   "description": "Vier Mal 8 Minuten bei etwa 105 % mit nur 2 Minuten Pause. In der Studie von Seiler und Kollegen (2013) brachte diese Form mehr als 4×4 oder 4×16. Fahr so hart, wie du alle vier gleichmäßig schaffst.",
+   "durationSec": 3780,
+   "tss": 86,
+   "intensityFactor": 0.9,
+   "segments": [
+    {
+     "durationSec": 900,
+     "powerStart": 0.45,
+     "powerEnd": 0.8,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 480,
+     "powerStart": 1.05,
+     "powerEnd": 1.05,
+     "kind": "work",
+     "cadence": 95
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 480,
+     "powerStart": 1.05,
+     "powerEnd": 1.05,
+     "kind": "work",
+     "cadence": 95
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 480,
+     "powerStart": 1.05,
+     "powerEnd": 1.05,
+     "kind": "work",
+     "cadence": 95
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 480,
+     "powerStart": 1.05,
+     "powerEnd": 1.05,
+     "kind": "work",
+     "cadence": 95
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 840,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 900,
+     "text": "Intervall 1 von 4: 8 min bei 105 %. Einteilen! Vier Stück kommen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1140,
+     "text": "Halbzeit! Du hast schon die Hälfte geschafft.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1350,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1383,
+     "text": "2 min Pause. Nur zwei Minuten, gut nutzen: trinken, durchatmen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1500,
+     "text": "Intervall 2 von 4: 8 min bei 105 %. Ruhig und hart zugleich.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1740,
+     "text": "Die Hälfte ist rum. Weiter so gleichmäßig!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1950,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1983,
+     "text": "2 min Pause. Nur zwei Minuten, gut nutzen: trinken, durchatmen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2100,
+     "text": "Intervall 3 von 4: 8 min bei 105 %. Mehr als die Hälfte geschafft.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2340,
+     "text": "Halbzeit! Du hast schon die Hälfte geschafft.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2550,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2583,
+     "text": "2 min Pause. Nur zwei Minuten, gut nutzen: trinken, durchatmen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2700,
+     "text": "Intervall 4 von 4: 8 min bei 105 %. Letztes Intervall! Jetzt noch einmal alles, was sauber geht.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2940,
+     "text": "Halbzeit! Du hast schon die Hälfte geschafft.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 3150,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3180,
+     "text": "32 Minuten hart. Das war ein Brett!",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-vo2-40-20",
+   "name": "VO2max 40/20",
+   "category": "vo2max",
+   "description": "Drei Serien à 10 × (40 Sekunden bei 115 % / 20 Sekunden bei 50 %). Die längeren Belastungen als bei 30/30 halten dich lange nahe der VO2max.",
+   "durationSec": 3600,
+   "tss": 71,
+   "intensityFactor": 0.84,
+   "segments": [
+    {
+     "durationSec": 600,
+     "powerStart": 0.45,
+     "powerEnd": 0.8,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 40,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 540,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 600,
+     "text": "Serie 1 von 3: 10 × 40/20 bei 115 %. Los!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 660,
+     "text": "2/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 720,
+     "text": "3/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 780,
+     "text": "4/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 840,
+     "text": "5/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 900,
+     "text": "6/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 960,
+     "text": "7/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 1020,
+     "text": "8/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 1080,
+     "text": "9/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 1140,
+     "text": "Letzte Wiederholung der Serie!",
+     "durationSec": 5
+    },
+    {
+     "atSec": 1203,
+     "text": "5 Minuten zwischen den Serien. Trinken!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1500,
+     "text": "Serie 2 von 3: 10 × 40/20 bei 115 %. Los!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1560,
+     "text": "2/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 1620,
+     "text": "3/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 1680,
+     "text": "4/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 1740,
+     "text": "5/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 1800,
+     "text": "6/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 1860,
+     "text": "7/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 1920,
+     "text": "8/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 1980,
+     "text": "9/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 2040,
+     "text": "Letzte Wiederholung der Serie!",
+     "durationSec": 5
+    },
+    {
+     "atSec": 2103,
+     "text": "5 Minuten zwischen den Serien. Trinken!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2400,
+     "text": "Serie 3 von 3: 10 × 40/20 bei 115 %. Los!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2460,
+     "text": "2/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 2520,
+     "text": "3/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 2580,
+     "text": "4/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 2640,
+     "text": "5/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 2700,
+     "text": "6/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 2760,
+     "text": "7/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 2820,
+     "text": "8/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 2880,
+     "text": "9/10",
+     "durationSec": 3
+    },
+    {
+     "atSec": 2940,
+     "text": "Letzte Wiederholung der Serie!",
+     "durationSec": 5
+    },
+    {
+     "atSec": 3000,
+     "text": "30 Wiederholungen! Ausrollen.",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-mikrointervalle-15-15",
+   "name": "Mikrointervalle 15/15",
+   "category": "vo2max",
+   "description": "Drei Blöcke à 10 Minuten aus 15 Sekunden bei 135 % und 15 Sekunden bei 50 %. Viele kurze Spitzen, die die Sauerstoffaufnahme trotzdem lange hoch halten.",
+   "durationSec": 3600,
+   "tss": 65,
+   "intensityFactor": 0.8,
+   "segments": [
+    {
+     "durationSec": 600,
+     "powerStart": 0.45,
+     "powerEnd": 0.8,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 300,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 105
+    },
+    {
+     "durationSec": 15,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 540,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 600,
+     "text": "Block 1 von 3: 20 × 15/15. Explosiv, sitzend.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 900,
+     "text": "Halbzeit im Block!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 1170,
+     "text": "Letzte!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 1203,
+     "text": "5 Minuten locker.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1500,
+     "text": "Block 2 von 3: 20 × 15/15. Explosiv, sitzend.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1800,
+     "text": "Halbzeit im Block!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 2070,
+     "text": "Letzte!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 2103,
+     "text": "5 Minuten locker.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2400,
+     "text": "Block 3 von 3: 20 × 15/15. Explosiv, sitzend.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2700,
+     "text": "Halbzeit im Block!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 2970,
+     "text": "Letzte!",
+     "durationSec": 3
+    },
+    {
+     "atSec": 3000,
+     "text": "60 Spitzen! Gut gemacht.",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-vo2-pyramide",
+   "name": "VO2max-Pyramide",
+   "category": "vo2max",
+   "description": "Intervalle von 1, 2, 3, 4, 3, 2 und 1 Minute bei 115 %, die Pause ist jeweils so lang wie das Intervall davor. Abwechslungsreich und gut einzuteilen.",
+   "durationSec": 3060,
+   "tss": 65,
+   "intensityFactor": 0.87,
+   "segments": [
+    {
+     "durationSec": 600,
+     "powerStart": 0.45,
+     "powerEnd": 0.8,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 180,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 1.15,
+     "powerEnd": 1.15,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 540,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 600,
+     "text": "Stufe 1 von 7: 1 Minute bei 115 %.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 720,
+     "text": "Stufe 2 von 7: 2 Minuten bei 115 %.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 960,
+     "text": "Stufe 3 von 7: 3 Minuten bei 115 %.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1110,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1320,
+     "text": "Stufe 4 von 7: 4 Minuten bei 115 %. Die Spitze!",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1530,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1800,
+     "text": "Stufe 5 von 7: 3 Minuten bei 115 %. Bergab geht es leichter.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 1950,
+     "text": "Noch 30 Sekunden.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2160,
+     "text": "Stufe 6 von 7: 2 Minuten bei 115 %.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2400,
+     "text": "Stufe 7 von 7: 1 Minute bei 115 %.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2460,
+     "text": "Pyramide bezwungen!",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-anaerob-6x1",
+   "name": "Anaerob 6×1 min",
+   "category": "anaerobic",
+   "description": "Sechs Mal 1 Minute bei 135 % mit 4 Minuten Pause. Baut die Kapazität für lange Attacken und kurze, steile Anstiege auf.",
+   "durationSec": 2880,
+   "tss": 52,
+   "intensityFactor": 0.81,
+   "segments": [
+    {
+     "durationSec": 720,
+     "powerStart": 0.45,
+     "powerEnd": 0.8,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 60,
+     "powerStart": 1.35,
+     "powerEnd": 1.35,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 660,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 720,
+     "text": "Intervall 1 von 6: 1 min bei 135 %. Hart, aber nicht in den ersten 10 Sekunden verpulvern.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 783,
+     "text": "4 min Pause. Erholung: locker kurbeln und trinken.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1020,
+     "text": "Intervall 2 von 6: 1 min bei 135 %. Hohe Trittfrequenz.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1083,
+     "text": "4 min Pause. Durchatmen, Beine lockern, kurz die Hände ausschütteln.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1320,
+     "text": "Intervall 3 von 6: 1 min bei 135 %. Beißen!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1383,
+     "text": "4 min Pause. Pause aktiv nutzen: leicht weitertreten, Puls sinken lassen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1620,
+     "text": "Intervall 4 von 6: 1 min bei 135 %. Hart, aber nicht in den ersten 10 Sekunden verpulvern.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1683,
+     "text": "4 min Pause. Gut gemacht. Schluck trinken und für das nächste Intervall sammeln.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1920,
+     "text": "Intervall 5 von 6: 1 min bei 135 %. Hohe Trittfrequenz.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1983,
+     "text": "4 min Pause. Erholung: locker kurbeln und trinken.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2220,
+     "text": "Intervall 6 von 6: 1 min bei 135 %. Endspurt: das ist das letzte Intervall.",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2280,
+     "text": "Sechs Mal weh getan. Ausrollen!",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-anaerob-6x2",
+   "name": "Anaerob 6×2 min",
+   "category": "anaerobic",
+   "description": "Sechs Mal 2 Minuten bei 122 % mit 4 Minuten Pause. Die Brücke zwischen VO2max und anaerober Kapazität.",
+   "durationSec": 3240,
+   "tss": 66,
+   "intensityFactor": 0.85,
+   "segments": [
+    {
+     "durationSec": 720,
+     "powerStart": 0.45,
+     "powerEnd": 0.8,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 1.22,
+     "powerEnd": 1.22,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 1.22,
+     "powerEnd": 1.22,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 1.22,
+     "powerEnd": 1.22,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 1.22,
+     "powerEnd": 1.22,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 1.22,
+     "powerEnd": 1.22,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 120,
+     "powerStart": 1.22,
+     "powerEnd": 1.22,
+     "kind": "work",
+     "cadence": 100
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 660,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 720,
+     "text": "Intervall 1 von 6: 2 min bei 122 %. Gleichmäßig einteilen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 843,
+     "text": "4 min Pause. Erholung: locker kurbeln und trinken.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1080,
+     "text": "Intervall 2 von 6: 2 min bei 122 %. Die zweite Minute ist der Reiz.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1203,
+     "text": "4 min Pause. Durchatmen, Beine lockern, kurz die Hände ausschütteln.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1440,
+     "text": "Intervall 3 von 6: 2 min bei 122 %. Atmung kontrollieren.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1563,
+     "text": "4 min Pause. Pause aktiv nutzen: leicht weitertreten, Puls sinken lassen.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1800,
+     "text": "Intervall 4 von 6: 2 min bei 122 %. Gleichmäßig einteilen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 1923,
+     "text": "4 min Pause. Gut gemacht. Schluck trinken und für das nächste Intervall sammeln.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2160,
+     "text": "Intervall 5 von 6: 2 min bei 122 %. Die zweite Minute ist der Reiz.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2283,
+     "text": "4 min Pause. Erholung: locker kurbeln und trinken.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2520,
+     "text": "Intervall 6 von 6: 2 min bei 122 %. Das letzte! Danach ist der harte Teil geschafft.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 2640,
+     "text": "Zwölf harte Minuten. Gut gemacht!",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-sprints-rollend",
+   "name": "Rollende Sprints 2×5",
+   "category": "sprint",
+   "description": "Zwei Serien à 5 Sprints über 20 Sekunden aus voller Fahrt, mit 4 Minuten Pause und 10 Minuten zwischen den Serien. Im ERG-Modus ist die Zielleistung hoch angesetzt, sprinte einfach so hart du kannst.",
+   "durationSec": 4040,
+   "tss": 67,
+   "intensityFactor": 0.77,
+   "segments": [
+    {
+     "durationSec": 720,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 2.0,
+     "powerEnd": 2.0,
+     "kind": "work",
+     "cadence": 110
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 2.0,
+     "powerEnd": 2.0,
+     "kind": "work",
+     "cadence": 110
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 2.0,
+     "powerEnd": 2.0,
+     "kind": "work",
+     "cadence": 110
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 2.0,
+     "powerEnd": 2.0,
+     "kind": "work",
+     "cadence": 110
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 2.0,
+     "powerEnd": 2.0,
+     "kind": "work",
+     "cadence": 110
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 2.0,
+     "powerEnd": 2.0,
+     "kind": "work",
+     "cadence": 110
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 2.0,
+     "powerEnd": 2.0,
+     "kind": "work",
+     "cadence": 110
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 2.0,
+     "powerEnd": 2.0,
+     "kind": "work",
+     "cadence": 110
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 2.0,
+     "powerEnd": 2.0,
+     "kind": "work",
+     "cadence": 110
+    },
+    {
+     "durationSec": 240,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 20,
+     "powerStart": 2.0,
+     "powerEnd": 2.0,
+     "kind": "work",
+     "cadence": 110
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 660,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 720,
+     "text": "Serie 1, Sprint 1/5: aus vollem Tritt, 20 Sekunden maximal!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 743,
+     "text": "Voll erholen.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 970,
+     "text": "Bereit machen, Trittfrequenz hoch!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 980,
+     "text": "Serie 1, Sprint 2/5: aus vollem Tritt, 20 Sekunden maximal!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1003,
+     "text": "Voll erholen.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 1230,
+     "text": "Bereit machen, Trittfrequenz hoch!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1240,
+     "text": "Serie 1, Sprint 3/5: aus vollem Tritt, 20 Sekunden maximal!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1263,
+     "text": "Voll erholen.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 1490,
+     "text": "Bereit machen, Trittfrequenz hoch!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1500,
+     "text": "Serie 1, Sprint 4/5: aus vollem Tritt, 20 Sekunden maximal!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1523,
+     "text": "Voll erholen.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 1750,
+     "text": "Bereit machen, Trittfrequenz hoch!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1760,
+     "text": "Serie 1, Sprint 5/5: aus vollem Tritt, 20 Sekunden maximal!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1783,
+     "text": "10 Minuten locker zwischen den Serien.",
+     "durationSec": 8
+    },
+    {
+     "atSec": 2380,
+     "text": "Serie 2, Sprint 1/5: aus vollem Tritt, 20 Sekunden maximal!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2403,
+     "text": "Voll erholen.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 2630,
+     "text": "Bereit machen, Trittfrequenz hoch!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2640,
+     "text": "Serie 2, Sprint 2/5: aus vollem Tritt, 20 Sekunden maximal!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2663,
+     "text": "Voll erholen.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 2890,
+     "text": "Bereit machen, Trittfrequenz hoch!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2900,
+     "text": "Serie 2, Sprint 3/5: aus vollem Tritt, 20 Sekunden maximal!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2923,
+     "text": "Voll erholen.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 3150,
+     "text": "Bereit machen, Trittfrequenz hoch!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3160,
+     "text": "Serie 2, Sprint 4/5: aus vollem Tritt, 20 Sekunden maximal!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3183,
+     "text": "Voll erholen.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 3410,
+     "text": "Bereit machen, Trittfrequenz hoch!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3420,
+     "text": "Serie 2, Sprint 5/5: aus vollem Tritt, 20 Sekunden maximal!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 3440,
+     "text": "Zehn Sprints! Ausrollen.",
+     "durationSec": 10
+    }
+   ]
+  },
+  {
+   "id": "kk-antritte-stand",
+   "name": "Antritte aus dem Stand 8×12 s",
+   "category": "sprint",
+   "description": "Acht Antritte über 12 Sekunden aus fast stehender Kurbel und schwerem Gang. Für die Explosivkraft. Am besten im Widerstandsmodus statt ERG fahren: vor jedem Antritt langsam auf 40–50 U/min werden.",
+   "durationSec": 3432,
+   "tss": 43,
+   "intensityFactor": 0.67,
+   "segments": [
+    {
+     "durationSec": 720,
+     "powerStart": 0.45,
+     "powerEnd": 0.75,
+     "kind": "warmup"
+    },
+    {
+     "durationSec": 12,
+     "powerStart": 2.2,
+     "powerEnd": 2.2,
+     "kind": "work"
+    },
+    {
+     "durationSec": 288,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 12,
+     "powerStart": 2.2,
+     "powerEnd": 2.2,
+     "kind": "work"
+    },
+    {
+     "durationSec": 288,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 12,
+     "powerStart": 2.2,
+     "powerEnd": 2.2,
+     "kind": "work"
+    },
+    {
+     "durationSec": 288,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 12,
+     "powerStart": 2.2,
+     "powerEnd": 2.2,
+     "kind": "work"
+    },
+    {
+     "durationSec": 288,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 12,
+     "powerStart": 2.2,
+     "powerEnd": 2.2,
+     "kind": "work"
+    },
+    {
+     "durationSec": 288,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 12,
+     "powerStart": 2.2,
+     "powerEnd": 2.2,
+     "kind": "work"
+    },
+    {
+     "durationSec": 288,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 12,
+     "powerStart": 2.2,
+     "powerEnd": 2.2,
+     "kind": "work"
+    },
+    {
+     "durationSec": 288,
+     "powerStart": 0.5,
+     "powerEnd": 0.5,
+     "kind": "recovery"
+    },
+    {
+     "durationSec": 12,
+     "powerStart": 2.2,
+     "powerEnd": 2.2,
+     "kind": "work"
+    },
+    {
+     "durationSec": 600,
+     "powerStart": 0.6,
+     "powerEnd": 0.4,
+     "kind": "cooldown"
+    }
+   ],
+   "cues": [
+    {
+     "atSec": 0,
+     "text": "Willkommen im Keller! Ruhig einrollen, die ersten Minuten sind zum Ankommen da.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 180,
+     "text": "Trinkflasche griffbereit? Handtuch da? Ventilator an? Dann kann's gleich richtig losgehen.",
+     "durationSec": 12
+    },
+    {
+     "atSec": 660,
+     "text": "Noch eine Minute Aufwärmen. Setz dich gut hin und lockere die Schultern.",
+     "durationSec": 10
+    },
+    {
+     "atSec": 720,
+     "text": "Antritt 1 von 8: aus dem Sattel, maximal!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 735,
+     "text": "Locker kurbeln.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 1000,
+     "text": "Kurbel langsam werden lassen, schwerer Gang. Gleich los!",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1020,
+     "text": "Antritt 2 von 8: aus dem Sattel, maximal!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1035,
+     "text": "Locker kurbeln.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 1300,
+     "text": "Kurbel langsam werden lassen, schwerer Gang. Gleich los!",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1320,
+     "text": "Antritt 3 von 8: aus dem Sattel, maximal!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1335,
+     "text": "Locker kurbeln.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 1600,
+     "text": "Kurbel langsam werden lassen, schwerer Gang. Gleich los!",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1620,
+     "text": "Antritt 4 von 8: aus dem Sattel, maximal!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1635,
+     "text": "Locker kurbeln.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 1900,
+     "text": "Kurbel langsam werden lassen, schwerer Gang. Gleich los!",
+     "durationSec": 10
+    },
+    {
+     "atSec": 1920,
+     "text": "Antritt 5 von 8: aus dem Sattel, maximal!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 1935,
+     "text": "Locker kurbeln.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 2200,
+     "text": "Kurbel langsam werden lassen, schwerer Gang. Gleich los!",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2220,
+     "text": "Antritt 6 von 8: aus dem Sattel, maximal!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2235,
+     "text": "Locker kurbeln.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 2500,
+     "text": "Kurbel langsam werden lassen, schwerer Gang. Gleich los!",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2520,
+     "text": "Antritt 7 von 8: aus dem Sattel, maximal!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2535,
+     "text": "Locker kurbeln.",
+     "durationSec": 5
+    },
+    {
+     "atSec": 2800,
+     "text": "Kurbel langsam werden lassen, schwerer Gang. Gleich los!",
+     "durationSec": 10
+    },
+    {
+     "atSec": 2820,
+     "text": "Antritt 8 von 8: aus dem Sattel, maximal!",
+     "durationSec": 6
+    },
+    {
+     "atSec": 2832,
+     "text": "Acht Antritte erledigt. Ausrollen.",
      "durationSec": 10
     }
    ]
