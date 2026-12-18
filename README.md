@@ -22,7 +22,23 @@ Schritt 2 von 4: Workout-Player.
 Tastatur während der Fahrt: Leertaste = Pause/Weiter, ↑/↓ = Intensität
 ±1 %, → = Intervall überspringen.
 
-## Starten unter Windows
+## Installieren und Updates
+
+Unter [Releases](https://github.com/wunderimdunkeln/kellerkind/releases/latest)
+liegt `kellerkind-setup-<version>.exe`. Einmal installieren, ohne
+Adminrechte, nach `%LOCALAPPDATA%\Programs\Kellerkind`. Windows SmartScreen
+warnt beim ersten Mal, weil der Installer nicht signiert ist
+(„Weitere Informationen“ → „Trotzdem ausführen“).
+
+Danach aktualisiert sich die App selbst: Beim Start prüft sie das neueste
+Release und bietet unten rechts „Jetzt aktualisieren“ an. Ein Klick lädt den
+Installer, installiert still und startet Kellerkind neu.
+
+Jeder Push auf `main` baut automatisch ein neues Release
+(`.github/workflows/release.yml`, Version `1.0.<Laufnummer>`). Für einen
+Versionssprung `version:` in `pubspec.yaml` ändern, z. B. auf `1.1.0`.
+
+## Starten unter Windows (Entwicklung)
 
 Voraussetzungen: [Flutter SDK](https://docs.flutter.dev/get-started/install/windows/desktop)
 und Visual Studio 2022 mit der Workload „Desktopentwicklung mit C++“.
@@ -77,4 +93,7 @@ mit den aktuellen Werten aufrufen, am Ende `finish(...)` und
 - `assets/workouts/` mitgelieferte Workouts (über 1.500, Quellen und Format im dortigen README)
 - `tools/` Skripte, die die Workout-Dateien erzeugen
 - `lib/export/` Fahrtaufzeichnung, FIT-Export und Strava-Upload
-- `test/` Tests für die Protokoll-Decoder
+- `lib/update/` Update-Prüfung und Installation
+- `installer/` Inno-Setup-Skript für den Windows-Installer
+- `lib/coach/` Trainingsberater (Vorschläge, Schwierigkeitsstufen)
+- `test/` Tests

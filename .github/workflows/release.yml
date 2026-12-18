@@ -1,0 +1,97 @@
+name: Release
+
+# Every push to main builds a Windows installer and publishes it as a
+# GitHub Release. The app checks the latest release on start and offers
+# the update (lib/update/).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # Dry run for PRs that touch the release path: builds the installer
+  # and uploads it as an artifact, but publishes nothing.
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - installer/**
+      - lib/update/**
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Version bestimmen
+        id: version
+        shell: pwsh
+        run: |
+          # major.minor from pubspec.yaml, patch = run number (always rising)
+          $m = Select-String -Path pubspec.yaml -Pattern '^version:\s*(\d+)\.(\d+)'
+          $v = "$($m.Matches[0].Groups[1].Value).$($m.Matches[0].Groups[2].Value).${{ github.run_number }}"
+          "version=$v" >> $env:GITHUB_OUTPUT
+          Write-Host "Version $v"
+
+      - run: flutter pub get
+      - run: flutter test
+
+      - name: Windows-Build
+        run: >
+          flutter build windows --release
+          --build-name=${{ steps.version.outputs.version }}
+          --build-number=${{ github.run_number }}
+          --dart-define=KELLERKIND_VERSION=${{ steps.version.outputs.version }}
+          --dart-define=STRAVA_CLIENT_ID=${{ secrets.STRAVA_CLIENT_ID }}
+          --dart-define=STRAVA_CLIENT_SECRET=${{ secrets.STRAVA_CLIENT_SECRET }}
+
+      - name: Visual-C++-Laufzeit beilegen
+        shell: pwsh
+        run: |
+          $dst = "build\windows\x64\runner\Release"
+          foreach ($dll in "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll") {
+            Copy-Item "$env:WINDIR\System32\$dll" $dst
+          }
+
+      - name: Installer bauen
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --no-progress -y
+          }
+          & $iscc "/DAppVersion=${{ steps.version.outputs.version }}" installer\kellerkind.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Installer als Artefakt (Probelauf)
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kellerkind-setup
+          path: build/installer/*.exe
+
+      - name: Release veröffentlichen
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = "${{ steps.version.outputs.version }}"
+          $zip = "build\installer\kellerkind-windows-$v.zip"
+          Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath $zip
+          gh release create "v$v" `
+            "build\installer\kellerkind-setup-$v.exe" `
+            $zip `
+            --target "${{ github.sha }}" `
+            --title "Kellerkind $v" `
+            --generate-notes
