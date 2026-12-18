@@ -4,20 +4,34 @@ import 'dart:io';
 
 import 'app_version.dart';
 
+/// Changelog of one released version (the GitHub release text, which the
+/// release workflow takes from CHANGELOG.md).
+class ReleaseNotes {
+  const ReleaseNotes(this.version, this.notes);
+  final AppVersion version;
+
+  /// Markdown: `### Gruppe` headings and `- ` bullets.
+  final String notes;
+}
+
 /// A newer release found on GitHub.
 class UpdateInfo {
   const UpdateInfo({
     required this.version,
     required this.downloadUrl,
     required this.assetName,
-    this.notes = '',
+    this.changes = const [],
     this.size,
   });
 
   final AppVersion version;
   final Uri downloadUrl;
   final String assetName;
-  final String notes;
+
+  /// What is new, newest version first: every release between the
+  /// installed version (exclusive) and [version] (inclusive), so skipping
+  /// an update does not hide its changes.
+  final List<ReleaseNotes> changes;
   final int? size;
 }
 
@@ -40,7 +54,7 @@ class UpdateService {
   /// Only release builds on Windows update themselves.
   bool get enabled => current != null && Platform.isWindows;
 
-  /// Returns the latest release if it is newer than [current], else null.
+  /// Returns the newest release if it is newer than [current], else null.
   Future<UpdateInfo?> check() async {
     final cur = current;
     if (cur == null) return null;
@@ -48,45 +62,59 @@ class UpdateService {
       ..connectionTimeout = const Duration(seconds: 10);
     try {
       final req = await client.getUrl(
-        Uri.https('api.github.com', '/repos/$repo/releases/latest'),
+        Uri.https('api.github.com', '/repos/$repo/releases', {
+          'per_page': '30',
+        }),
       );
       req.headers
         ..set(HttpHeaders.acceptHeader, 'application/vnd.github+json')
         ..set(HttpHeaders.userAgentHeader, 'kellerkind-updater');
       final res = await req.close().timeout(const Duration(seconds: 15));
       final body = await res.transform(utf8.decoder).join();
-      if (res.statusCode == 404) return null; // no release yet
       if (res.statusCode != 200) {
         throw HttpException('GitHub antwortet mit ${res.statusCode}');
       }
-      return parseRelease(jsonDecode(body) as Map<String, dynamic>, cur);
+      return parseReleases(jsonDecode(body) as List<dynamic>, cur);
     } finally {
       client.close(force: true);
     }
   }
 
-  /// Picks the installer asset from a GitHub release JSON. Pure, for tests.
-  static UpdateInfo? parseRelease(
-    Map<String, dynamic> release,
-    AppVersion current,
-  ) {
-    if (release['draft'] == true || release['prerelease'] == true) {
-      return null;
+  /// Picks the newest release with an installer from the GitHub release
+  /// list JSON and collects the notes of all releases newer than [current].
+  /// Pure, for tests.
+  static UpdateInfo? parseReleases(List<dynamic> releases, AppVersion current) {
+    final newer = <(AppVersion, Map<String, dynamic>)>[];
+    for (final r in releases.whereType<Map<String, dynamic>>()) {
+      if (r['draft'] == true || r['prerelease'] == true) continue;
+      final v = AppVersion.tryParse(r['tag_name'] as String?);
+      if (v != null && v > current) newer.add((v, r));
     }
-    final version = AppVersion.tryParse(release['tag_name'] as String?);
-    if (version == null || !(version > current)) return null;
+    newer.sort((a, b) => b.$1.compareTo(a.$1));
+    for (final (i, (version, release)) in newer.indexed) {
+      final asset = _installer(release);
+      if (asset == null) continue;
+      return UpdateInfo(
+        version: version,
+        downloadUrl: Uri.parse(asset['browser_download_url'] as String),
+        assetName: asset['name'] as String,
+        size: asset['size'] as int?,
+        changes: [
+          for (final (v, r) in newer.skip(i))
+            if ((r['body'] as String? ?? '').trim().isNotEmpty)
+              ReleaseNotes(v, (r['body'] as String).trim()),
+        ],
+      );
+    }
+    return null;
+  }
+
+  static Map<String, dynamic>? _installer(Map<String, dynamic> release) {
     final assets = (release['assets'] as List?) ?? const [];
     for (final a in assets.whereType<Map<String, dynamic>>()) {
       final name = a['name'] as String? ?? '';
-      final url = a['browser_download_url'] as String?;
-      if (url != null && _assetPattern.hasMatch(name)) {
-        return UpdateInfo(
-          version: version,
-          downloadUrl: Uri.parse(url),
-          assetName: name,
-          notes: release['body'] as String? ?? '',
-          size: a['size'] as int?,
-        );
+      if (a['browser_download_url'] is String && _assetPattern.hasMatch(name)) {
+        return a;
       }
     }
     return null;

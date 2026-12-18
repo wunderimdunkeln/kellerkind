@@ -1,12 +1,12 @@
 name: Release
 
-# Every push to main builds a Windows installer and publishes it as a
-# GitHub Release. The app checks the latest release on start and offers
-# the update (lib/update/).
+# Publishes a bundled update on purpose, never on its own: Actions →
+# Release → "Run workflow" (on main). The version comes from `version:` in
+# pubspec.yaml, the release notes from its section in CHANGELOG.md. The
+# app checks the releases on start and offers the update with these notes
+# (lib/update/). Workflow for a new update: README, "Updates veröffentlichen".
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
   # Dry run for PRs that touch the release path: builds the installer
   # and uploads it as an artifact, but publishes nothing.
@@ -15,6 +15,7 @@ on:
       - .github/workflows/release.yml
       - installer/**
       - lib/update/**
+      - tool/release_notes.dart
 
 permissions:
   contents: write
@@ -35,15 +36,32 @@ jobs:
 
       - name: Version bestimmen
         id: version
-        shell: pwsh
+        shell: bash
         run: |
-          # major.minor from pubspec.yaml, patch = run number (always rising)
-          $m = Select-String -Path pubspec.yaml -Pattern '^version:\s*(\d+)\.(\d+)'
-          $v = "$($m.Matches[0].Groups[1].Value).$($m.Matches[0].Groups[2].Value).${{ github.run_number }}"
-          "version=$v" >> $env:GITHUB_OUTPUT
-          Write-Host "Version $v"
+          v=$(sed -nE 's/^version:[[:space:]]*([0-9]+(\.[0-9]+)*).*/\1/p' pubspec.yaml)
+          if [ -z "$v" ]; then echo "::error::Keine Version in pubspec.yaml"; exit 1; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Version $v"
 
       - run: flutter pub get
+
+      # Stops before the long build if the version is not newer than the
+      # last release or CHANGELOG.md has no section for it.
+      - name: Version und Changelog prüfen
+        if: github.event_name != 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.ref }}" != "refs/heads/main" ]; then
+            echo "::error::Releases nur von main starten."; exit 1
+          fi
+          latest=$(gh api "repos/${{ github.repository }}/releases/latest" --jq .tag_name 2>/dev/null || true)
+          echo "Letztes Release: ${latest:-keins}"
+          mkdir -p build
+          dart tool/release_notes.dart "${{ steps.version.outputs.version }}" --after "$latest" > build/release-notes.md
+          cat build/release-notes.md
+
       - run: flutter test
 
       - name: Windows-Build
@@ -94,4 +112,4 @@ jobs:
             $zip `
             --target "${{ github.sha }}" `
             --title "Kellerkind $v" `
-            --generate-notes
+            --notes-file build\release-notes.md

@@ -54,9 +54,30 @@ Danach aktualisiert sich die App selbst: Beim Start prüft sie das neueste
 Release und bietet unten rechts „Jetzt aktualisieren“ an. Ein Klick lädt den
 Installer, installiert still und startet Kellerkind neu.
 
-Jeder Push auf `main` baut automatisch ein neues Release
-(`.github/workflows/release.yml`, Version `1.0.<Laufnummer>`). Für einen
-Versionssprung `version:` in `pubspec.yaml` ändern, z. B. auf `1.1.0`.
+Der Hinweis zeigt unter „Was ist neu“ den Changelog aller Versionen seit
+der installierten.
+
+## Updates veröffentlichen
+
+Updates kommen gebündelt, nicht nach jedem Merge. Was in welchem Update
+steckt, steht in [CHANGELOG.md](CHANGELOG.md).
+
+1. **Jede Änderung** trägt in ihrem PR eine Zeile in `CHANGELOG.md` unter
+   `## Unveröffentlicht` ein (Gruppen `### Neu`, `### Verbessert`,
+   `### Behoben`), in Worten für Fahrer, nicht für Entwickler.
+2. **Update vorbereiten**: Ein Release-PR benennt `## Unveröffentlicht` in
+   `## <Version> – <Datum>` um (z. B. `## 1.1.0 – 19.12.2026`), setzt darüber
+   ein neues, leeres `## Unveröffentlicht` und erhöht `version:` in
+   `pubspec.yaml` auf dieselbe Version.
+3. **Veröffentlichen**: Nach dem Merge auf GitHub unter
+   Actions → Release → „Run workflow“ (Branch `main`) starten.
+   Der Workflow bricht ab, wenn die Version nicht neuer als das letzte
+   Release ist oder ihr Changelog-Abschnitt fehlt oder leer ist. Er baut den
+   Installer und veröffentlicht das Release `v<Version>` mit genau diesem
+   Abschnitt als Text.
+
+Prüfen, was ins Release-Notes-Feld käme:
+`dart tool/release_notes.dart 1.1.0`.
 
 ## Starten unter Windows (Entwicklung)
 
