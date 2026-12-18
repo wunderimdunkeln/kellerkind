@@ -1,0 +1,87 @@
+# Trainingsberater (`lib/coach/`)
+
+Schlägt für heute eine Einheit vor: ein fertiges Workout aus der Bibliothek
+oder ein individuell erzeugtes. Reines Dart, ohne Flutter-Abhängigkeit, damit
+Player, Profil und Oberfläche es unabhängig nutzen können.
+
+```dart
+final coach = Coach((await WorkoutLibrary.load()).workouts);
+final plan = coach.suggest(
+  SessionRequest(
+    availableMinutes: 60,
+    recovery: RecoveryState.normal,
+    goal: TrainingGoal.ftp,
+    date: DateTime.now(),
+  ),
+  history, // TrainingHistory aus dem Profil
+);
+plan.primary.workout;     // Workout, direkt abspielbar
+plan.primary.reasons;     // deutsche Begründungen für die Anzeige
+plan.alternatives;        // andere Quelle, zweite Kategorie, ggf. FTP-Test
+```
+
+## Eingaben
+
+| Eingabe | Typ | Wirkung |
+|---|---|---|
+| Verfügbare Zeit | `availableMinutes` | Bibliothek: 70–100 % der Zeit, Generator: exakt |
+| Erholungszustand | `RecoveryState` (Erschöpft, Müde, Normal, Frisch) | fließt in die Belastbarkeit |
+| Ziel | `TrainingGoal` (Grundlage, FTP, Anstiege/VO2max, Sprint, Lange Ausfahrten, Polarisiert) | Gewichte je Kategorie |
+| Wunschkategorie | `category`, optional | überschreibt die automatische Wahl |
+| Verlauf | `TrainingHistory` aus `CompletedRide`s | Form, Fortschritt, Abwechslung |
+
+## Ablauf
+
+1. **Belastbarkeit** (`Readiness`): Gefühl (−2 bis +1), Form aus dem Verlauf
+   (TSB < −30: −2, < −20: −1, > 10: +1; erst ab Fitness 15), zwei harte Tage
+   in Folge (−1), heute schon ≥ 40 TSS (−1). Ergebnis: Ruhetag, Erholung,
+   zurückhaltend, normal oder sehr gut erholt.
+2. **Kategorie**: erlaubt sind je nach Belastbarkeit nur bestimmte Kategorien
+   (zurückhaltend: bis Sweet Spot). Unter den Zielkategorien gewinnt die mit
+   dem größten Rückstand in den letzten 14 Tagen. Nach einem harten Tag werden
+   harte Kategorien abgewertet (außer bei sehr guter Erholung).
+3. **Ziel-Stufe**: aktuelle Fortschrittsstufe der Kategorie, je nach
+   Belastbarkeit −1,5 (Erholung), −0,5 (machbar), +0,5 (produktiv) oder
+   +1,2 (herausfordernd).
+4. **Auswahl**: bestes Bibliotheks-Workout nach Stufe, Dauer und Abwechslung
+   (in den letzten 14 Tagen gefahrene werden abgewertet). Liegt es mehr als
+   0,8 Stufen daneben, erzeugt der Generator ein passendes.
+
+## Schwierigkeitsstufen (`difficulty.dart`)
+
+Je Kategorie 1,0 bis 10,0. Grundlage ist die Zeit oberhalb einer
+Kategorieschwelle (z. B. Sweet Spot ab 84 % FTP), gewichtet mit dem Quadrat
+der relativen Intensität und der Blocklänge. Geeicht wird linear an der
+Bibliothek: Stufe 1 = 5. Perzentil, Stufe 10 = 95. Perzentil der Kategorie.
+
+## Fortschritt (`ProgressionLevels`)
+
+Wird aus dem Verlauf nachgerechnet, nichts muss extra gespeichert werden.
+Nach jeder Einheit fragt die App das Gefühl ab (`RideFeeling`):
+
+| Gefühl | Einheit über eigener Stufe | Einheit darunter |
+|---|---|---|
+| Leicht | Stufe der Einheit + 0,3 | + bis 0,3 |
+| Machbar | Stufe der Einheit + 0,1 | + bis 0,2 |
+| Hart | 80 % der Differenz + 0,1 | + 0,05 |
+| Am Limit | 60 % der Differenz | unverändert |
+| Abgebrochen | min(eigene, Einheit) − 0,3 | |
+
+Ohne Training länger als 10 Tage sinken alle Stufen um 0,1 pro Woche.
+Neue Kategorien starten bei Stufe 3.
+
+## Generator (`generator.dart`)
+
+Baut Einrollen, Intervallblock, ggf. lockere Grundlage als Füller und
+Ausfahren. Durchsucht je Kategorie Intervalllänge, Intensität und
+Wiederholungen und nimmt die Kombination, die der Ziel-Stufe am nächsten
+kommt und die Zeit am besten nutzt. Hinweise auf Deutsch zu Beginn jedes
+Intervalls, zur Halbzeit langer Intervalle und in den Pausen. TSS und IF
+werden wie in `tools/workoutlib.py` berechnet. FTP-Tests werden nicht
+erzeugt, nur aus der Bibliothek angeboten (spätestens alle 6 Wochen).
+
+## Anbindung
+
+- **Player**: nach dem Training `CompletedRide` mit `level: coach.levelOf(workout)`,
+  gefahrener TSS und `feeling` anlegen.
+- **Profil**: `TrainingHistory.toJson()` / `fromJson()` speichern.
