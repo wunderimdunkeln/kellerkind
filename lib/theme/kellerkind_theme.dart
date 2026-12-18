@@ -146,16 +146,66 @@ ThemeData kellerkindTheme() {
       ),
       labelStyle: TextStyle(color: KkColors.inkMuted),
     ),
-    chipTheme: const ChipThemeData(
-      shape: RoundedRectangleBorder(side: _hairline),
+    // Selected chips are filled with ink, so their label and checkmark
+    // must switch to white; a fixed ink label would vanish.
+    chipTheme: ChipThemeData(
+      shape: const RoundedRectangleBorder(side: _hairline),
+      side: WidgetStateBorderSide.resolveWith(
+        (s) => s.contains(WidgetState.selected)
+            ? const BorderSide(color: KkColors.ink)
+            : _hairline,
+      ),
+      color: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.disabled)
+            ? KkColors.sunken
+            : s.contains(WidgetState.selected)
+            ? KkColors.ink
+            : KkColors.surface,
+      ),
       backgroundColor: KkColors.surface,
       selectedColor: KkColors.ink,
+      secondarySelectedColor: KkColors.ink,
+      // RawChip resolves only the label *colour* by state.
       labelStyle: TextStyle(
         fontFamily: KkType.family,
         fontSize: 13,
-        color: KkColors.ink,
+        fontWeight: FontWeight.w500,
+        color: WidgetStateColor.resolveWith(
+          (s) => s.contains(WidgetState.disabled)
+              ? KkColors.inkFaint
+              : s.contains(WidgetState.selected)
+              ? KkColors.surface
+              : KkColors.ink,
+        ),
+      ),
+      secondaryLabelStyle: const TextStyle(
+        fontFamily: KkType.family,
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: KkColors.surface,
       ),
       checkmarkColor: KkColors.surface,
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        shape: buttonShape,
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? KkColors.ink
+              : KkColors.surface,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? KkColors.surface
+              : KkColors.ink,
+        ),
+        iconColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? KkColors.surface
+              : KkColors.ink,
+        ),
+        side: WidgetStateProperty.all(_hairline),
+      ),
     ),
     dialogTheme: const DialogThemeData(
       backgroundColor: KkColors.surface,

@@ -333,15 +333,18 @@ class _Inputs extends StatelessWidget {
               runSpacing: KkSpace.s,
               children: [
                 for (final s in SleepQuality.values)
-                  Tooltip(
-                    message: s.hint,
-                    child: ChoiceChip(
-                      label: Text(s.label),
-                      selected: sleep == s,
-                      onSelected: (_) => onSleep(s),
-                    ),
+                  ChoiceChip(
+                    label: Text(s.label),
+                    selected: sleep == s,
+                    onSelected: (_) => onSleep(s),
                   ),
               ],
+            ),
+            // Hint as text below instead of a hover tooltip, which covered
+            // the next label.
+            Padding(
+              padding: const EdgeInsets.only(top: KkSpace.xs),
+              child: Text(sleep.hint, style: t.bodySmall),
             ),
             label('Trainingsart'),
             DropdownButton<WorkoutCategory?>(
