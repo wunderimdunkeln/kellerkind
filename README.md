@@ -63,4 +63,7 @@ mit den aktuellen Werten aufrufen, am Ende `finish(...)` und
 - `lib/ble/` Bluetooth: FTMS-Protokoll, Herzfrequenz, Geräteverwaltung
 - `lib/ui/` Bildschirme
 - `lib/export/` Fahrtaufzeichnung, FIT-Export und Strava-Upload
+- `lib/workouts/` Workout-Modell und Bibliothek
+- `assets/workouts/` mitgelieferte Workouts (über 1.500, Quellen und Format im dortigen README)
+- `tools/` Skripte, die die Workout-Dateien erzeugen
 - `test/` Tests für die Protokoll-Decoder
