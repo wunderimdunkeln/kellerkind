@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'theme/kellerkind_theme.dart';
 import 'ui/library_screen.dart';
 
 void main() {
@@ -17,12 +18,7 @@ class KellerkindApp extends StatelessWidget {
     return MaterialApp(
       title: 'Kellerkind',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.deepOrange,
-          brightness: Brightness.dark,
-        ),
-      ),
+      theme: kellerkindTheme(),
       home: LibraryScreen(app: app),
     );
   }
