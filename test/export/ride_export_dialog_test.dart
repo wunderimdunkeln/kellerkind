@@ -37,6 +37,8 @@ void main() {
     expect(find.text('Mit Strava verbinden'), findsNothing);
     expect(find.textContaining('nicht eingerichtet'), findsOneWidget);
     expect(find.textContaining('NP 200 W'), findsOneWidget);
+    // Title field starts with the workout name.
+    expect(find.text('Sweet Spot 2x10'), findsOneWidget);
   });
 
   testWidgets('offers connect, then upload once connected', (t) async {
