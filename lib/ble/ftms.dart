@@ -73,6 +73,7 @@ class FtmsOpCode {
   static const requestControl = 0x00;
   static const reset = 0x01;
   static const setTargetPower = 0x05;
+  static const setIndoorBikeSimulation = 0x11;
   static const startOrResume = 0x07;
   static const stopOrPause = 0x08;
   static const responseCode = 0x80;
@@ -94,6 +95,18 @@ class FtmsCommands {
     final data = ByteData(3)
       ..setUint8(0, FtmsOpCode.setTargetPower)
       ..setInt16(1, clamped, Endian.little);
+    return data.buffer.asUint8List();
+  }
+
+  /// Leaves ERG mode: flat road simulation, so resistance follows speed and
+  /// gear like riding outside. Used for free-ride segments.
+  static Uint8List flatRoad() {
+    final data = ByteData(7)
+      ..setUint8(0, FtmsOpCode.setIndoorBikeSimulation)
+      ..setInt16(1, 0, Endian.little) // wind speed, 0.001 m/s
+      ..setInt16(3, 0, Endian.little) // grade, 0.01 %
+      ..setUint8(5, 40) // rolling resistance 0.0040
+      ..setUint8(6, 51); // wind resistance 0.51 kg/m
     return data.buffer.asUint8List();
   }
 }

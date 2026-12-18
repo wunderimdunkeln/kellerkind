@@ -6,6 +6,7 @@ import 'package:universal_ble/universal_ble.dart';
 import 'ftms.dart';
 import 'heart_rate.dart';
 import 'uuids.dart';
+import '../player/trainer_target.dart';
 
 enum DeviceRole { trainer, heartRate }
 
@@ -43,7 +44,7 @@ class LiveMetrics {
 
 /// Scans for, connects to and talks to the smart trainer (FTMS) and the
 /// heart-rate strap. One trainer and one strap at a time.
-class DeviceManager extends ChangeNotifier {
+class DeviceManager extends ChangeNotifier implements TrainerTarget {
   final Map<String, FoundDevice> _found = {};
   StreamSubscription<BleDevice>? _scanSub;
   bool _scanning = false;
@@ -236,7 +237,25 @@ class DeviceManager extends ChangeNotifier {
     }
   }
 
+  @override
+  bool get trainerReady => trainerState == LinkState.connected;
+
+  @override
+  Future<void> setFreeRide() async {
+    final cp = _controlPoint;
+    if (cp == null || trainerState != LinkState.connected) return;
+    targetPower = null;
+    notifyListeners();
+    try {
+      await cp.write(FtmsCommands.flatRoad());
+    } catch (e) {
+      lastError = 'Freie Fahrt konnte nicht gesetzt werden: $e';
+      notifyListeners();
+    }
+  }
+
   /// Sets ERG target power. Safe to call often; the trainer smooths it.
+  @override
   Future<void> setTargetPower(int watts) async {
     final cp = _controlPoint;
     if (cp == null || trainerState != LinkState.connected) return;

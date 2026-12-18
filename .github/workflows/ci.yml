@@ -27,7 +27,21 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter build windows --release
+      - name: Build (mit Strava-Zugangsdaten, falls hinterlegt)
+        shell: bash
+        env:
+          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
+          STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
+        run: |
+          # Only reports whether the secrets exist, never their values.
+          if [ -n "$STRAVA_CLIENT_ID" ] && [ -n "$STRAVA_CLIENT_SECRET" ]; then
+            echo "::notice::Strava-Zugangsdaten gefunden, Upload ist in diesem Build aktiv."
+          else
+            echo "::warning::Strava-Secrets STRAVA_CLIENT_ID/STRAVA_CLIENT_SECRET fehlen, Build ohne Strava-Upload."
+          fi
+          flutter build windows --release \
+            --dart-define=STRAVA_CLIENT_ID="$STRAVA_CLIENT_ID" \
+            --dart-define=STRAVA_CLIENT_SECRET="$STRAVA_CLIENT_SECRET"
       - uses: actions/upload-artifact@v4
         with:
           name: kellerkind-windows

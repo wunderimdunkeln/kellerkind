@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../ble/device_manager.dart';
+import 'design_preview.dart';
 
 /// Test screen for step 1: connect trainer and strap, see live values and
 /// set an ERG target power by hand.
@@ -14,7 +15,19 @@ class DevicesScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: manager,
       builder: (context, _) => Scaffold(
-        appBar: AppBar(title: const Text('Kellerkind · Geräte')),
+        appBar: AppBar(
+          title: const Text('Kellerkind · Geräte'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const DesignPreviewScreen(),
+                ),
+              ),
+              child: const Text('Designsprache'),
+            ),
+          ],
+        ),
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [

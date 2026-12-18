@@ -8,11 +8,37 @@ Getestete Zielgeräte: Wahoo Kickr (aktuelle Firmware mit FTMS) und Garmin HRM P
 
 ## Stand
 
-Schritt 1 von 4: Geräteanbindung. Die App zeigt einen Testbildschirm mit
-Leistung, Trittfrequenz, Puls und Geschwindigkeit und lässt dich eine
-Zielleistung setzen.
+Schritt 2 von 4: Workout-Player.
 
-## Starten unter Windows
+1. Auf der Startseite ein Workout aussuchen (Filter nach Kategorie und
+   Dauer, Suche), oben rechts die FTP eintragen.
+2. Über das Bluetooth-Symbol Trainer und Pulsgurt verbinden.
+3. Workout starten. Die App setzt die Zielleistung im ERG-Modus, zeigt
+   Hinweise und alle Werte am Bildschirmrand. Freie-Fahrt-Abschnitte
+   schalten den Trainer auf flache Straße.
+4. Nach der Fahrt gibt es eine Zusammenfassung (Ø Leistung, NP, TSS, Puls)
+   und den Export als FIT-Datei oder zu Strava.
+
+Tastatur während der Fahrt: Leertaste = Pause/Weiter, ↑/↓ = Intensität
+±1 %, → = Intervall überspringen.
+
+## Installieren und Updates
+
+Unter [Releases](https://github.com/wunderimdunkeln/kellerkind/releases/latest)
+liegt `kellerkind-setup-<version>.exe`. Einmal installieren, ohne
+Adminrechte, nach `%LOCALAPPDATA%\Programs\Kellerkind`. Windows SmartScreen
+warnt beim ersten Mal, weil der Installer nicht signiert ist
+(„Weitere Informationen“ → „Trotzdem ausführen“).
+
+Danach aktualisiert sich die App selbst: Beim Start prüft sie das neueste
+Release und bietet unten rechts „Jetzt aktualisieren“ an. Ein Klick lädt den
+Installer, installiert still und startet Kellerkind neu.
+
+Jeder Push auf `main` baut automatisch ein neues Release
+(`.github/workflows/release.yml`, Version `1.0.<Laufnummer>`). Für einen
+Versionssprung `version:` in `pubspec.yaml` ändern, z. B. auf `1.1.0`.
+
+## Starten unter Windows (Entwicklung)
 
 Voraussetzungen: [Flutter SDK](https://docs.flutter.dev/get-started/install/windows/desktop)
 und Visual Studio 2022 mit der Workload „Desktopentwicklung mit C++“.
@@ -31,11 +57,43 @@ Alternativ lädt jeder CI-Lauf eine fertige Windows-Version als Artefakt
   Trainer die Steuerung nicht frei.
 - Der Garmin HRM Pro sendet nur, wenn er Hautkontakt hat. Gurt kurz anfeuchten.
 
+## Strava-Export
+
+Nach einer Fahrt kann die App die Fahrt als FIT-Datei speichern (geht immer)
+oder direkt zu Strava hochladen (Sportart Radfahren, Unterart Indoor, als
+Rollentraining markiert). FIT enthält Leistung, Trittfrequenz, Puls,
+Geschwindigkeit und Distanz sowie NP, IF und TSS, wenn die FTP bekannt ist.
+
+Einmalig einrichten:
+
+1. Auf <https://www.strava.com/settings/api> eine API-Anwendung anlegen.
+   Als *Authorization Callback Domain* `localhost` eintragen.
+2. Client-ID und Client-Secret beim Bauen mitgeben:
+   ```
+   flutter run -d windows --dart-define=STRAVA_CLIENT_ID=12345 --dart-define=STRAVA_CLIENT_SECRET=...
+   ```
+   Für die CI-Builds die beiden Werte als Repository-Secrets
+   `STRAVA_CLIENT_ID` und `STRAVA_CLIENT_SECRET` hinterlegen. Die Werte
+   niemals ins Repo committen.
+
+Beim ersten Hochladen öffnet sich der Browser zur Strava-Anmeldung. Das
+Token liegt danach pro Profil im App-Datenordner und wird automatisch
+erneuert. Ohne Client-ID bietet der Dialog nur das Speichern der FIT-Datei an.
+
+Einbinden (für den Workout-Player): pro Sekunde `RideRecorder.addSample(...)`
+mit den aktuellen Werten aufrufen, am Ende `finish(...)` und
+`showRideExportDialog(context, ride: ..., exporter: await StravaExporter.forProfile(profilId))`.
+
 ## Struktur
 
 - `lib/ble/` Bluetooth: FTMS-Protokoll, Herzfrequenz, Geräteverwaltung
+- `lib/player/` Workout-Player: Zeit, ERG-Steuerung, Aufzeichnung, HUD-Daten
 - `lib/ui/` Bildschirme
 - `lib/workouts/` Workout-Modell und Bibliothek
 - `assets/workouts/` mitgelieferte Workouts (über 1.500, Quellen und Format im dortigen README)
 - `tools/` Skripte, die die Workout-Dateien erzeugen
-- `test/` Tests für die Protokoll-Decoder
+- `lib/export/` Fahrtaufzeichnung, FIT-Export und Strava-Upload
+- `lib/update/` Update-Prüfung und Installation
+- `installer/` Inno-Setup-Skript für den Windows-Installer
+- `lib/coach/` Trainingsberater (Vorschläge, Schwierigkeitsstufen)
+- `test/` Tests
