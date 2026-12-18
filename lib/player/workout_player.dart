@@ -3,14 +3,15 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
+import '../export/ride_recording.dart';
 import '../workouts/workout.dart';
 import 'trainer_target.dart';
 
 enum PlayerState { ready, running, paused, finished }
 
 /// One recorded second of a ride.
-class RideSample {
-  const RideSample({
+class PlayerSample {
+  const PlayerSample({
     required this.t,
     this.target,
     this.power,
@@ -43,7 +44,7 @@ class RideSummary {
   final int? avgCadence;
   final int? tss;
 
-  static RideSummary from(List<RideSample> samples, int ftp) {
+  static RideSummary from(List<PlayerSample> samples, int ftp) {
     int? avg(Iterable<num?> xs) {
       final v = xs.whereType<num>().toList();
       if (v.isEmpty) return null;
@@ -97,14 +98,23 @@ class WorkoutPlayer extends ChangeNotifier {
     required this.ftp,
     required this.trainer,
     required this.readMetrics,
-  });
+    RideRecorder? recorder,
+  }) : recorder = recorder ?? RideRecorder();
 
   final Workout workout;
   final int ftp;
   final TrainerTarget trainer;
 
-  /// Current (power, cadence, heart rate), read once per recorded second.
-  final ({int? power, double? cadence, int? heartRate}) Function() readMetrics;
+  /// Current sensor values, read once per recorded second.
+  final ({int? power, double? cadence, int? heartRate, double? speed})
+  Function()
+  readMetrics;
+
+  /// Full-resolution recording for FIT export and Strava.
+  final RideRecorder recorder;
+
+  /// Set once the ride has finished.
+  RideRecording? recording;
 
   PlayerState state = PlayerState.ready;
 
@@ -114,7 +124,7 @@ class WorkoutPlayer extends ChangeNotifier {
   /// Intensity multiplier the rider can nudge (1.0 = as planned).
   double intensity = 1.0;
 
-  final List<RideSample> samples = [];
+  final List<PlayerSample> samples = [];
   int _lastSampleSec = -1;
   int? _sentWatts;
   bool _sentFree = false;
@@ -166,6 +176,11 @@ class WorkoutPlayer extends ChangeNotifier {
 
   void start() {
     if (state == PlayerState.running || state == PlayerState.finished) return;
+    if (state == PlayerState.ready) {
+      recorder.start();
+    } else {
+      recorder.resume();
+    }
     state = PlayerState.running;
     _stopwatch = Stopwatch()..start();
     _lastStopwatch = Duration.zero;
@@ -182,6 +197,7 @@ class WorkoutPlayer extends ChangeNotifier {
     if (state != PlayerState.running) return;
     _stopTimer();
     state = PlayerState.paused;
+    recorder.pause();
     // Light, fixed load so stopping pedalling doesn't fight the trainer.
     trainer.setFreeRide();
     _sentFree = true;
@@ -211,7 +227,11 @@ class WorkoutPlayer extends ChangeNotifier {
   void finish() {
     if (state == PlayerState.finished) return;
     _stopTimer();
+    final started = state != PlayerState.ready;
     state = PlayerState.finished;
+    if (started) {
+      recording = recorder.finish(name: workout.name, ftpWatts: ftp);
+    }
     trainer.setFreeRide();
     notifyListeners();
   }
@@ -242,8 +262,14 @@ class WorkoutPlayer extends ChangeNotifier {
     while (_lastSampleSec < sec - 1) {
       _lastSampleSec++;
       final m = readMetrics();
+      recorder.addSample(
+        powerWatts: m.power,
+        cadenceRpm: m.cadence,
+        speedKmh: m.speed,
+        heartRateBpm: m.heartRate,
+      );
       samples.add(
-        RideSample(
+        PlayerSample(
           t: _lastSampleSec,
           target: _wattsAt(_lastSampleSec.toDouble()),
           power: m.power,

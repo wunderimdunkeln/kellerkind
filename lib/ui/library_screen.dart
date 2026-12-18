@@ -6,8 +6,9 @@ import '../workouts/workout.dart';
 import '../workouts/workout_library.dart';
 import 'devices_screen.dart';
 import 'workout_detail_screen.dart';
-import 'workout_profile.dart';
-import 'zones.dart';
+import '../player/hud_mapping.dart';
+import '../theme/tokens.dart';
+import 'training/workout_profile.dart';
 
 /// Start screen: browse and filter the workout library.
 class LibraryScreen extends StatefulWidget {
@@ -103,7 +104,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               icon: Icon(
                 Icons.bluetooth,
                 color: app.devices.trainerState == LinkState.connected
-                    ? Colors.lightGreenAccent
+                    ? KkColors.success
                     : null,
               ),
               onPressed: () => Navigator.push(
@@ -247,7 +248,7 @@ class _WorkoutTile extends StatelessWidget {
     final w = workout;
     final facts = [
       w.category.label,
-      formatDuration(w.durationSec),
+      formatClock(Duration(seconds: w.durationSec)),
       if (w.tss != null) 'TSS ${w.tss}',
       if (w.intensityFactor != null)
         'IF ${w.intensityFactor!.toStringAsFixed(2)}',
@@ -260,7 +261,13 @@ class _WorkoutTile extends StatelessWidget {
         children: [
           Text(facts),
           const SizedBox(height: 4),
-          WorkoutProfile(workout: w, height: 28),
+          SizedBox(
+            height: 28,
+            child: WorkoutProfile(
+              segments: hudSegmentsOf(w),
+              showFtpLine: false,
+            ),
+          ),
         ],
       ),
     );

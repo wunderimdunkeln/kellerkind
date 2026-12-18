@@ -45,7 +45,8 @@ void main() {
       workout: _workout(),
       ftp: 200,
       trainer: trainer,
-      readMetrics: () => (power: power, cadence: 90.0, heartRate: 140),
+      readMetrics: () =>
+          (power: power, cadence: 90.0, heartRate: 140, speed: 30.0),
     );
   });
 
@@ -87,6 +88,15 @@ void main() {
     expect(trainer.log.where((e) => e == 'free'), hasLength(1));
   });
 
+  test('pause is recorded for the export', () {
+    player.start();
+    ride(3);
+    player.pause();
+    player.start();
+    player.finish();
+    expect(player.recording!.pauses, hasLength(1));
+  });
+
   test('pause stops time and releases the trainer', () {
     player.start();
     ride(3);
@@ -125,6 +135,10 @@ void main() {
     expect(s.normalizedPower, 200);
     expect(s.avgHeartRate, 140);
     expect(s.tss, 1); // 30 s at FTP = 0.83 TSS
+    final rec = player.recording!;
+    expect(rec.samples, hasLength(30));
+    expect(rec.name, 'W');
+    expect(rec.ftpWatts, 200);
   });
 
   test('without a trainer nothing is sent', () {

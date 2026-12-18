@@ -5,8 +5,9 @@ import '../ble/device_manager.dart';
 import '../workouts/workout.dart';
 import 'devices_screen.dart';
 import 'ride_screen.dart';
-import 'workout_profile.dart';
-import 'zones.dart';
+import '../player/hud_mapping.dart';
+import '../theme/tokens.dart';
+import 'training/workout_profile.dart';
 
 class WorkoutDetailScreen extends StatelessWidget {
   const WorkoutDetailScreen({
@@ -31,7 +32,7 @@ class WorkoutDetailScreen extends StatelessWidget {
             spacing: 8,
             children: [
               Chip(label: Text(w.category.label)),
-              Chip(label: Text(formatDuration(w.durationSec))),
+              Chip(label: Text(formatClock(Duration(seconds: w.durationSec)))),
               if (w.tss != null) Chip(label: Text('TSS ${w.tss}')),
               if (w.intensityFactor != null)
                 Chip(
@@ -40,7 +41,10 @@ class WorkoutDetailScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          WorkoutProfile(workout: w, height: 160),
+          SizedBox(
+            height: 160,
+            child: WorkoutProfile(segments: hudSegmentsOf(w)),
+          ),
           const SizedBox(height: 16),
           Text(w.description, style: t.bodyLarge),
           const SizedBox(height: 24),

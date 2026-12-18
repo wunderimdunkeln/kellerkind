@@ -8,9 +8,19 @@ Getestete Zielgeräte: Wahoo Kickr (aktuelle Firmware mit FTMS) und Garmin HRM P
 
 ## Stand
 
-Schritt 1 von 4: Geräteanbindung. Die App zeigt einen Testbildschirm mit
-Leistung, Trittfrequenz, Puls und Geschwindigkeit und lässt dich eine
-Zielleistung setzen.
+Schritt 2 von 4: Workout-Player.
+
+1. Auf der Startseite ein Workout aussuchen (Filter nach Kategorie und
+   Dauer, Suche), oben rechts die FTP eintragen.
+2. Über das Bluetooth-Symbol Trainer und Pulsgurt verbinden.
+3. Workout starten. Die App setzt die Zielleistung im ERG-Modus, zeigt
+   Hinweise und alle Werte am Bildschirmrand. Freie-Fahrt-Abschnitte
+   schalten den Trainer auf flache Straße.
+4. Nach der Fahrt gibt es eine Zusammenfassung (Ø Leistung, NP, TSS, Puls)
+   und den Export als FIT-Datei oder zu Strava.
+
+Tastatur während der Fahrt: Leertaste = Pause/Weiter, ↑/↓ = Intensität
+±1 %, → = Intervall überspringen.
 
 ## Starten unter Windows
 
@@ -61,6 +71,7 @@ mit den aktuellen Werten aufrufen, am Ende `finish(...)` und
 ## Struktur
 
 - `lib/ble/` Bluetooth: FTMS-Protokoll, Herzfrequenz, Geräteverwaltung
+- `lib/player/` Workout-Player: Zeit, ERG-Steuerung, Aufzeichnung, HUD-Daten
 - `lib/ui/` Bildschirme
 - `lib/workouts/` Workout-Modell und Bibliothek
 - `assets/workouts/` mitgelieferte Workouts (über 1.500, Quellen und Format im dortigen README)
