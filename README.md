@@ -53,4 +53,7 @@ Alternativ lädt jeder CI-Lauf eine fertige Windows-Version als Artefakt
 - `lib/ui/` Bildschirme
 - `lib/update/` Update-Prüfung und Installation
 - `installer/` Inno-Setup-Skript für den Windows-Installer
+- `lib/workouts/` Workout-Modell und Bibliothek
+- `assets/workouts/` mitgelieferte Workouts (über 1.500, Quellen und Format im dortigen README)
+- `tools/` Skripte, die die Workout-Dateien erzeugen
 - `test/` Tests für die Protokoll-Decoder
