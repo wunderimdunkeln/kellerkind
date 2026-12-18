@@ -1,12 +1,17 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'app_state.dart';
 import 'theme/kellerkind_theme.dart';
 import 'ui/library_screen.dart';
 import 'update/update_overlay.dart';
 
-void main() {
-  runApp(KellerkindApp(app: AppState()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final app = AppState(dataDir: await getApplicationSupportDirectory());
+  runApp(KellerkindApp(app: app));
+  // Local profile and remembered login; syncing runs in the background.
+  await app.account.init();
 }
 
 class KellerkindApp extends StatelessWidget {
