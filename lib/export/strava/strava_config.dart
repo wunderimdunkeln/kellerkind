@@ -9,15 +9,20 @@
 /// Strava has no PKCE flow, so a desktop app has to ship the secret. That is
 /// acceptable for a personal app; never commit the values to the repository.
 class StravaConfig {
-  const StravaConfig({required this.clientId, required this.clientSecret});
+  const StravaConfig({required this._clientId, required this._clientSecret});
 
   static const fromEnvironment = StravaConfig(
     clientId: String.fromEnvironment('STRAVA_CLIENT_ID'),
     clientSecret: String.fromEnvironment('STRAVA_CLIENT_SECRET'),
   );
 
-  final String clientId;
-  final String clientSecret;
+  final String _clientId;
+  final String _clientSecret;
+
+  // Trimmed: a secret pasted into GitHub with a trailing newline or space
+  // would otherwise be rejected by Strava.
+  String get clientId => _clientId.trim();
+  String get clientSecret => _clientSecret.trim();
 
   bool get isConfigured => clientId.isNotEmpty && clientSecret.isNotEmpty;
 
