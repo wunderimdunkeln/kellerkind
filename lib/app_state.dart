@@ -6,6 +6,7 @@ import 'account/account_service.dart';
 import 'account/rider_profile.dart';
 import 'ble/device_manager.dart';
 import 'coach/history.dart';
+import 'export/strava/secure_token_store.dart';
 import 'export/strava/strava_client.dart';
 import 'export/strava/strava_config.dart';
 import 'export/strava/strava_token.dart';
@@ -42,11 +43,12 @@ class AppState {
            StravaExporter(
              StravaClient(
                config: StravaConfig.fromEnvironment,
-               // Same file as StravaExporter.forProfile('default').
+               // Same key as StravaExporter.forProfile('default').
                tokenStore: dataDir == null
                    ? MemoryTokenStore()
-                   : FileTokenStore(
-                       File('${dataDir.path}/strava_default.json'),
+                   : SecureTokenStore(
+                       key: 'strava_default',
+                       legacyFile: File('${dataDir.path}/strava_default.json'),
                      ),
              ),
            ) {

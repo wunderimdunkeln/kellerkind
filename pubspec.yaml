@@ -41,6 +41,7 @@ dependencies:
   path_provider: ^2.1.7
   window_manager: ^0.7.2
   nativeapi: ^0.6.3
+  flutter_secure_storage: ^11.2.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
