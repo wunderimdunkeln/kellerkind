@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'ble/device_manager.dart';
-import 'ui/devices_screen.dart';
+import 'app_state.dart';
+import 'ui/library_screen.dart';
 
 void main() {
-  runApp(KellerkindApp(manager: DeviceManager()));
+  runApp(KellerkindApp(app: AppState()));
 }
 
 class KellerkindApp extends StatelessWidget {
-  const KellerkindApp({super.key, required this.manager});
+  const KellerkindApp({super.key, required this.app});
 
-  final DeviceManager manager;
+  final AppState app;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +23,7 @@ class KellerkindApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
-      home: DevicesScreen(manager: manager),
+      home: LibraryScreen(app: app),
     );
   }
 }
