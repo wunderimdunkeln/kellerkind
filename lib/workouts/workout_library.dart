@@ -34,7 +34,11 @@ class WorkoutLibrary {
 
   /// Workouts einer Kategorie, optional mit Dauer in Minuten zwischen
   /// [minMinutes] und [maxMinutes].
-  List<Workout> filter({WorkoutCategory? category, int? minMinutes, int? maxMinutes}) {
+  List<Workout> filter({
+    WorkoutCategory? category,
+    int? minMinutes,
+    int? maxMinutes,
+  }) {
     return workouts.where((w) {
       if (category != null && w.category != category) return false;
       final m = w.durationSec / 60;

@@ -23,9 +23,9 @@ enum WorkoutCategory {
   final String label;
 
   static WorkoutCategory parse(String s) => WorkoutCategory.values.firstWhere(
-        (c) => c.name == s,
-        orElse: () => throw FormatException('Unbekannte Kategorie: $s'),
-      );
+    (c) => c.name == s,
+    orElse: () => throw FormatException('Unbekannte Kategorie: $s'),
+  );
 }
 
 enum SegmentKind { warmup, work, recovery, cooldown, free }
@@ -77,7 +77,11 @@ class WorkoutSegment {
 }
 
 class WorkoutCue {
-  const WorkoutCue({required this.atSec, required this.text, this.durationSec = 10});
+  const WorkoutCue({
+    required this.atSec,
+    required this.text,
+    this.durationSec = 10,
+  });
 
   /// Sekunde ab Workout-Beginn, zu der der Hinweis erscheint.
   final int atSec;
@@ -87,10 +91,10 @@ class WorkoutCue {
   final int durationSec;
 
   factory WorkoutCue.fromJson(Map<String, dynamic> j) => WorkoutCue(
-        atSec: (j['atSec'] as num).toInt(),
-        text: j['text'] as String,
-        durationSec: (j['durationSec'] as num?)?.toInt() ?? 10,
-      );
+    atSec: (j['atSec'] as num).toInt(),
+    text: j['text'] as String,
+    durationSec: (j['durationSec'] as num?)?.toInt() ?? 10,
+  );
 }
 
 class WorkoutSource {
@@ -107,11 +111,11 @@ class WorkoutSource {
   final String attribution;
 
   factory WorkoutSource.fromJson(Map<String, dynamic> j) => WorkoutSource(
-        name: j['name'] as String,
-        url: j['url'] as String? ?? '',
-        license: j['license'] as String? ?? '',
-        attribution: j['attribution'] as String? ?? '',
-      );
+    name: j['name'] as String,
+    url: j['url'] as String? ?? '',
+    license: j['license'] as String? ?? '',
+    attribution: j['attribution'] as String? ?? '',
+  );
 }
 
 class Workout {
@@ -177,11 +181,13 @@ class Workout {
     final segs = (j['segments'] as List)
         .map((e) => WorkoutSegment.fromJson(e as Map<String, dynamic>))
         .toList(growable: false);
-    if (segs.isEmpty) throw FormatException('Workout ohne Segmente: ${j['id']}');
-    final cues = ((j['cues'] as List?) ?? const [])
-        .map((e) => WorkoutCue.fromJson(e as Map<String, dynamic>))
-        .toList()
-      ..sort((a, b) => a.atSec.compareTo(b.atSec));
+    if (segs.isEmpty)
+      throw FormatException('Workout ohne Segmente: ${j['id']}');
+    final cues =
+        ((j['cues'] as List?) ?? const [])
+            .map((e) => WorkoutCue.fromJson(e as Map<String, dynamic>))
+            .toList()
+          ..sort((a, b) => a.atSec.compareTo(b.atSec));
     return Workout(
       id: j['id'] as String,
       name: j['name'] as String,

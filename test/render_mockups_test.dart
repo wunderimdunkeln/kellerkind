@@ -130,6 +130,15 @@ void main() {
     );
     await _shoot(
       tester,
+      'training-overlay-minimal',
+      TrainingHud(
+        data: sampleHudData,
+        background: const VideoStandIn(),
+        layout: HudLayout()..style = HudStyle.minimal,
+      ),
+    );
+    await _shoot(
+      tester,
       'komponenten',
       const Scaffold(body: ComponentSheet()),
       size: const Size(1280, 980),
