@@ -7,6 +7,7 @@ import '../workouts/workout_library.dart';
 import 'account_screen.dart';
 import 'coach/coach_screen.dart';
 import 'devices_screen.dart';
+import 'history_screen.dart';
 import 'settings_screen.dart';
 import 'workout_detail_screen.dart';
 import '../player/hud_mapping.dart';
@@ -110,7 +111,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          IconButton(
+            tooltip: 'Trainingsverlauf',
+            icon: const Icon(Icons.history),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => HistoryScreen(app: app)),
+            ),
+          ),
           ListenableBuilder(
             listenable: app.devices,
             builder: (context, _) => IconButton(
