@@ -10,6 +10,12 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 
 ## Unveröffentlicht
 
+### Neu
+- Das kleine Overlay-Fenster ist zurück, als zusätzliche Option neben dem
+  Vollbild-Overlay: alles in einer Kachel, immer im Vordergrund, frei
+  verschiebbar und mit einstellbarer Deckkraft (Taste K oder Knopf in der
+  Steuerleiste).
+
 ## 1.0.20 – 18.12.2026
 
 ### Neu

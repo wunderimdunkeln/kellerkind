@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kellerkind/app_state.dart';
 import 'package:kellerkind/overlay/overlay_window.dart';
 import 'package:kellerkind/ui/ride_screen.dart';
+import 'package:kellerkind/ui/training/compact_hud.dart';
 import 'package:kellerkind/overlay/click_region.dart';
 import 'package:kellerkind/settings/app_settings.dart';
 import 'package:kellerkind/ui/training/hud_layout.dart';
@@ -26,6 +27,13 @@ class FakeWindow implements OverlayWindow {
     log.add(rects == null ? 'region all' : 'region ${rects.length}');
   }
 
+  @override
+  Future<void> enterCompact(Size size, double opacity) async =>
+      log.add('compact ${size.width.round()}x${size.height.round()} $opacity');
+  @override
+  Future<void> setOpacity(double opacity) async => log.add('opacity $opacity');
+  @override
+  void startDragging() => log.add('drag');
   @override
   Future<void> exit() async => log.add('exit');
 }
@@ -95,6 +103,29 @@ void main() {
         expect(w.region, isNull);
       });
       expect(w.region, hasLength(1));
+    });
+
+    test('small window: opacity, switching variants, exit', () async {
+      final w = FakeWindow();
+      final c = OverlayController(w);
+      await c.enterCompact();
+      expect(c.compact, isTrue);
+      expect(c.seeThrough, isFalse);
+      // No click region for the small window.
+      await c.updateTiles([const Rect.fromLTWH(0, 0, 10, 10)]);
+      await c.adjustOpacity(10);
+      for (var i = 0; i < 30; i++) {
+        await c.adjustOpacity(-5);
+      }
+      expect(c.opacity, 0.3);
+      await c.toggle(); // O: over to the full-screen variant
+      expect(c.mode, OverlayMode.screen);
+      expect(c.seeThrough, isTrue);
+      await c.exit();
+      expect(w.log.first, 'compact 480x270 0.85');
+      expect(w.log[1], 'opacity 0.95');
+      expect(w.log, containsAllInOrder(['enter transparent=true', 'exit']));
+      expect(w.log.where((e) => e.startsWith('region')), hasLength(1));
     });
 
     test('does nothing where unsupported', () async {
@@ -305,6 +336,20 @@ void main() {
     await tester.pump();
     expect(app.overlay.active, isFalse);
     expect(window.log.last, 'exit');
+
+    // The small window with everything in one block.
+    await tester.tap(
+      find.byTooltip('Kleines Fenster: alles in einer Kachel (K)'),
+    );
+    await tester.pump();
+    expect(app.overlay.compact, isTrue);
+    expect(find.byType(CompactHud), findsOneWidget);
+    expect(find.byType(TrainingHud), findsNothing);
+    expect(window.log.last, 'compact 480x270 0.85');
+    await tester.tap(find.byTooltip('Großes Fenster (K)'));
+    await tester.pump();
+    expect(app.overlay.active, isFalse);
+    expect(find.byType(TrainingHud), findsOneWidget);
 
     // Leave the ride cleanly so no timer outlives the test.
     app.overlay.exit();
