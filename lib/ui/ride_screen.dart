@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../overlay/overlay_window.dart';
+import 'coach/ftp_test_card.dart';
 import 'coach/ride_feedback.dart';
 import '../export/ride_export_dialog.dart';
 import '../export/strava_exporter.dart';
 import '../player/hud_mapping.dart';
 import '../player/trainer_target.dart';
+import '../player/ramp_test_guard.dart';
 import '../player/workout_player.dart';
 import '../recovery/ride_checkpoint.dart';
 import '../theme/tokens.dart';
@@ -53,6 +55,7 @@ class RideScreen extends StatefulWidget {
 
 class _RideScreenState extends State<RideScreen> {
   late final WorkoutPlayer player;
+  late final RampTestGuard rampGuard;
   late final List<HudSegment> segments;
   RideCheckpointer? _checkpointer;
 
@@ -75,6 +78,7 @@ class _RideScreenState extends State<RideScreen> {
           trainer: devices,
           readMetrics: metrics,
         );
+    rampGuard = RampTestGuard(player);
     final store = widget.app.rides;
     if (store != null) _checkpointer = RideCheckpointer(player, store);
     if (widget.saveOnly) {
@@ -91,6 +95,7 @@ class _RideScreenState extends State<RideScreen> {
     widget.app.overlay.exit();
     if (player.state != PlayerState.finished) player.finish();
     _checkpointer?.dispose();
+    rampGuard.dispose();
     player.dispose();
     super.dispose();
   }
@@ -280,10 +285,7 @@ class _RideScreenState extends State<RideScreen> {
                 center: player.state == PlayerState.ready
                     ? _StartCard(player: player)
                     : player.connectionLost
-                    ? _ConnectionCard(
-                        player: player,
-                        onDevices: _openDevices,
-                      )
+                    ? _ConnectionCard(player: player, onDevices: _openDevices)
                     : player.awaitingResume
                     ? _ResumeCard(player: player)
                     : null,
@@ -563,7 +565,9 @@ class _ConnectionCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              back ? 'Trainer wieder verbunden' : 'Verbindung zum Trainer verloren',
+              back
+                  ? 'Trainer wieder verbunden'
+                  : 'Verbindung zum Trainer verloren',
               style: KkType.title,
             ),
             const SizedBox(height: KkSpace.s),
@@ -578,10 +582,7 @@ class _ConnectionCard extends StatelessWidget {
             ),
             if (!back) ...[
               const SizedBox(height: KkSpace.m),
-              const SizedBox(
-                width: 160,
-                child: LinearProgressIndicator(),
-              ),
+              const SizedBox(width: 160, child: LinearProgressIndicator()),
             ],
             const SizedBox(height: KkSpace.l),
             Row(
@@ -725,6 +726,7 @@ class _Summary extends StatelessWidget {
             title: Text(label),
             trailing: Text(value, style: KkType.metricM),
           ),
+        FtpTestCard(app: app, player: player),
         RideFeedback(app: app, player: player),
         if (player.recording != null && player.recording!.samples.isNotEmpty)
           FilledButton.icon(

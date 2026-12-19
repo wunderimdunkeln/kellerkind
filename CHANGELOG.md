@@ -30,6 +30,14 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
   Start drückst. Mit „Ohne Trainer weiter“ fährst du auch ohne ihn weiter.
 - In der Steuerleiste zeigt ein Bluetooth-Knopf, ob der Trainer verbunden
   ist, und öffnet die Geräteseite, ohne das Workout zu beenden.
+- FTP-Tests werden ausgewertet: nach Rampentest, 20-Minuten-Test, 2×8,
+  Critical-Power-Test, langem FTP-Test und Leistungsprofil zeigt die
+  Zusammenfassung deine neue FTP und wie sie berechnet wurde. Mit einem
+  Klick übernimmst du sie ins Profil, „Rückgängig“ stellt den alten Wert
+  wieder her. Darunter siehst du die Ergebnisse deiner bisherigen Tests.
+- Beim Rampentest springt die Fahrt ins Ausfahren, sobald nichts mehr geht:
+  wenn du aufhörst zu treten oder länger als 15 Sekunden unter der Hälfte
+  des Ziels bleibst.
 
 ### Verbessert
 - Nach einer Pause beginnt der Trainer mit leichter Last und steigt über

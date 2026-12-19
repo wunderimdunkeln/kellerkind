@@ -400,7 +400,19 @@ class WorkoutPlayer extends ChangeNotifier {
   void skipSegment() {
     final p = _pos;
     if (p == null) return;
-    elapsed += workout.segments[p.index].durationSec - p.offsetSec;
+    skipToSegment(p.index + 1);
+  }
+
+  /// Jumps forward to the start of segment [index] (e.g. the cool-down
+  /// after an aborted ramp test). Does nothing for earlier segments.
+  void skipToSegment(int index) {
+    final p = _pos;
+    if (p == null || index <= p.index) return;
+    var start = 0;
+    for (var i = 0; i < index && i < workout.segments.length; i++) {
+      start += workout.segments[i].durationSec;
+    }
+    elapsed = start.toDouble();
     // Skipped time is not ridden, so it is not recorded.
     _lastSampleSec = math.min(elapsed.floor(), workout.durationSec) - 1;
     _afterTimeChange();
