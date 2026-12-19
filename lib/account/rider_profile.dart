@@ -55,8 +55,14 @@ class RiderProfile {
 /// workout. Keeps the newest 1500 rides (limit of the Firestore rules).
 TrainingHistory mergeHistories(TrainingHistory a, TrainingHistory b) {
   final byKey = <String, CompletedRide>{};
+  // Eine Kopie ohne Rückmeldung (RPE/Gefühl) überschreibt keine mit.
+  int info(CompletedRide r) =>
+      (r.rpe != null ? 2 : 0) + (r.feeling != null ? 1 : 0);
   for (final r in [...a.rides, ...b.rides]) {
-    byKey['${r.date.toUtc().toIso8601String()}|${r.workoutId}'] = r;
+    final key = '${r.date.toUtc().toIso8601String()}|${r.workoutId}';
+    final prev = byKey[key];
+    if (prev != null && info(prev) > info(r)) continue;
+    byKey[key] = r;
   }
   final all = byKey.values.toList()..sort((x, y) => x.date.compareTo(y.date));
   const max = 1500;

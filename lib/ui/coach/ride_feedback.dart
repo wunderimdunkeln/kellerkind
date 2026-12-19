@@ -4,12 +4,14 @@ import '../../app_state.dart';
 import '../../coach/difficulty.dart';
 import '../../coach/ftp_test.dart';
 import '../../coach/history.dart';
+import '../../coach/rpe.dart';
 import '../../player/workout_player.dart';
 import '../../theme/tokens.dart';
 import '../../workouts/workout.dart';
 
-/// Speichert eine beendete Fahrt im Trainingsverlauf und fragt, wie sie sich
-/// angefühlt hat. Daraus lernt der Trainingsberater die Fortschrittsstufen.
+/// Speichert eine beendete Fahrt im Trainingsverlauf und fragt die RPE ab
+/// (wie anstrengend, 1–10). Daraus lernt der Trainingsberater die
+/// Fortschrittsstufen und passt die Vorschläge der nächsten Tage an.
 class RideFeedback extends StatefulWidget {
   const RideFeedback({super.key, required this.app, required this.player});
 
@@ -25,6 +27,7 @@ class RideFeedback extends StatefulWidget {
 CompletedRide? completedRideOf(
   WorkoutPlayer player, {
   RideFeeling? feeling,
+  int? rpe,
   DateTime? now,
 }) {
   final w = player.workout;
@@ -45,6 +48,7 @@ CompletedRide? completedRideOf(
         ? DifficultyScale.defaults().level(w)
         : null,
     feeling: feeling,
+    rpe: rpe,
     ftp: player.ftp,
     testFtp: ftpTestResultOf(player)?.ftp,
   );
@@ -63,11 +67,18 @@ class _RideFeedbackState extends State<RideFeedback> {
   void initState() {
     super.initState();
     // Sofort speichern, damit die Fahrt auch ohne Antwort im Verlauf landet.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _store(null));
+    WidgetsBinding.instance.addPostFrameCallback((_) => _store());
   }
 
-  void _store(RideFeeling? feeling) {
-    final fresh = completedRideOf(widget.player, feeling: feeling);
+  int? get _rpe => _saved?.rpe;
+  bool get _failed => _saved?.feeling == RideFeeling.failed;
+
+  void _store({int? rpe, bool? failed}) {
+    final fresh = completedRideOf(
+      widget.player,
+      rpe: rpe ?? _rpe,
+      feeling: (failed ?? _failed) ? RideFeeling.failed : null,
+    );
     if (fresh == null) return;
     var ride = fresh;
     final h = widget.app.history;
@@ -97,31 +108,57 @@ class _RideFeedbackState extends State<RideFeedback> {
       return const SizedBox.shrink();
     }
     final t = Theme.of(context).textTheme;
+    final what = w.category == WorkoutCategory.test
+        ? 'der Test'
+        : 'das Training';
+    final rpe = _rpe;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: KkSpace.l),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text('Wie anstrengend war $what?', style: t.titleMedium),
+          const SizedBox(height: KkSpace.xs),
           Text(
-            'Wie hat sich ${w.category == WorkoutCategory.test ? 'der Test' : 'das Training'} angefühlt?',
-            style: t.titleMedium,
+            'RPE von 1 (sehr leicht) bis 10 (maximal), für die ganze Einheit.',
+            style: t.bodySmall?.copyWith(color: KkColors.inkMuted),
           ),
           const SizedBox(height: KkSpace.s),
           Wrap(
-            spacing: KkSpace.s,
-            runSpacing: KkSpace.s,
+            spacing: KkSpace.xs,
+            runSpacing: KkSpace.xs,
             children: [
-              for (final f in RideFeeling.values)
+              for (final step in rpeScale)
                 ChoiceChip(
-                  label: Text(f.label),
-                  selected: _saved?.feeling == f,
-                  onSelected: (_) => _store(f),
+                  key: ValueKey('rpe-${step.value}'),
+                  label: Text('${step.value}'),
+                  selected: rpe == step.value,
+                  showCheckmark: false,
+                  onSelected: (_) => _store(rpe: step.value),
                 ),
             ],
           ),
+          const SizedBox(height: KkSpace.s),
+          Text(
+            rpe == null
+                ? 'Noch keine Angabe.'
+                : '$rpe · ${rpeStep(rpe).label}: ${rpeStep(rpe).hint}',
+            style: t.bodyMedium?.copyWith(
+              color: rpe == null ? KkColors.inkFaint : KkColors.ink,
+            ),
+          ),
+          const SizedBox(height: KkSpace.s),
+          FilterChip(
+            label: const Text('Nicht geschafft / abgebrochen'),
+            selected: _failed,
+            onSelected: (v) => _store(failed: v),
+          ),
           const SizedBox(height: KkSpace.xs),
           Text(
-            'Der Trainingsvorschlag passt die Schwierigkeit daran an.',
+            'Der Tagesvorschlag der nächsten Tage richtet sich danach: '
+            'fühlt sich ein Training leichter an als erwartet, wird es '
+            'schneller schwerer, mehrere harte Einheiten in Folge bringen '
+            'mehr Erholung.',
             style: t.bodySmall?.copyWith(color: KkColors.inkMuted),
           ),
         ],

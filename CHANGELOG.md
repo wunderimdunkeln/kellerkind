@@ -10,6 +10,18 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 
 ## Unveröffentlicht
 
+## 1.0.24 – 19.12.2026
+
+### Neu
+- RPE-Abfrage nach dem Training: Direkt unter „Geschafft!“ fragt
+  Kellerkind, wie anstrengend die Einheit war (1 sehr leicht bis
+  10 maximal), dazu „Nicht geschafft“. Der Tagesvorschlag vergleicht das
+  mit dem, was für das Workout zu erwarten war: Fühlt sich ein Training
+  leichter an, wird es schneller schwerer; war die letzte Einheit sehr hart
+  oder fühlten sich mehrere härter an als erwartet, plant er in den
+  nächsten Tagen mehr Erholung ein. Im Trainingsverlauf steht die RPE bei
+  jeder Fahrt.
+
 ## 1.0.23 – 19.12.2026
 
 ### Neu
