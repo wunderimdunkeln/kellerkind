@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../ble/device_manager.dart';
 import '../ui/training/hud_layout.dart';
 
 /// App preferences of this computer (not synced to the account), kept as
@@ -29,18 +30,26 @@ class AppSettings {
   /// clicks there go through to them (e.g. a video player).
   final ValueNotifier<bool> overlayTransparent = ValueNotifier(true);
 
+  /// Trainer and chest strap the app connects to by itself.
+  final ValueNotifier<RememberedDevice?> trainerDevice = ValueNotifier(null);
+  final ValueNotifier<RememberedDevice?> hrDevice = ValueNotifier(null);
+
   /// Positions, size and opacity of the training overlay tiles.
   final HudLayout hud = HudLayout();
 
   late final List<ValueNotifier<Object?>> _all = [
     autoUpdateCheck,
     overlayTransparent,
+    trainerDevice,
+    hrDevice,
   ];
   bool _loading = false;
 
   Map<String, dynamic> toJson() => {
     'autoUpdateCheck': autoUpdateCheck.value,
     'overlayTransparent': overlayTransparent.value,
+    'trainerDevice': trainerDevice.value?.toJson(),
+    'hrDevice': hrDevice.value?.toJson(),
     'hud': hud.toJson(),
   };
 
@@ -49,6 +58,8 @@ class AppSettings {
     if (auto is bool) autoUpdateCheck.value = auto;
     final transparent = j['overlayTransparent'];
     if (transparent is bool) overlayTransparent.value = transparent;
+    trainerDevice.value = RememberedDevice.fromJson(j['trainerDevice']);
+    hrDevice.value = RememberedDevice.fromJson(j['hrDevice']);
     hud.applyJson(j['hud']);
   }
 

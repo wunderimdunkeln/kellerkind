@@ -132,6 +132,10 @@ class WorkoutPlayer extends ChangeNotifier {
   /// Time to climb from the restart load back to the target.
   static const double restartRampSec = 8;
 
+  /// Pedalling this long after the trainer is back resumes a workout
+  /// that was paused by a lost connection.
+  static const Duration reconnectResumeHold = Duration(seconds: 1);
+
   /// Starts the workout by itself once the rider pedals (see
   /// [startCadence]). The start button keeps working either way.
   final bool autoStart;
@@ -177,6 +181,21 @@ class WorkoutPlayer extends ChangeNotifier {
   /// True after [restore] until the rider starts again: the ride waits,
   /// paused, at the point where it was interrupted.
   bool awaitingResume = false;
+
+  /// True while the workout is paused because the trainer's connection
+  /// dropped. Pedalling (or the start button) resumes once it is back.
+  bool connectionLost = false;
+
+  /// The trainer was connected at some point of this ride, so losing it
+  /// pauses the workout. Rides without a trainer are not paused.
+  bool _trainerSeen = false;
+
+  /// Trainer readiness at the last sync, to resend the target once a
+  /// dropped trainer is back.
+  bool _wasReady = false;
+
+  /// Free ride sent to the trainer after it came back during a pause.
+  bool _releasedAfterReconnect = false;
 
   Duration _pedalFor = Duration.zero;
   Duration _idleFor = Duration.zero;
@@ -240,12 +259,17 @@ class WorkoutPlayer extends ChangeNotifier {
 
   void start() {
     if (state == PlayerState.running || state == PlayerState.finished) return;
+    final resuming = state == PlayerState.paused;
     if (state == PlayerState.ready) {
       recorder.start();
     } else {
       recorder.resume();
     }
     _stopTimer();
+    connectionLost = false;
+    // Started by hand while the trainer is still missing: ride on without
+    // it, it is picked up again as soon as it is back.
+    _trainerSeen = trainer.trainerReady;
     state = PlayerState.running;
     awaitingResume = false;
     _stopwatch = Stopwatch()..start();
@@ -258,7 +282,16 @@ class WorkoutPlayer extends ChangeNotifier {
     _pedalFor = Duration.zero;
     _idleFor = Duration.zero;
     stopped = false;
-    _syncTrainer(force: true, snap: true);
+    if (resuming && targetWatts != null) {
+      // After a pause the legs start from a light load and climb back
+      // like after a stop, instead of hitting the full target at once.
+      _erg = restartWatts.toDouble();
+      _syncTrainer(force: true);
+      final t = targetWatts!;
+      if (t > _erg!) _ergRate = math.max((t - _erg!) / restartRampSec, 1);
+    } else {
+      _syncTrainer(force: true, snap: true);
+    }
     notifyListeners();
   }
 
@@ -310,8 +343,56 @@ class WorkoutPlayer extends ChangeNotifier {
     _erg = null;
     _ergRate = null;
     stopped = false;
+    connectionLost = false;
     notifyListeners();
   }
+
+  /// Pauses because the trainer is gone, and keeps watching so the ride
+  /// resumes by pedalling once the trainer is connected again.
+  void _pauseForConnection() {
+    pause();
+    connectionLost = true;
+    _releasedAfterReconnect = false;
+    _pedalFor = Duration.zero;
+    _stopwatch = Stopwatch()..start();
+    _lastStopwatch = Duration.zero;
+    _timer = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      final now = _stopwatch!.elapsed;
+      final dt = now - _lastStopwatch;
+      _lastStopwatch = now;
+      advance(dt);
+    });
+    notifyListeners();
+  }
+
+  /// Waiting for the trainer: once it is back, release it to free ride
+  /// (it may come back in whatever mode it had) and resume on pedalling.
+  void _watchForReconnect(Duration dt) {
+    if (!trainer.trainerReady) {
+      _pedalFor = Duration.zero;
+      if (_releasedAfterReconnect) {
+        _releasedAfterReconnect = false;
+        notifyListeners();
+      }
+      return;
+    }
+    if (!_releasedAfterReconnect) {
+      _releasedAfterReconnect = true;
+      trainer.setFreeRide();
+      _sentFree = true;
+      _sentWatts = null;
+      notifyListeners();
+    }
+    if (_pedalling(resumeCadence, startWatts) == true) {
+      _pedalFor += dt;
+      if (_pedalFor >= reconnectResumeHold) start();
+    } else {
+      _pedalFor = Duration.zero;
+    }
+  }
+
+  /// The trainer is connected again after [connectionLost].
+  bool get trainerBack => connectionLost && trainer.trainerReady;
 
   void togglePause() => state == PlayerState.running ? pause() : start();
 
@@ -354,7 +435,17 @@ class WorkoutPlayer extends ChangeNotifier {
       _watchForStart(dt);
       return;
     }
+    if (state == PlayerState.paused && connectionLost) {
+      _watchForReconnect(dt);
+      return;
+    }
     if (state != PlayerState.running) return;
+    if (trainer.trainerReady) {
+      _trainerSeen = true;
+    } else if (_trainerSeen) {
+      _pauseForConnection();
+      return;
+    }
     elapsed += dt.inMicroseconds / 1e6;
     _watchForStop(dt);
     _afterTimeChange(dt);
@@ -491,7 +582,11 @@ class WorkoutPlayer extends ChangeNotifier {
       }
       _stepErg(stopped ? restartWatts : target, dt, snap: snap);
     }
-    if (!trainer.trainerReady) return;
+    final ready = trainer.trainerReady;
+    // A trainer that just came back forgot its target: send it again.
+    if (ready && !_wasReady) force = true;
+    _wasReady = ready;
+    if (!ready) return;
     final w = commandedWatts;
     if (w == null) {
       if (!_sentFree || force) {

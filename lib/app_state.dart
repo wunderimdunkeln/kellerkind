@@ -22,7 +22,7 @@ import 'workouts/workout_library.dart';
 class AppState {
   /// Without [dataDir] nothing is saved to disk (tests).
   AppState({
-    DeviceManager? devices,
+    this._devices,
     OverlayWindow? overlayWindow,
     this._bundle,
     this.dataDir,
@@ -31,8 +31,7 @@ class AppState {
     UpdateController? updates,
     StravaExporter? strava,
     CloseGuard? closeGuard,
-  }) : devices = devices ?? DeviceManager(),
-       settings =
+  }) : settings =
            settings ??
            AppSettings(
              file: dataDir == null
@@ -75,7 +74,15 @@ class AppState {
         );
   }
 
-  final DeviceManager devices;
+  final DeviceManager? _devices;
+
+  /// Trainer and strap; remembers them in [settings].
+  late final DeviceManager devices =
+      _devices ??
+      DeviceManager(
+        rememberedTrainer: settings.trainerDevice,
+        rememberedHr: settings.hrDevice,
+      );
 
   final OverlayWindow _overlayWindow;
 
