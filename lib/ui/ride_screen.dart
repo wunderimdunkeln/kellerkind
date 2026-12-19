@@ -8,6 +8,7 @@ import '../export/ride_export_dialog.dart';
 import '../export/strava_exporter.dart';
 import '../player/hud_mapping.dart';
 import '../player/workout_player.dart';
+import '../recovery/ride_checkpoint.dart';
 import '../theme/tokens.dart';
 import '../workouts/workout.dart';
 import 'training/compact_hud.dart';
@@ -30,11 +31,19 @@ class RideScreen extends StatefulWidget {
     required this.app,
     required this.workout,
     required this.ftp,
+    this.resume,
+    this.saveOnly = false,
   });
 
   final AppState app;
   final Workout workout;
   final int ftp;
+
+  /// An interrupted ride to continue (crash recovery).
+  final RideCheckpoint? resume;
+
+  /// With [resume]: end the ride at once and show the summary.
+  final bool saveOnly;
 
   @override
   State<RideScreen> createState() => _RideScreenState();
@@ -43,31 +52,79 @@ class RideScreen extends StatefulWidget {
 class _RideScreenState extends State<RideScreen> {
   late final WorkoutPlayer player;
   late final List<HudSegment> segments;
+  RideCheckpointer? _checkpointer;
 
   @override
   void initState() {
     super.initState();
     final devices = widget.app.devices;
     segments = hudSegmentsOf(widget.workout);
-    player = WorkoutPlayer(
-      workout: widget.workout,
-      ftp: widget.ftp,
-      trainer: devices,
-      readMetrics: () => (
-        power: devices.metrics.power,
-        cadence: devices.metrics.cadence,
-        heartRate: devices.metrics.heartRate,
-        speed: devices.metrics.speed,
-      ),
-    )..armAutoStart();
+    metrics() => (
+      power: devices.metrics.power,
+      cadence: devices.metrics.cadence,
+      heartRate: devices.metrics.heartRate,
+      speed: devices.metrics.speed,
+    );
+    player =
+        widget.resume?.toPlayer(trainer: devices, readMetrics: metrics) ??
+        WorkoutPlayer(
+          workout: widget.workout,
+          ftp: widget.ftp,
+          trainer: devices,
+          readMetrics: metrics,
+        );
+    final store = widget.app.rides;
+    if (store != null) _checkpointer = RideCheckpointer(player, store);
+    if (widget.saveOnly) {
+      player.finish();
+    } else {
+      player.armAutoStart();
+    }
+    widget.app.closeGuard.activate(_confirmClose);
   }
 
   @override
   void dispose() {
+    widget.app.closeGuard.deactivate();
     widget.app.overlay.exit();
     if (player.state != PlayerState.finished) player.finish();
+    _checkpointer?.dispose();
     player.dispose();
     super.dispose();
+  }
+
+  /// The window is about to close. Mid-ride the ride is saved first and
+  /// can be continued at the next start.
+  Future<bool> _confirmClose() async {
+    final s = player.state;
+    if (s == PlayerState.ready || s == PlayerState.finished) return true;
+    await _checkpointer?.save();
+    if (!mounted) return true;
+    final close = await widget.app.overlay.whileCapturingAll(
+      () => showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Kellerkind schließen?'),
+          content: const Text(
+            'Deine Fahrt ist zwischengespeichert. Beim nächsten Start kannst '
+            'du weiterfahren oder sie speichern.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Schließen'),
+            ),
+            FilledButton(
+              autofocus: true,
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Weiterfahren'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (close == true) await _checkpointer?.save();
+    return close == true;
   }
 
   Future<void> _confirmFinish() async {
@@ -199,7 +256,8 @@ class _RideScreenState extends State<RideScreen> {
                 onTileRects: overlay.active ? overlay.updateTiles : null,
                 // The bar only comes up at the top edge (or where the
                 // rider moved it); before the start it stays visible.
-                autoHideControls: player.state != PlayerState.ready,
+                autoHideControls:
+                    player.state != PlayerState.ready && !player.awaitingResume,
                 controls: _ControlBar(
                   player: player,
                   overlay: overlay,
@@ -208,6 +266,8 @@ class _RideScreenState extends State<RideScreen> {
                 ),
                 center: player.state == PlayerState.ready
                     ? _StartCard(player: player)
+                    : player.awaitingResume
+                    ? _ResumeCard(player: player)
                     : null,
               ),
             ),
@@ -483,6 +543,42 @@ class _StartCard extends StatelessWidget {
                 style: KkType.body.copyWith(color: KkColors.inkMuted),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown after crash recovery until the rider continues.
+class _ResumeCard extends StatelessWidget {
+  const _ResumeCard({required this.player});
+  final WorkoutPlayer player;
+
+  @override
+  Widget build(BuildContext context) {
+    final ridden = formatClock(Duration(seconds: player.samples.length));
+    return HudPanel(
+      child: Padding(
+        padding: const EdgeInsets.all(KkSpace.l),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(player.workout.name, style: KkType.title),
+            const SizedBox(height: KkSpace.s),
+            Text('Unterbrochen nach $ridden Fahrzeit', style: KkType.body),
+            const SizedBox(height: KkSpace.l),
+            FilledButton.icon(
+              autofocus: true,
+              onPressed: player.start,
+              icon: const Icon(Icons.play_arrow),
+              label: const Text('Weiterfahren'),
+            ),
+            const SizedBox(height: KkSpace.s),
+            Text(
+              'oder einfach lostreten',
+              style: KkType.body.copyWith(color: KkColors.inkMuted),
+            ),
           ],
         ),
       ),

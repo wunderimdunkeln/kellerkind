@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'app_state.dart';
+import 'recovery/ride_recovery_prompt.dart';
 import 'theme/kellerkind_theme.dart';
 import 'ui/coach/coach_screen.dart';
 import 'update/update_overlay.dart';
@@ -32,7 +33,10 @@ class KellerkindApp extends StatelessWidget {
         autoCheck: app.settings.autoUpdateCheck.value,
         child: child!,
       ),
-      home: CoachScreen(app: app, history: app.history, isHome: true),
+      home: RideRecoveryPrompt(
+        app: app,
+        child: CoachScreen(app: app, history: app.history, isHome: true),
+      ),
     );
   }
 }

@@ -10,6 +10,18 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 
 ## Unveröffentlicht
 
+### Neu
+- Absturzsicherung: Eine laufende Fahrt wird alle 30 Sekunden und bei
+  jeder Pause zwischengespeichert. Stürzt Kellerkind ab, wird das Fenster
+  geschlossen oder ein Update installiert, bietet die App beim nächsten
+  Start an, an derselben Stelle weiterzufahren oder die Fahrt so zu
+  speichern, wie sie ist. Weiterfahren geht per Knopf oder einfach durch
+  Lostreten.
+- Schließt du das Fenster während einer Fahrt, fragt Kellerkind vorher
+  nach.
+- Jede beendete Fahrt wird automatisch als FIT-Datei im Ordner `rides`
+  der App-Daten abgelegt, auch wenn du sie nicht exportierst.
+
 ## 1.0.22 – 19.12.2026
 
 ### Neu

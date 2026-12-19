@@ -240,6 +240,70 @@ class RideRecorder {
     );
   }
 
+  /// Everything recorded so far, as JSON, for the crash checkpoint
+  /// (see `lib/recovery/`). Samples are compact arrays:
+  /// [epoch ms, power, cadence, speed, heart rate, distance].
+  Map<String, dynamic> toJson() => {
+    'start': _start?.millisecondsSinceEpoch,
+    'pausedAt': _pausedAt?.millisecondsSinceEpoch,
+    'distance': _distance,
+    'pauses': [
+      for (final p in _pauses)
+        [p.start.millisecondsSinceEpoch, p.end.millisecondsSinceEpoch],
+    ],
+    'samples': [
+      for (final s in _samples)
+        [
+          s.time.millisecondsSinceEpoch,
+          s.powerWatts,
+          s.cadenceRpm,
+          s.speedKmh,
+          s.heartRateBpm,
+          s.distanceMeters,
+        ],
+    ],
+  };
+
+  /// Continues a recording saved with [toJson]. A ride that was running
+  /// when it was saved counts as paused from [pausedAt] on (normally the
+  /// time of the checkpoint), so the gap until it resumes is a pause.
+  factory RideRecorder.fromJson(
+    Map<String, dynamic> j, {
+    DateTime? pausedAt,
+    DateTime Function()? clock,
+  }) {
+    DateTime? at(Object? ms) =>
+        ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms as int);
+    final r = RideRecorder(clock: clock);
+    r._start = at(j['start']);
+    r._distance = (j['distance'] as num?)?.toDouble() ?? 0;
+    for (final p in (j['pauses'] as List? ?? const [])) {
+      final l = p as List;
+      r._pauses.add(RidePause(at(l[0])!, at(l[1])!));
+    }
+    for (final x in (j['samples'] as List? ?? const [])) {
+      final l = x as List;
+      r._samples.add(
+        RideSample(
+          time: at(l[0])!,
+          powerWatts: (l[1] as num?)?.toInt(),
+          cadenceRpm: (l[2] as num?)?.toDouble(),
+          speedKmh: (l[3] as num?)?.toDouble(),
+          heartRateBpm: (l[4] as num?)?.toInt(),
+          distanceMeters: (l[5] as num).toDouble(),
+        ),
+      );
+    }
+    if (r._start != null) {
+      var paused = at(j['pausedAt']) ?? pausedAt;
+      if (paused == null && r._samples.isNotEmpty) {
+        paused = r._samples.last.time;
+      }
+      r._pausedAt = paused ?? r._start;
+    }
+    return r;
+  }
+
   RideRecording finish({String? name, String? description, int? ftpWatts}) {
     final start = _start;
     if (start == null) {

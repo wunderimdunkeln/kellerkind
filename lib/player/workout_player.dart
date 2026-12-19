@@ -174,6 +174,10 @@ class WorkoutPlayer extends ChangeNotifier {
   /// then holds [restartWatts] so pulling away is easy.
   bool stopped = false;
 
+  /// True after [restore] until the rider starts again: the ride waits,
+  /// paused, at the point where it was interrupted.
+  bool awaitingResume = false;
+
   Duration _pedalFor = Duration.zero;
   Duration _idleFor = Duration.zero;
   Timer? _timer;
@@ -243,6 +247,7 @@ class WorkoutPlayer extends ChangeNotifier {
     }
     _stopTimer();
     state = PlayerState.running;
+    awaitingResume = false;
     _stopwatch = Stopwatch()..start();
     _lastStopwatch = Duration.zero;
     _timer = Timer.periodic(const Duration(milliseconds: 250), (_) {
@@ -259,16 +264,38 @@ class WorkoutPlayer extends ChangeNotifier {
 
   /// Starts the ride timer for [autoStart] while waiting in [PlayerState.ready].
   /// Call once the ride screen is shown.
+  /// After [restore] it waits the same way to continue the ride.
   void armAutoStart() {
-    if (!autoStart || state != PlayerState.ready || _timer != null) return;
+    final waiting = state == PlayerState.ready || awaitingResume;
+    if (!autoStart || !waiting || _timer != null) return;
     _stopwatch = Stopwatch()..start();
     _lastStopwatch = Duration.zero;
     _timer = Timer.periodic(const Duration(milliseconds: 250), (_) {
       final now = _stopwatch!.elapsed;
       final dt = now - _lastStopwatch;
       _lastStopwatch = now;
-      if (state == PlayerState.ready) advance(dt);
+      if (state == PlayerState.ready || awaitingResume) advance(dt);
     });
+  }
+
+  /// Puts an interrupted ride back (crash recovery): paused at [elapsed]
+  /// with the samples recorded so far. Pass the restored recording as
+  /// `recorder` to the constructor. [start] continues it.
+  void restore({
+    required double elapsed,
+    required double intensity,
+    required List<PlayerSample> samples,
+  }) {
+    if (state != PlayerState.ready) return;
+    this.elapsed = elapsed;
+    this.intensity = intensity;
+    this.samples
+      ..clear()
+      ..addAll(samples);
+    _lastSampleSec = math.min(elapsed.floor(), workout.durationSec) - 1;
+    state = PlayerState.paused;
+    awaitingResume = true;
+    notifyListeners();
   }
 
   void pause() {
@@ -308,6 +335,7 @@ class WorkoutPlayer extends ChangeNotifier {
   void finish() {
     if (state == PlayerState.finished) return;
     _stopTimer();
+    awaitingResume = false;
     final started = state != PlayerState.ready;
     state = PlayerState.finished;
     if (started) {
@@ -322,7 +350,7 @@ class WorkoutPlayer extends ChangeNotifier {
   /// Moves workout time forward by [dt] while running.
   @visibleForTesting
   void advance(Duration dt) {
-    if (state == PlayerState.ready) {
+    if (state == PlayerState.ready || awaitingResume) {
       _watchForStart(dt);
       return;
     }
