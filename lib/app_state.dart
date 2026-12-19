@@ -12,6 +12,8 @@ import 'export/strava/strava_config.dart';
 import 'export/strava/strava_token.dart';
 import 'export/strava_exporter.dart';
 import 'overlay/overlay_window.dart';
+import 'recovery/close_guard.dart';
+import 'recovery/ride_checkpoint.dart';
 import 'settings/app_settings.dart';
 import 'update/update_controller.dart';
 import 'workouts/workout_library.dart';
@@ -20,7 +22,7 @@ import 'workouts/workout_library.dart';
 class AppState {
   /// Without [dataDir] nothing is saved to disk (tests).
   AppState({
-    DeviceManager? devices,
+    this._devices,
     OverlayWindow? overlayWindow,
     this._bundle,
     this.dataDir,
@@ -28,8 +30,8 @@ class AppState {
     AppSettings? settings,
     UpdateController? updates,
     StravaExporter? strava,
-  }) : devices = devices ?? DeviceManager(),
-       settings =
+    CloseGuard? closeGuard,
+  }) : settings =
            settings ??
            AppSettings(
              file: dataDir == null
@@ -38,6 +40,10 @@ class AppState {
            ),
        _overlayWindow = overlayWindow ?? defaultOverlayWindow(),
        updates = updates ?? UpdateController(),
+       closeGuard = closeGuard ?? defaultCloseGuard(),
+       rides = dataDir == null
+           ? null
+           : RideStore(Directory('${dataDir.path}/rides')),
        strava =
            strava ??
            StravaExporter(
@@ -68,7 +74,15 @@ class AppState {
         );
   }
 
-  final DeviceManager devices;
+  final DeviceManager? _devices;
+
+  /// Trainer and strap; remembers them in [settings].
+  late final DeviceManager devices =
+      _devices ??
+      DeviceManager(
+        rememberedTrainer: settings.trainerDevice,
+        rememberedHr: settings.hrDevice,
+      );
 
   final OverlayWindow _overlayWindow;
 
@@ -80,6 +94,13 @@ class AppState {
 
   /// App-support folder (Windows: %APPDATA%\\…\\kellerkind), null in tests.
   final Directory? dataDir;
+
+  /// Checkpoint of the running ride and FIT files of finished rides;
+  /// null in tests.
+  final RideStore? rides;
+
+  /// Asks before the window closes mid-ride.
+  final CloseGuard closeGuard;
 
   /// Preferences of this computer (settings screen).
   final AppSettings settings;

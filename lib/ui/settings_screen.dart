@@ -527,7 +527,8 @@ class _DevicesSection extends StatelessWidget {
   static String _state(LinkState s) => switch (s) {
     LinkState.connected => 'Verbunden',
     LinkState.connecting => 'Verbindet …',
-    _ => 'Nicht verbunden',
+    LinkState.reconnecting => 'Sucht …',
+    LinkState.disconnected => 'Nicht verbunden',
   };
 
   @override

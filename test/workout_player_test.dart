@@ -108,7 +108,99 @@ void main() {
     expect(player.elapsed, 3);
     expect(trainer.log.last, 'free');
     player.start();
-    expect(trainer.log.last, 'erg 100');
+    // Resumes from the light restart load and climbs back to the target.
+    expect(trainer.log.last, 'erg 60');
+    ride(4);
+    expect(player.commandedWatts, inExclusiveRange(60, 100));
+    ride(4);
+    expect(player.commandedWatts, 100);
+  });
+
+  group('connection loss', () {
+    test('lost trainer pauses the workout and records nothing', () {
+      player.start();
+      ride(3);
+      trainer.trainerReady = false;
+      ride(5);
+      expect(player.state, PlayerState.paused);
+      expect(player.connectionLost, isTrue);
+      expect(player.trainerBack, isFalse);
+      expect(player.elapsed, 3);
+      expect(player.samples, hasLength(3));
+    });
+
+    test('pedalling resumes once the trainer is back, not before', () {
+      player.start();
+      ride(3);
+      trainer.trainerReady = false;
+      ride(1);
+      // Still pedalling (stale values would be null in the app, but even
+      // live values must not resume without the trainer).
+      ride(3);
+      expect(player.state, PlayerState.paused);
+      trainer.log.clear();
+      trainer.trainerReady = true;
+      player.advance(const Duration(milliseconds: 250));
+      expect(player.trainerBack, isTrue);
+      // The trainer is released to free ride right after it is back.
+      expect(trainer.log, ['free']);
+      ride(1);
+      expect(player.state, PlayerState.running);
+      expect(player.connectionLost, isFalse);
+      // Target is sent again, starting light.
+      expect(trainer.log.last, 'erg 60');
+      ride(4);
+      expect(player.commandedWatts, inExclusiveRange(60, player.targetWatts!));
+    });
+
+    test('back trainer does not resume without pedalling', () {
+      player.start();
+      ride(2);
+      trainer.trainerReady = false;
+      ride(1);
+      cadence = 0;
+      power = 0;
+      trainer.trainerReady = true;
+      ride(5);
+      expect(player.state, PlayerState.paused);
+      player.start();
+      expect(player.state, PlayerState.running);
+    });
+
+    test('start button rides on without the trainer', () {
+      player.start();
+      ride(2);
+      trainer.trainerReady = false;
+      ride(1);
+      player.start();
+      ride(4);
+      expect(player.state, PlayerState.running);
+      expect(player.elapsed, 6);
+      // Trainer comes back later: it gets the target again.
+      trainer.log.clear();
+      trainer.trainerReady = true;
+      ride(1);
+      expect(trainer.log, isNotEmpty);
+      expect(trainer.log.first, startsWith('erg'));
+    });
+
+    test('ride without a trainer is never paused', () {
+      trainer.trainerReady = false;
+      player.start();
+      ride(5);
+      expect(player.state, PlayerState.running);
+      expect(player.connectionLost, isFalse);
+    });
+
+    test('target is sent again when the trainer reconnects', () {
+      trainer.trainerReady = false;
+      player.start();
+      ride(2);
+      trainer.trainerReady = true;
+      trainer.log.clear();
+      ride(1);
+      expect(trainer.log, ['erg 100']);
+    });
   });
 
   test('skip jumps to next interval without recording skipped time', () {

@@ -10,6 +10,49 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 
 ## Unveröffentlicht
 
+## 1.0.23 – 19.12.2026
+
+### Neu
+- Absturzsicherung: Eine laufende Fahrt wird alle 30 Sekunden und bei
+  jeder Pause zwischengespeichert. Stürzt Kellerkind ab, wird das Fenster
+  geschlossen oder ein Update installiert, bietet die App beim nächsten
+  Start an, an derselben Stelle weiterzufahren oder die Fahrt so zu
+  speichern, wie sie ist. Weiterfahren geht per Knopf oder einfach durch
+  Lostreten.
+- Schließt du das Fenster während einer Fahrt, fragt Kellerkind vorher
+  nach.
+- Jede beendete Fahrt wird automatisch als FIT-Datei im Ordner `rides`
+  der App-Daten abgelegt, auch wenn du sie nicht exportierst.
+- Die App merkt sich Smarttrainer und Pulsgurt und verbindet sie beim
+  Start von selbst, sobald sie eingeschaltet sind. „Trennen“ auf der
+  Geräteseite vergisst ein Gerät wieder.
+- Bricht die Verbindung ab, verbindet die App das Gerät von selbst neu.
+- Verliert der Trainer mitten im Workout die Verbindung, pausiert das
+  Workout. Ist er wieder da, geht es weiter, sobald du lostrittst oder
+  Start drückst. Mit „Ohne Trainer weiter“ fährst du auch ohne ihn weiter.
+- In der Steuerleiste zeigt ein Bluetooth-Knopf, ob der Trainer verbunden
+  ist, und öffnet die Geräteseite, ohne das Workout zu beenden.
+- FTP-Tests werden ausgewertet: nach Rampentest, 20-Minuten-Test, 2×8,
+  Critical-Power-Test, langem FTP-Test und Leistungsprofil zeigt die
+  Zusammenfassung deine neue FTP und wie sie berechnet wurde. Mit einem
+  Klick übernimmst du sie ins Profil, „Rückgängig“ stellt den alten Wert
+  wieder her. Darunter siehst du die Ergebnisse deiner bisherigen Tests.
+- Beim Rampentest springt die Fahrt ins Ausfahren, sobald nichts mehr geht:
+  wenn du aufhörst zu treten oder länger als 15 Sekunden unter der Hälfte
+  des Ziels bleibst.
+
+### Verbessert
+- Nach einer Pause beginnt der Trainer mit leichter Last und steigt über
+  einige Sekunden wieder auf das Ziel, statt sofort die volle Leistung zu
+  verlangen.
+
+### Behoben
+- Nach einem Verbindungsabbruch blieben Leistung, Trittfrequenz und Puls
+  auf dem letzten Wert stehen und landeten so auch in der Aufzeichnung.
+  Jetzt zeigt die App „–“, und es wird nichts Falsches aufgezeichnet.
+- Nach einem Neuverbinden bekam der Trainer im ERG-Modus kein Ziel mehr,
+  bis das nächste Intervall begann.
+
 ## 1.0.22 – 19.12.2026
 
 ### Neu

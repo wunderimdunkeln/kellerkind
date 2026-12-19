@@ -191,6 +191,8 @@ class _ConnectedCard extends StatelessWidget {
   String _label(LinkState s, String? name) => switch (s) {
     LinkState.connected => 'Verbunden: ${name ?? 'unbekannt'}',
     LinkState.connecting => 'Verbinde mit ${name ?? '…'}',
+    LinkState.reconnecting =>
+      'Suche ${name ?? 'Gerät'} und verbinde automatisch …',
     LinkState.disconnected => 'Nicht verbunden',
   };
 
@@ -199,6 +201,14 @@ class _ConnectedCard extends StatelessWidget {
     return Card(
       child: Column(
         children: [
+          const ListTile(
+            dense: true,
+            title: Text(
+              'Verbundene Geräte merkt sich die App und verbindet sie beim '
+              'Start und nach einem Abbruch von selbst. „Trennen“ vergisst '
+              'ein Gerät.',
+            ),
+          ),
           ListTile(
             leading: const Icon(Icons.pedal_bike),
             title: const Text('Smarttrainer'),
@@ -207,7 +217,11 @@ class _ConnectedCard extends StatelessWidget {
                 ? null
                 : TextButton(
                     onPressed: manager.disconnectTrainer,
-                    child: const Text('Trennen'),
+                    child: Text(
+                      manager.trainerState == LinkState.reconnecting
+                          ? 'Vergessen'
+                          : 'Trennen',
+                    ),
                   ),
           ),
           ListTile(
@@ -218,7 +232,11 @@ class _ConnectedCard extends StatelessWidget {
                 ? null
                 : TextButton(
                     onPressed: manager.disconnectHeartRate,
-                    child: const Text('Trennen'),
+                    child: Text(
+                      manager.hrState == LinkState.reconnecting
+                          ? 'Vergessen'
+                          : 'Trennen',
+                    ),
                   ),
           ),
         ],

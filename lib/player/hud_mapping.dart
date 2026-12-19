@@ -51,7 +51,13 @@ TrainingHudData hudDataOf(
     power: power,
     heartRate: heartRate,
     cadence: cadence,
-    cue: p.stopped
+    cue: p.connectionLost
+        ? (p.trainerBack
+              ? 'Trainer wieder verbunden. Lostreten oder Start drücken, '
+                    'dann geht es weiter.'
+              : 'Verbindung zum Trainer verloren, Workout pausiert. '
+                    'Ich verbinde neu …')
+        : p.stopped
         ? 'Widerstand gesenkt: einfach wieder antreten, danach steigt '
               'die Leistung sanft auf ${p.targetWatts ?? 0} W.'
         : p.cueText,
