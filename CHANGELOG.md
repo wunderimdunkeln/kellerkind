@@ -10,6 +10,8 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 
 ## Unveröffentlicht
 
+## 1.0.24 – 19.12.2026
+
 ### Neu
 - RPE-Abfrage nach dem Training: Direkt unter „Geschafft!“ fragt
   Kellerkind, wie anstrengend die Einheit war (1 sehr leicht bis
