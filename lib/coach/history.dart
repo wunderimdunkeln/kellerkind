@@ -28,6 +28,9 @@ class CompletedRide {
     this.workoutId,
     this.level,
     this.feeling,
+    this.ftp,
+    this.testFtp,
+    this.testFtpAccepted = false,
   });
 
   final DateTime date;
@@ -40,6 +43,29 @@ class CompletedRide {
   final double? level;
   final RideFeeling? feeling;
 
+  /// FTP in Watt, mit der gefahren wurde, falls bekannt.
+  final int? ftp;
+
+  /// Bei einem FTP-Test: die daraus berechnete FTP in Watt.
+  final int? testFtp;
+
+  /// Ob der Nutzer [testFtp] ins Profil übernommen hat.
+  final bool testFtpAccepted;
+
+  CompletedRide copyWith({RideFeeling? feeling, bool? testFtpAccepted}) =>
+      CompletedRide(
+        date: date,
+        workoutId: workoutId,
+        category: category,
+        durationSec: durationSec,
+        tss: tss,
+        level: level,
+        feeling: feeling ?? this.feeling,
+        ftp: ftp,
+        testFtp: testFtp,
+        testFtpAccepted: testFtpAccepted ?? this.testFtpAccepted,
+      );
+
   bool get isHard =>
       hardCategories.contains(category) && feeling != RideFeeling.failed;
 
@@ -51,6 +77,9 @@ class CompletedRide {
     'tss': tss,
     if (level != null) 'level': level,
     if (feeling != null) 'feeling': feeling!.name,
+    if (ftp != null) 'ftp': ftp,
+    if (testFtp != null) 'testFtp': testFtp,
+    if (testFtpAccepted) 'testFtpAccepted': true,
   };
 
   factory CompletedRide.fromJson(Map<String, dynamic> j) => CompletedRide(
@@ -63,6 +92,9 @@ class CompletedRide {
     feeling: j['feeling'] == null
         ? null
         : RideFeeling.values.byName(j['feeling'] as String),
+    ftp: (j['ftp'] as num?)?.toInt(),
+    testFtp: (j['testFtp'] as num?)?.toInt(),
+    testFtpAccepted: j['testFtpAccepted'] == true,
   );
 }
 
@@ -100,6 +132,10 @@ class TrainingHistory {
       );
 
   final List<CompletedRide> rides;
+
+  /// Alle FTP-Tests mit Ergebnis, älteste zuerst.
+  List<CompletedRide> get ftpTests =>
+      rides.where((r) => r.testFtp != null).toList();
 
   /// Fitness, Ermüdung und Form am Morgen von [today].
   LoadState loadOn(DateTime today) {

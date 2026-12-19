@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../overlay/overlay_window.dart';
+import 'coach/ftp_test_card.dart';
 import 'coach/ride_feedback.dart';
 import '../export/ride_export_dialog.dart';
 import '../export/strava_exporter.dart';
 import '../player/hud_mapping.dart';
+import '../player/ramp_test_guard.dart';
 import '../player/workout_player.dart';
 import '../theme/tokens.dart';
 import '../workouts/workout.dart';
@@ -42,6 +44,7 @@ class RideScreen extends StatefulWidget {
 
 class _RideScreenState extends State<RideScreen> {
   late final WorkoutPlayer player;
+  late final RampTestGuard rampGuard;
   late final List<HudSegment> segments;
 
   @override
@@ -60,12 +63,14 @@ class _RideScreenState extends State<RideScreen> {
         speed: devices.metrics.speed,
       ),
     )..armAutoStart();
+    rampGuard = RampTestGuard(player);
   }
 
   @override
   void dispose() {
     widget.app.overlay.exit();
     if (player.state != PlayerState.finished) player.finish();
+    rampGuard.dispose();
     player.dispose();
     super.dispose();
   }
@@ -527,6 +532,7 @@ class _Summary extends StatelessWidget {
             title: Text(label),
             trailing: Text(value, style: KkType.metricM),
           ),
+        FtpTestCard(app: app, player: player),
         RideFeedback(app: app, player: player),
         if (player.recording != null && player.recording!.samples.isNotEmpty)
           FilledButton.icon(

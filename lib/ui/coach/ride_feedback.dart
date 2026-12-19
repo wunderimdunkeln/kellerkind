@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app_state.dart';
 import '../../coach/difficulty.dart';
+import '../../coach/ftp_test.dart';
 import '../../coach/history.dart';
 import '../../player/workout_player.dart';
 import '../../theme/tokens.dart';
@@ -44,8 +45,16 @@ CompletedRide? completedRideOf(
         ? DifficultyScale.defaults().level(w)
         : null,
     feeling: feeling,
+    ftp: player.ftp,
+    testFtp: ftpTestResultOf(player)?.ftp,
   );
 }
+
+/// Auswertung, falls die Fahrt ein FTP-Test war.
+FtpTestResult? ftpTestResultOf(WorkoutPlayer player) => evaluateFtpTest(
+  player.workout,
+  player.samples.map((s) => (t: s.t, power: s.power)),
+);
 
 class _RideFeedbackState extends State<RideFeedback> {
   CompletedRide? _saved;
@@ -58,10 +67,19 @@ class _RideFeedbackState extends State<RideFeedback> {
   }
 
   void _store(RideFeeling? feeling) {
-    final ride = completedRideOf(widget.player, feeling: feeling);
-    if (ride == null) return;
+    final fresh = completedRideOf(widget.player, feeling: feeling);
+    if (fresh == null) return;
+    var ride = fresh;
     final h = widget.app.history;
     final prev = _saved;
+    // Eine inzwischen übernommene Test-FTP bleibt als übernommen markiert.
+    final accepted = h.value.rides.any(
+      (r) =>
+          r.testFtpAccepted &&
+          r.workoutId == fresh.workoutId &&
+          r.date.toUtc() == fresh.date.toUtc(),
+    );
+    if (accepted) ride = ride.copyWith(testFtpAccepted: true);
     final others = h.value.rides.where(
       (r) =>
           prev == null ||

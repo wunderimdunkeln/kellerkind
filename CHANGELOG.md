@@ -10,6 +10,16 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 
 ## Unveröffentlicht
 
+### Neu
+- FTP-Tests werden ausgewertet: nach Rampentest, 20-Minuten-Test, 2×8,
+  Critical-Power-Test, langem FTP-Test und Leistungsprofil zeigt die
+  Zusammenfassung deine neue FTP und wie sie berechnet wurde. Mit einem
+  Klick übernimmst du sie ins Profil, „Rückgängig“ stellt den alten Wert
+  wieder her. Darunter siehst du die Ergebnisse deiner bisherigen Tests.
+- Beim Rampentest springt die Fahrt ins Ausfahren, sobald nichts mehr geht:
+  wenn du aufhörst zu treten oder länger als 15 Sekunden unter der Hälfte
+  des Ziels bleibst.
+
 ## 1.0.22 – 19.12.2026
 
 ### Neu
