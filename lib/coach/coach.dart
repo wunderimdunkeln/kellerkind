@@ -12,6 +12,7 @@ import 'difficulty.dart';
 import 'generator.dart';
 import 'goals.dart';
 import 'history.dart';
+import 'rpe.dart';
 
 /// Wie belastbar der Fahrer heute ist.
 enum Readiness {
@@ -139,6 +140,33 @@ class Coach {
     if (streak >= 2) {
       score -= 1;
       why.add('Du hattest $streak harte Tage in Folge.');
+    }
+    // RPE der letzten Einheiten: sehr harte letzte Einheit oder mehrere,
+    // die sich deutlich härter/leichter angefühlt haben als erwartet.
+    final recentRides = history.within(req.date, 2);
+    final lastRpe = recentRides.isEmpty ? null : recentRides.last.rpe;
+    var rpePenalty = false;
+    if (lastRpe != null && lastRpe >= 9 && streak < 2) {
+      score -= 1;
+      rpePenalty = true;
+      why.add(
+        'Deine letzte Einheit war mit RPE $lastRpe sehr anstrengend, daher heute etwas mehr Erholung.',
+      );
+    }
+    final trend = history.rpeTrend(req.date);
+    if (trend != null) {
+      final dev = trend.deviation;
+      if (dev >= rpeTrendThreshold && !rpePenalty) {
+        score -= 1;
+        why.add(
+          'Deine letzten ${trend.count} Einheiten fühlten sich härter an als erwartet (RPE im Schnitt ${_num(dev)} darüber).',
+        );
+      } else if (dev <= -rpeTrendThreshold) {
+        score += 1;
+        why.add(
+          'Deine letzten ${trend.count} Einheiten fühlten sich leichter an als erwartet (RPE im Schnitt ${_num(-dev)} darunter).',
+        );
+      }
     }
     if (todayTss >= 40) {
       score -= 1;

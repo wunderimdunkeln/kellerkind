@@ -720,14 +720,13 @@ class _Summary extends StatelessWidget {
       padding: const EdgeInsets.all(KkSpace.xl),
       children: [
         Text('Geschafft!', style: KkType.title),
-        const SizedBox(height: KkSpace.l),
+        RideFeedback(app: app, player: player),
         for (final (label, value) in rows)
           ListTile(
             title: Text(label),
             trailing: Text(value, style: KkType.metricM),
           ),
         FtpTestCard(app: app, player: player),
-        RideFeedback(app: app, player: player),
         if (player.recording != null && player.recording!.samples.isNotEmpty)
           FilledButton.icon(
             onPressed: () => _export(context),

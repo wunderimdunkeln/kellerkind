@@ -35,7 +35,11 @@ plan.alternatives;        // andere Quelle, zweite Kategorie, ggf. FTP-Test
 1. **Belastbarkeit** (`Readiness`): Gefühl (−2 bis +1), Form aus dem Verlauf
    (TSB < −30: −2, < −20: −1, > 10: +1; erst ab Fitness 15), zwei harte Tage
    in Folge (−1), heute schon ≥ 40 TSS (−1). Ergebnis: Ruhetag, Erholung,
-   zurückhaltend, normal oder sehr gut erholt.
+   zurückhaltend, normal oder sehr gut erholt. Dazu die RPE der letzten
+   Einheiten (`rpe.dart`): letzte Einheit der vergangenen zwei Tage mit
+   RPE ≥ 9 (−1, außer schon wegen zwei harter Tage abgezogen); die letzten
+   2–3 Einheiten der Woche im Schnitt ≥ 1,5 härter als erwartet (−1) oder
+   ≥ 1,5 leichter (+1).
 2. **Kategorie**: erlaubt sind je nach Belastbarkeit nur bestimmte Kategorien
    (zurückhaltend: bis Sweet Spot). Unter den Zielkategorien gewinnt die mit
    dem größten Rückstand in den letzten 14 Tagen. Nach einem harten Tag werden
@@ -57,7 +61,14 @@ Bibliothek: Stufe 1 = 5. Perzentil, Stufe 10 = 95. Perzentil der Kategorie.
 ## Fortschritt (`ProgressionLevels`)
 
 Wird aus dem Verlauf nachgerechnet, nichts muss extra gespeichert werden.
-Nach jeder Einheit fragt die App das Gefühl ab (`RideFeeling`):
+Nach jeder Einheit fragt die App die RPE ab (1–10, Borg CR10, für die
+ganze Einheit) und ob sie abgebrochen wurde. Die RPE wird mit der
+erwarteten verglichen: Grundwert je Kategorie (Regeneration 2, Grundlage 4,
+Tempo 5, Sweet Spot 6, Schwelle 7, Over-Under 7,5, VO2max 8, Anaerob 8,5,
+Sprint 7) plus 0,4 je Stufe, die die Einheit über der eigenen liegt. Aus der
+Abweichung wird ein Gefühl (`feelingFromRpe`): ≤ −1,5 Leicht, < +1 Machbar,
+< +2 Hart, sonst oder bei RPE 10 Am Limit. Ältere Einträge ohne RPE nutzen
+das direkt angegebene Gefühl (`RideFeeling`):
 
 | Gefühl | Einheit über eigener Stufe | Einheit darunter |
 |---|---|---|
@@ -83,5 +94,5 @@ erzeugt, nur aus der Bibliothek angeboten (spätestens alle 6 Wochen).
 ## Anbindung
 
 - **Player**: nach dem Training `CompletedRide` mit `level: coach.levelOf(workout)`,
-  gefahrener TSS und `feeling` anlegen.
+  gefahrener TSS, `rpe` und ggf. `feeling: RideFeeling.failed` anlegen.
 - **Profil**: `TrainingHistory.toJson()` / `fromJson()` speichern.

@@ -151,6 +151,7 @@ void main() {
     expect(ride.category, WorkoutCategory.sweetspot);
     expect(ride.level, isNotNull);
     expect(ride.feeling, RideFeeling.hard);
+    expect(completedRideOf(full, rpe: 7)!.rpe, 7);
     expect(ride.tss, greaterThan(0));
     full.dispose();
 

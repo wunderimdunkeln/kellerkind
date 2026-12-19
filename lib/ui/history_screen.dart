@@ -447,9 +447,11 @@ class _RideTile extends StatelessWidget {
                 ],
               ),
             ),
-            if (feeling != null)
+            if (feeling != null || r.rpe != null)
               Text(
-                feeling.label,
+                feeling == RideFeeling.failed || r.rpe == null
+                    ? feeling!.label
+                    : 'RPE ${r.rpe}',
                 style: KkType.body.copyWith(
                   fontWeight: FontWeight.w600,
                   color: feeling == RideFeeling.failed

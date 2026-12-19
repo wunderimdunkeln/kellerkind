@@ -5,6 +5,7 @@ library;
 import 'dart:math' as math;
 
 import '../workouts/workout.dart';
+import 'rpe.dart';
 
 /// Wie sich eine Einheit angefühlt hat (Abfrage nach dem Training).
 enum RideFeeling {
@@ -28,6 +29,7 @@ class CompletedRide {
     this.workoutId,
     this.level,
     this.feeling,
+    this.rpe,
     this.ftp,
     this.testFtp,
     this.testFtpAccepted = false,
@@ -43,6 +45,11 @@ class CompletedRide {
   final double? level;
   final RideFeeling? feeling;
 
+  /// Wie anstrengend sich die Einheit angefühlt hat, 1–10 (Session-RPE).
+  /// Ist sie angegeben, rechnet der Fortschritt damit statt mit [feeling];
+  /// nur [RideFeeling.failed] (abgebrochen) gilt weiter.
+  final int? rpe;
+
   /// FTP in Watt, mit der gefahren wurde, falls bekannt.
   final int? ftp;
 
@@ -52,19 +59,23 @@ class CompletedRide {
   /// Ob der Nutzer [testFtp] ins Profil übernommen hat.
   final bool testFtpAccepted;
 
-  CompletedRide copyWith({RideFeeling? feeling, bool? testFtpAccepted}) =>
-      CompletedRide(
-        date: date,
-        workoutId: workoutId,
-        category: category,
-        durationSec: durationSec,
-        tss: tss,
-        level: level,
-        feeling: feeling ?? this.feeling,
-        ftp: ftp,
-        testFtp: testFtp,
-        testFtpAccepted: testFtpAccepted ?? this.testFtpAccepted,
-      );
+  CompletedRide copyWith({
+    RideFeeling? feeling,
+    int? rpe,
+    bool? testFtpAccepted,
+  }) => CompletedRide(
+    date: date,
+    workoutId: workoutId,
+    category: category,
+    durationSec: durationSec,
+    tss: tss,
+    level: level,
+    feeling: feeling ?? this.feeling,
+    rpe: rpe ?? this.rpe,
+    ftp: ftp,
+    testFtp: testFtp,
+    testFtpAccepted: testFtpAccepted ?? this.testFtpAccepted,
+  );
 
   bool get isHard =>
       hardCategories.contains(category) && feeling != RideFeeling.failed;
@@ -77,6 +88,7 @@ class CompletedRide {
     'tss': tss,
     if (level != null) 'level': level,
     if (feeling != null) 'feeling': feeling!.name,
+    if (rpe != null) 'rpe': rpe,
     if (ftp != null) 'ftp': ftp,
     if (testFtp != null) 'testFtp': testFtp,
     if (testFtpAccepted) 'testFtpAccepted': true,
@@ -92,6 +104,7 @@ class CompletedRide {
     feeling: j['feeling'] == null
         ? null
         : RideFeeling.values.byName(j['feeling'] as String),
+    rpe: (j['rpe'] as num?)?.toInt().clamp(1, 10),
     ftp: (j['ftp'] as num?)?.toInt(),
     testFtp: (j['testFtp'] as num?)?.toInt(),
     testFtpAccepted: j['testFtpAccepted'] == true,
@@ -210,6 +223,40 @@ class TrainingHistory {
     return p;
   }
 
+  /// Wie sich die letzten Einheiten mit RPE-Angabe im Vergleich zum
+  /// Erwarteten angefühlt haben: mittlere Abweichung (positiv = härter als
+  /// erwartet) der höchstens [maxRides] letzten Einheiten in den [days] Tagen
+  /// vor [today]. null bei weniger als [minRides] solchen Einheiten.
+  ({double deviation, int count})? rpeTrend(
+    DateTime today, {
+    int days = 7,
+    int maxRides = 3,
+    int minRides = 2,
+  }) {
+    final p = ProgressionLevels();
+    final devs = <double>[];
+    DateTime? last;
+    for (final r in rides) {
+      final d = _daysBetween(r.date, today);
+      if (d < 1) break;
+      if (last != null) p.decay(_daysBetween(last, r.date));
+      final rpe = r.rpe;
+      if (rpe != null && d <= days && r.feeling != RideFeeling.failed) {
+        devs.add(rpe - p.expectedRpeFor(r));
+      }
+      p.apply(r);
+      last = r.date;
+    }
+    if (devs.length < minRides) return null;
+    final recent = devs.sublist(
+      devs.length > maxRides ? devs.length - maxRides : 0,
+    );
+    return (
+      deviation: recent.reduce((a, b) => a + b) / recent.length,
+      count: recent.length,
+    );
+  }
+
   Map<String, dynamic> toJson() => {
     'rides': rides.map((r) => r.toJson()).toList(),
   };
@@ -239,13 +286,28 @@ class ProgressionLevels {
 
   bool hasData(WorkoutCategory c) => _levels.containsKey(c);
 
+  /// Erwartete RPE für [r] bei den aktuellen Stufen.
+  double expectedRpeFor(CompletedRide r) => expectedRpe(
+    r.category,
+    rideLevel: r.level,
+    ownLevel: r.level == null ? null : of(r.category),
+  );
+
+  /// Das Gefühl, mit dem [r] in den Fortschritt eingeht: aus der RPE, wenn
+  /// angegeben, sonst die direkte Angabe.
+  RideFeeling? feelingOf(CompletedRide r) {
+    final rpe = r.rpe;
+    if (rpe == null || r.feeling == RideFeeling.failed) return r.feeling;
+    return feelingFromRpe(rpe, expectedRpeFor(r));
+  }
+
   void apply(CompletedRide r) {
     final rideLevel = r.level;
     if (rideLevel == null || r.category == WorkoutCategory.test) return;
     final cur = of(r.category);
     final diff = rideLevel - cur;
     double next;
-    switch (r.feeling) {
+    switch (feelingOf(r)) {
       case RideFeeling.failed:
         next = math.min(cur, rideLevel) - 0.3;
       case RideFeeling.allOut:
