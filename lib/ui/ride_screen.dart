@@ -7,8 +7,10 @@ import 'coach/ride_feedback.dart';
 import '../export/ride_export_dialog.dart';
 import '../export/strava_exporter.dart';
 import '../player/hud_mapping.dart';
+import '../player/trainer_target.dart';
 import '../player/workout_player.dart';
 import '../theme/tokens.dart';
+import 'devices_screen.dart';
 import '../workouts/workout.dart';
 import 'training/compact_hud.dart';
 import 'training/hud_data.dart';
@@ -101,6 +103,16 @@ class _RideScreenState extends State<RideScreen> {
       player.finish();
     }
   }
+
+  /// Devices screen on top of the ride, e.g. to connect the trainer by
+  /// hand after it dropped. Overlay mode takes all clicks meanwhile.
+  Future<void> _openDevices() => widget.app.overlay.whileCapturingAll(
+    () => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DevicesScreen(manager: widget.app.devices),
+      ),
+    ),
+  );
 
   KeyEventResult _onKey(FocusNode _, KeyEvent e) {
     if (e is! KeyDownEvent || player.state == PlayerState.finished) {
@@ -205,9 +217,15 @@ class _RideScreenState extends State<RideScreen> {
                   overlay: overlay,
                   layout: layout,
                   onFinish: _confirmFinish,
+                  onDevices: _openDevices,
                 ),
                 center: player.state == PlayerState.ready
                     ? _StartCard(player: player)
+                    : player.connectionLost
+                    ? _ConnectionCard(
+                        player: player,
+                        onDevices: _openDevices,
+                      )
                     : null,
               ),
             ),
@@ -224,11 +242,13 @@ class _ControlBar extends StatelessWidget {
     required this.overlay,
     required this.layout,
     required this.onFinish,
+    required this.onDevices,
   });
   final WorkoutPlayer player;
   final OverlayController overlay;
   final HudLayout layout;
   final VoidCallback onFinish;
+  final VoidCallback onDevices;
 
   @override
   Widget build(BuildContext context) =>
@@ -372,6 +392,7 @@ class _ControlBar extends StatelessWidget {
               icon: const Icon(Icons.open_in_full),
             ),
           ],
+          _DevicesButton(devices: player.trainer, onPressed: onDevices),
           IconButton(
             tooltip: 'Workout beenden',
             onPressed: onFinish,
@@ -442,6 +463,87 @@ class _CompactControls extends StatelessWidget {
           icon: const Icon(Icons.open_in_full, size: 18),
         ),
       ],
+    );
+  }
+}
+
+/// Bluetooth button in the control bar; red while the trainer is gone.
+class _DevicesButton extends StatelessWidget {
+  const _DevicesButton({required this.devices, required this.onPressed});
+  final TrainerTarget devices;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final ready = devices.trainerReady;
+    return IconButton(
+      tooltip: ready ? 'Geräte' : 'Geräte: Trainer nicht verbunden',
+      onPressed: onPressed,
+      icon: Icon(
+        ready ? Icons.bluetooth_connected : Icons.bluetooth_disabled,
+        color: ready ? null : KkColors.danger,
+      ),
+    );
+  }
+}
+
+/// Shown while the workout is paused because the trainer dropped.
+class _ConnectionCard extends StatelessWidget {
+  const _ConnectionCard({required this.player, required this.onDevices});
+  final WorkoutPlayer player;
+  final VoidCallback onDevices;
+
+  @override
+  Widget build(BuildContext context) {
+    final back = player.trainerBack;
+    return HudPanel(
+      child: Padding(
+        padding: const EdgeInsets.all(KkSpace.l),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              back ? 'Trainer wieder verbunden' : 'Verbindung zum Trainer verloren',
+              style: KkType.title,
+            ),
+            const SizedBox(height: KkSpace.s),
+            Text(
+              back
+                  ? 'Lostreten oder Start drücken, dann geht es mit sanft '
+                        'steigender Last weiter.'
+                  : 'Das Workout ist pausiert. Die App verbindet den Trainer '
+                        'von selbst neu.',
+              style: KkType.body.copyWith(color: KkColors.inkMuted),
+              textAlign: TextAlign.center,
+            ),
+            if (!back) ...[
+              const SizedBox(height: KkSpace.m),
+              const SizedBox(
+                width: 160,
+                child: LinearProgressIndicator(),
+              ),
+            ],
+            const SizedBox(height: KkSpace.l),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: onDevices,
+                  icon: const Icon(Icons.bluetooth),
+                  label: const Text('Geräte'),
+                ),
+                const SizedBox(width: KkSpace.s),
+                FilledButton.icon(
+                  autofocus: true,
+                  onPressed: player.start,
+                  icon: const Icon(Icons.play_arrow),
+                  label: Text(back ? 'Start' : 'Ohne Trainer weiter'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

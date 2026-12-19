@@ -12,6 +12,8 @@ Future<void> main() async {
   final app = AppState(dataDir: await getApplicationSupportDirectory());
   await app.loadLocal();
   runApp(KellerkindApp(app: app));
+  // Trainer and strap from last time, as soon as they are switched on.
+  app.devices.autoConnect();
   // Local profile and remembered login; syncing runs in the background.
   await app.account.init();
 }
