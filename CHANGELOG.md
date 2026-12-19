@@ -10,6 +10,8 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 
 ## Unveröffentlicht
 
+## 1.0.23 – 19.12.2026
+
 ### Neu
 - Absturzsicherung: Eine laufende Fahrt wird alle 30 Sekunden und bei
   jeder Pause zwischengespeichert. Stürzt Kellerkind ab, wird das Fenster
