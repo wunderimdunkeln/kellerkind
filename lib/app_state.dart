@@ -5,7 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'account/account_service.dart';
 import 'account/rider_profile.dart';
 import 'ble/device_manager.dart';
+import 'coach/coach_store.dart';
 import 'coach/history.dart';
+import 'coach/speed_from_strava.dart';
+import 'export/speed_profile.dart';
 import 'export/strava/secure_token_store.dart';
 import 'export/strava/strava_client.dart';
 import 'export/strava/strava_config.dart';
@@ -132,9 +135,30 @@ class AppState {
   /// Login with the mybrevet account and profile sync.
   late final AccountService account;
 
+  /// Speed on a flat road per watt, fitted from the Strava rides (see
+  /// `coach/speed_from_strava.dart`). Standard values until loaded.
+  final ValueNotifier<SpeedProfile> speedProfile = ValueNotifier(
+    SpeedProfile.standard(),
+  );
+
   /// Loads what is saved on disk. Call once before the first frame.
   Future<void> loadLocal() async {
     await settings.load();
     await strava.refresh();
+    await refreshSpeedProfile();
+    weightKg.addListener(refreshSpeedProfile);
+  }
+
+  /// Recomputes [speedProfile] from the Strava rides cached in coach.json
+  /// (the coach screen keeps them up to date) and the body weight.
+  Future<void> refreshSpeedProfile() async {
+    final dir = dataDir;
+    final store = dir == null
+        ? CoachStore()
+        : await CoachStore.load(File('${dir.path}/coach.json'));
+    speedProfile.value = speedProfileFromStrava(
+      store.activities,
+      riderKg: weightKg.value,
+    );
   }
 }

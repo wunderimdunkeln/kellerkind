@@ -7,6 +7,8 @@ library;
 
 import 'dart:math' as math;
 
+import 'speed_profile.dart';
+
 /// One data point, normally taken once per second.
 class RideSample {
   const RideSample({
@@ -182,6 +184,13 @@ class RideRecorder {
   RideRecorder({DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
 
   final DateTime Function() _clock;
+
+  /// When set, speed and distance come from the power through this
+  /// profile ("as fast as on a flat road") instead of the trainer's own
+  /// speed value, which depends on its brand-specific virtual gearing.
+  SpeedProfile? speedProfile;
+  double _virtualSpeedMs = 0;
+
   final List<RideSample> _samples = [];
   final List<RidePause> _pauses = [];
   DateTime? _start;
@@ -208,6 +217,7 @@ class RideRecorder {
     _pauses.add(RidePause(p, _clock()));
     _pausedAt = null;
     _lastSampleTime = null; // no distance across the pause
+    _virtualSpeedMs = 0; // standing start after a pause
   }
 
   /// Records the current sensor values. Ignored while paused or not started.
@@ -223,9 +233,18 @@ class RideRecorder {
     if (!isRecording) return;
     final now = _clock();
     final last = _lastSampleTime;
-    if (last != null && speedKmh != null) {
-      final dt = now.difference(last).inMilliseconds / 1000.0;
-      _distance += speedKmh / 3.6 * dt.clamp(0, 5);
+    final dt = last == null
+        ? null
+        : (now.difference(last).inMilliseconds / 1000.0).clamp(0.0, 5.0);
+    final profile = speedProfile;
+    if (profile != null) {
+      // Average of start and end speed over the step for the distance.
+      final before = _virtualSpeedMs;
+      _virtualSpeedMs = profile.step(before, powerWatts ?? 0, dt ?? 1);
+      if (dt != null) _distance += (before + _virtualSpeedMs) / 2 * dt;
+      speedKmh = _virtualSpeedMs * 3.6;
+    } else if (dt != null && speedKmh != null) {
+      _distance += speedKmh / 3.6 * dt;
     }
     _lastSampleTime = now;
     _samples.add(

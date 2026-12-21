@@ -78,6 +78,9 @@ class _RideScreenState extends State<RideScreen> {
           trainer: devices,
           readMetrics: metrics,
         );
+    // Speed and distance as on a flat road at the pedalled power, from the
+    // rider's Strava profile (Markus 2026-12-21), not the trainer's value.
+    player.recorder.speedProfile = widget.app.speedProfile.value;
     rampGuard = RampTestGuard(player);
     final store = widget.app.rides;
     if (store != null) _checkpointer = RideCheckpointer(player, store);

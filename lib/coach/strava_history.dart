@@ -29,6 +29,9 @@ class StravaActivity {
     this.averageHr,
     this.maxHr,
     this.sufferScore,
+    this.distanceM,
+    this.elevationGainM,
+    this.averageSpeedMs,
   });
 
   final int id;
@@ -49,6 +52,13 @@ class StravaActivity {
 
   /// "Relative Effort" von Strava, falls vorhanden.
   final double? sufferScore;
+
+  /// Strecke, Höhenmeter und Durchschnittsgeschwindigkeit (bewegt), für
+  /// das Fahrprofil (`speed_from_strava.dart`). Fehlen in Einträgen, die
+  /// vor Version 1.0.25 gespeichert wurden.
+  final double? distanceM;
+  final double? elevationGainM;
+  final double? averageSpeedMs;
 
   bool get isRide => _rideTypes.contains(sportType);
 
@@ -77,6 +87,9 @@ class StravaActivity {
     averageHr: (j['average_heartrate'] as num?)?.toDouble(),
     maxHr: (j['max_heartrate'] as num?)?.toDouble(),
     sufferScore: (j['suffer_score'] as num?)?.toDouble(),
+    distanceM: (j['distance'] as num?)?.toDouble(),
+    elevationGainM: (j['total_elevation_gain'] as num?)?.toDouble(),
+    averageSpeedMs: (j['average_speed'] as num?)?.toDouble(),
   );
 
   /// Für den lokalen Speicher (gleiche Feldnamen wie die API).
@@ -93,6 +106,9 @@ class StravaActivity {
     if (averageHr != null) 'average_heartrate': averageHr,
     if (maxHr != null) 'max_heartrate': maxHr,
     if (sufferScore != null) 'suffer_score': sufferScore,
+    if (distanceM != null) 'distance': distanceM,
+    if (elevationGainM != null) 'total_elevation_gain': elevationGainM,
+    if (averageSpeedMs != null) 'average_speed': averageSpeedMs,
   };
 }
 

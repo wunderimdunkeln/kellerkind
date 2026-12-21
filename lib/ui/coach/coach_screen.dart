@@ -147,6 +147,7 @@ class _CoachScreenState extends State<CoachScreen> {
       );
       _store.mergeActivities(raw.map(StravaActivity.fromApi), now);
       await _save();
+      await widget.app.refreshSpeedProfile();
     } on StravaException catch (e) {
       _stravaError = e.message;
     } on Object catch (e) {
