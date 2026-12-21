@@ -103,7 +103,7 @@ void main() {
     final a = AppSettings(file: file);
     a.trainerDevice.value = const RememberedDevice('AA', 'KICKR');
     a.hrDevice.value = const RememberedDevice('BB', 'HRM-Pro');
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await a.saved;
 
     final b = AppSettings(file: file);
     await b.load();

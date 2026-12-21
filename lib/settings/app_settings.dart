@@ -83,11 +83,23 @@ class AppSettings {
   }
 
   Future<void> _saving = Future.value();
+  bool _saveQueued = false;
+
+  /// Completes once every change so far is on disk.
+  Future<void> get saved => _saving;
 
   /// One write after the other: trainer and strap connect moments apart,
   /// and overlapping writes could leave a broken file, which [load] drops
   /// together with the paired devices.
-  Future<void> _save() => _saving = _saving.then((_) => _write());
+  /// Changes made while a write waits its turn go into that write.
+  Future<void> _save() {
+    if (_saveQueued) return _saving;
+    _saveQueued = true;
+    return _saving = _saving.then((_) {
+      _saveQueued = false;
+      return _write();
+    });
+  }
 
   Future<void> _write() async {
     final f = file;
