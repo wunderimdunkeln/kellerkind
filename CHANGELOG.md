@@ -10,6 +10,17 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 
 ## Unveröffentlicht
 
+### Neu
+- Live-Kurven im Trainingsverlauf: Deine gemessene Leistung und dein Puls
+  laufen während der Fahrt als Linien mit, in der Kachel-Ansicht, in der
+  Ansicht Minimal und im kleinen Overlay-Fenster. Die Leistung lässt sich
+  direkt mit den geplanten Blöcken vergleichen.
+
+### Verbessert
+- Farben im Trainingsverlauf umgedreht: Was noch kommt, ist vollfarbig, was
+  du schon gefahren bist, ausgegraut. Auch die Vorschau in Bibliothek und
+  Tagesvorschlag ist jetzt vollfarbig.
+
 ## 1.0.24 – 19.12.2026
 
 ### Neu

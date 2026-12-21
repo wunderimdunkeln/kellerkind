@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kellerkind/theme/kellerkind_theme.dart';
 import 'package:kellerkind/ui/design_preview.dart';
+import 'package:kellerkind/ui/training/compact_hud.dart';
 import 'package:kellerkind/ui/training/hud_data.dart';
 import 'package:kellerkind/ui/training/hud_layout.dart';
 import 'package:kellerkind/ui/training/training_hud.dart';
@@ -76,19 +77,19 @@ void main() {
     await _shoot(
       tester,
       'training-overlay',
-      const TrainingHud(data: sampleHudData, background: VideoStandIn()),
+      TrainingHud(data: sampleHudData, background: const VideoStandIn()),
     );
     await _shoot(
       tester,
       'training-overlay-ohne-hinweis',
-      const TrainingHud(
+      TrainingHud(
         data: TrainingHudData(
           workoutName: 'Schwelle 3×5',
           ftp: 250,
           segments: sampleSegments,
-          elapsed: Duration(minutes: 33, seconds: 10),
+          elapsed: const Duration(minutes: 33, seconds: 10),
           intervalName: 'Sprint 1 von 2',
-          intervalRemaining: Duration(seconds: 12),
+          intervalRemaining: const Duration(seconds: 12),
           targetPower: 325,
           nextIntervalName: 'Erholung',
           nextTargetPower: 125,
@@ -96,15 +97,16 @@ void main() {
           heartRate: 171,
           cadence: 108,
           paused: true,
+          trace: sampleTrace(250, const Duration(minutes: 33, seconds: 10)),
         ),
-        background: VideoStandIn(),
+        background: const VideoStandIn(),
         panelOpacity: 0.85,
       ),
     );
     await _shoot(
       tester,
       'training-overlay-1280',
-      const TrainingHud(data: sampleHudData, background: VideoStandIn()),
+      TrainingHud(data: sampleHudData, background: const VideoStandIn()),
       size: const Size(1280, 720),
     );
     // Tiles moved by the rider and scaled up (overlay mode).
@@ -136,6 +138,12 @@ void main() {
         background: const VideoStandIn(),
         layout: HudLayout()..style = HudStyle.minimal,
       ),
+    );
+    await _shoot(
+      tester,
+      'training-overlay-klein',
+      Scaffold(body: CompactHud(data: sampleHudData)),
+      size: const Size(480, 270),
     );
     await _shoot(
       tester,

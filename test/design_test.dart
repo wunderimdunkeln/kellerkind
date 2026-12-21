@@ -41,7 +41,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: kellerkindTheme(),
-          home: const TrainingHud(data: sampleHudData),
+          home: TrainingHud(data: sampleHudData),
         ),
       );
       expect(tester.takeException(), isNull);
