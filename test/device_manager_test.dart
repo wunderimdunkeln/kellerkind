@@ -76,19 +76,24 @@ void main() {
     expect(dm.metrics.heartRate, 130);
   });
 
-  test('disconnecting by hand forgets the device', () async {
+  test('disconnecting by hand keeps the device, forgetting drops it', () async {
     dm.rememberedTrainer.value = const RememberedDevice('AA', 'KICKR');
     dm.rememberedHr.value = const RememberedDevice('BB', 'HRM-Pro');
     await dm.disconnectTrainer();
     await dm.disconnectHeartRate();
+    expect(dm.rememberedTrainer.value, isNotNull);
+    expect(dm.rememberedHr.value, isNotNull);
+    expect(dm.trainerState, LinkState.disconnected);
+    await dm.forget(DeviceRole.trainer);
+    await dm.forget(DeviceRole.heartRate);
     expect(dm.rememberedTrainer.value, isNull);
     expect(dm.rememberedHr.value, isNull);
   });
 
-  test('reconnect delays grow and stay at 30 s', () {
+  test('reconnect delays grow and stay at 10 s', () {
     expect(reconnectDelay(0), const Duration(seconds: 1));
-    expect(reconnectDelay(3), const Duration(seconds: 10));
-    expect(reconnectDelay(50), const Duration(seconds: 30));
+    expect(reconnectDelay(4), const Duration(seconds: 3));
+    expect(reconnectDelay(50), const Duration(seconds: 10));
   });
 
   test('remembered devices survive a restart via settings', () async {

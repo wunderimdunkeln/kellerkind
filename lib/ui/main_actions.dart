@@ -70,14 +70,8 @@ List<Widget> mainNavActions(BuildContext context, AppState app) {
     ),
     ListenableBuilder(
       listenable: app.devices,
-      builder: (context, _) => IconButton(
-        tooltip: 'Geräte',
-        icon: Icon(
-          Icons.bluetooth,
-          color: app.devices.trainerState == LinkState.connected
-              ? KkColors.success
-              : null,
-        ),
+      builder: (context, _) => DevicesButton(
+        manager: app.devices,
         onPressed: () => open(DevicesScreen(manager: app.devices)),
       ),
     ),
@@ -100,4 +94,55 @@ List<Widget> mainNavActions(BuildContext context, AppState app) {
       onPressed: () => open(SettingsScreen(app: app)),
     ),
   ];
+}
+
+/// Opens the devices page. Shows trainer and strap once they are paired:
+/// green when connected, amber while the app looks for them.
+class DevicesButton extends StatelessWidget {
+  const DevicesButton({
+    super.key,
+    required this.manager,
+    required this.onPressed,
+  });
+  final DeviceManager manager;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final roles = [
+      for (final r in DeviceRole.values)
+        if (manager.remembered(r) != null) r,
+    ];
+    String status(DeviceRole r) {
+      final name = manager.remembered(r)!.name;
+      return switch (manager.stateOf(r)) {
+        LinkState.connected => '$name: verbunden',
+        LinkState.connecting => '$name: verbindet …',
+        LinkState.reconnecting => '$name: wird gesucht …',
+        LinkState.disconnected => '$name: getrennt',
+      };
+    }
+
+    return IconButton(
+      tooltip: ['Geräte', ...roles.map(status)].join('\n'),
+      onPressed: onPressed,
+      icon: roles.isEmpty
+          ? const Icon(Icons.bluetooth)
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 4,
+              children: [
+                for (final r in roles)
+                  Icon(
+                    r == DeviceRole.trainer ? Icons.pedal_bike : Icons.favorite,
+                    color: switch (manager.stateOf(r)) {
+                      LinkState.connected => KkColors.success,
+                      LinkState.disconnected => KkColors.inkFaint,
+                      _ => KkColors.warning,
+                    },
+                  ),
+              ],
+            ),
+    );
+  }
 }
