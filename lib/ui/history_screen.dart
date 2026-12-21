@@ -91,7 +91,8 @@ class _Body extends StatelessWidget {
                           ride: r,
                           workout: r.workoutId == null
                               ? null
-                              : library?.byId(r.workoutId!),
+                              : app.customWorkouts.byId(r.workoutId!) ??
+                                    library?.byId(r.workoutId!),
                           onOpen: (w) => Navigator.push(
                             context,
                             MaterialPageRoute<void>(

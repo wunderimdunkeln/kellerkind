@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
+import '../builder/workout_draft.dart';
 import '../workouts/workout.dart';
 import '../workouts/workout_library.dart';
+import 'builder/workout_builder_screen.dart';
 import 'main_actions.dart';
 import 'workout_detail_screen.dart';
 import '../player/hud_mapping.dart';
@@ -56,12 +58,50 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    widget.app.customWorkouts.addListener(_customChanged);
+  }
+
+  @override
+  void dispose() {
+    widget.app.customWorkouts.removeListener(_customChanged);
+    super.dispose();
+  }
+
+  void _customChanged() => setState(() {
+    // Mit dem letzten selbst gebauten Workout verschwindet auch sein Filter.
+    if (_source == customWorkoutSource.name &&
+        widget.app.customWorkouts.workouts.isEmpty) {
+      _source = null;
+    }
+  });
+
+  void _open(Workout w) => Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) => WorkoutDetailScreen(app: widget.app, workout: w),
+    ),
+  );
+
+  Future<void> _build() async {
+    final w = await WorkoutBuilderScreen.create(context, widget.app);
+    if (w != null && mounted) _open(w);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final app = widget.app;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Workouts'),
         actions: [
+          TextButton.icon(
+            icon: const Icon(Icons.add),
+            label: const Text('Workout bauen'),
+            onPressed: _build,
+          ),
+          const SizedBox(width: 8),
           FtpChip(app: app),
           const SizedBox(width: 16),
         ],
@@ -79,7 +119,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
           if (!snap.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
-          final lib = snap.data!;
+          // Selbst gebaute Workouts stehen vorne.
+          final lib = WorkoutLibrary([
+            ...app.customWorkouts.workouts,
+            ...snap.data!.workouts,
+          ]);
           final list = _visible(lib);
           return Column(
             children: [
@@ -118,13 +162,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   itemCount: list.length,
                   itemBuilder: (context, i) => _WorkoutTile(
                     workout: list[i],
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            WorkoutDetailScreen(app: app, workout: list[i]),
-                      ),
-                    ),
+                    onTap: () => _open(list[i]),
                   ),
                 ),
               ),

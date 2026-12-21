@@ -10,6 +10,15 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 
 ## Unveröffentlicht
 
+### Neu
+- Workout Builder: In der Workoutbibliothek stellst du über „Workout bauen“
+  eigene Workouts zusammen, mit Intervallserien, Rampen, freier Fahrt,
+  Trittfrequenz und eigenen Hinweistexten. Profil, Dauer, TSS und IF
+  rechnen beim Bauen mit. Selbst gebaute Workouts stehen oben in der
+  Bibliothek (Quelle „Selbst gebaut“) und lassen sich jederzeit bearbeiten,
+  kopieren und löschen. Mit „Kopie bearbeiten“ wird jedes andere Workout zur
+  Vorlage.
+
 ## 1.0.24 – 19.12.2026
 
 ### Neu

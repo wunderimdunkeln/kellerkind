@@ -19,6 +19,12 @@ Schritt 2 von 4: Workout-Player.
 4. Nach der Fahrt gibt es eine Zusammenfassung (Ø Leistung, NP, TSS, Puls)
    und den Export als FIT-Datei oder zu Strava.
 
+**Workout Builder**: In der Bibliothek auf „Workout bauen“, oder bei einem
+vorhandenen Workout auf „Kopie bearbeiten“. Selbst gebaute Workouts liegen in
+`custom_workouts.json` im Datenordner der App, nur auf diesem Computer. Der
+Tagesvorschlag schlägt sie nicht vor, gefahrene zählen aber im Verlauf mit.
+Code: `lib/builder/` (Modell, Speicher), `lib/ui/builder/` (Oberfläche).
+
 Tastatur während der Fahrt: Leertaste = Pause/Weiter, ↑/↓ = Intensität
 ±1 %, → = Intervall überspringen, O = Overlay-Modus, K = kleines Overlay-Fenster, T = durchsichtiger
 Hintergrund im Overlay-Modus, M = Ansicht Kacheln/Minimal.

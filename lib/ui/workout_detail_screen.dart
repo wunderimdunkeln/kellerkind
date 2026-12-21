@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../ble/device_manager.dart';
+import '../builder/workout_draft.dart';
 import '../workouts/workout.dart';
+import 'builder/workout_builder_screen.dart';
 import 'devices_screen.dart';
 import 'ride_screen.dart';
 import '../player/hud_mapping.dart';
@@ -19,12 +21,86 @@ class WorkoutDetailScreen extends StatelessWidget {
   final AppState app;
   final Workout workout;
 
+  Future<void> _copy(BuildContext context, Workout w) async {
+    final copy = await WorkoutBuilderScreen.copy(context, app, w);
+    if (copy == null || !context.mounted) return;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => WorkoutDetailScreen(app: app, workout: copy),
+      ),
+    );
+  }
+
+  Future<void> _delete(BuildContext context, Workout w) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Workout löschen?'),
+        content: Text(
+          '„${w.name}“ wird gelöscht. Gefahrene Einheiten bleiben im '
+          'Trainingsverlauf.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Abbrechen'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Löschen'),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !context.mounted) return;
+    try {
+      await app.customWorkouts.delete(w.id);
+    } on Object catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Workout konnte nicht gelöscht werden: $e')),
+      );
+      return;
+    }
+    if (context.mounted) Navigator.pop(context);
+  }
+
   @override
-  Widget build(BuildContext context) {
-    final w = workout;
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: app.customWorkouts,
+    // Nach dem Bearbeiten gleich der neue Stand.
+    builder: (context, _) =>
+        _page(context, app.customWorkouts.byId(workout.id) ?? workout),
+  );
+
+  Widget _page(BuildContext context, Workout w) {
     final t = Theme.of(context).textTheme;
+    final WorkoutDraft? draft = app.customWorkouts.draftOf(w.id);
     return Scaffold(
-      appBar: AppBar(title: Text(w.name)),
+      appBar: AppBar(
+        title: Text(w.name),
+        actions: [
+          if (draft != null)
+            TextButton.icon(
+              icon: const Icon(Icons.edit_outlined),
+              label: const Text('Bearbeiten'),
+              onPressed: () => WorkoutBuilderScreen.edit(context, app, draft),
+            ),
+          TextButton.icon(
+            icon: const Icon(Icons.copy),
+            label: Text(draft != null ? 'Kopieren' : 'Kopie bearbeiten'),
+            onPressed: () => _copy(context, w),
+          ),
+          if (draft != null)
+            IconButton(
+              tooltip: 'Workout löschen',
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () => _delete(context, w),
+            ),
+          const SizedBox(width: 8),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
