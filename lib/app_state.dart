@@ -6,6 +6,7 @@ import 'account/account_service.dart';
 import 'account/rider_profile.dart';
 import 'ble/device_manager.dart';
 import 'coach/coach_store.dart';
+import 'builder/custom_workouts.dart';
 import 'coach/history.dart';
 import 'coach/speed_from_strava.dart';
 import 'export/speed_profile.dart';
@@ -48,6 +49,11 @@ class AppState {
        rides = dataDir == null
            ? null
            : RideStore(Directory('${dataDir.path}/rides')),
+       customWorkouts = CustomWorkouts(
+         file: dataDir == null
+             ? null
+             : File('${dataDir.path}/custom_workouts.json'),
+       ),
        strava =
            strava ??
            StravaExporter(
@@ -126,6 +132,10 @@ class AppState {
   /// ("Null check operator used on a null value").
   late final Future<WorkoutLibrary> library = WorkoutLibrary.load(_bundle);
 
+  /// Workouts built by the rider, kept on this computer. Not part of
+  /// [library], so the coach neither suggests nor calibrates with them.
+  final CustomWorkouts customWorkouts;
+
   /// Functional Threshold Power in watts. Saved locally and, when signed
   /// in, in the shared mybrevet account.
   final ValueNotifier<int> ftp = ValueNotifier(200);
@@ -150,6 +160,7 @@ class AppState {
   /// Loads what is saved on disk. Call once before the first frame.
   Future<void> loadLocal() async {
     await settings.load();
+    await customWorkouts.load();
     await strava.refresh();
     await refreshSpeedProfile();
     weightKg.addListener(refreshSpeedProfile);
