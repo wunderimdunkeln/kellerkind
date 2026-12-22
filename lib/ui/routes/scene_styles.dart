@@ -153,7 +153,7 @@ extension _SceneStyles on RouteScenePainter {
     for (var n = (far.at / every).ceil() - 1; n * every >= near.at; n--) {
       final seed = n * 7 + inner.$1.round() * 31;
       if (scenery.random(seed, 260) > (steep ? 0.75 : 0.22)) continue;
-      final p = _between(near, far, n * every);
+      final p = _pointAt(n * every);
       final f = (p.at - near.at) / (far.at - near.at);
       Offset at(double across) {
         final x = inner.$1 + (outer.$1 - inner.$1) * across;
@@ -212,7 +212,7 @@ extension _SceneStyles on RouteScenePainter {
     final steps = math.max(1, ((far.at - near.at) / fine).round());
     final left = <Offset>[], right = <Offset>[];
     for (var k = 0; k <= steps; k++) {
-      final p = _between(near, far, near.at + (far.at - near.at) * k / steps);
+      final p = _pointAt(near.at + (far.at - near.at) * k / steps);
       final low = k == 0 ? 1.5 : 0.0;
       left.add(Offset(_x(p, -_edge(p.at, -1)), _y(p, 0) + low));
       right.add(Offset(_x(p, _edge(p.at, 1)), _y(p, 0) + low));
@@ -237,8 +237,7 @@ extension _SceneStyles on RouteScenePainter {
     final from = identical(near, slices.first) ? near.at - 8 : near.at;
     Offset on(double at, double x) {
       final a = math.max(at, slices.first.at);
-      final i = RouteScenePainter._sliceAt(slices, a);
-      final p = _between(slices[i], slices[i + 1], a);
+      final p = _pointAt(a);
       return Offset(_x(p, x), _y(p, 0));
     }
 
@@ -443,7 +442,7 @@ extension _SceneStyles on RouteScenePainter {
       for (final side in const [-1, 1]) {
         final seed = n * 2 + (side < 0 ? 0 : 1);
         if (scenery.random(seed, 300) > 0.6) continue;
-        final p = _between(near, far, n * 0.9);
+        final p = _pointAt(n * 0.9);
         if (p.s < 3) continue;
         final x = side * (3.25 + 2.6 * scenery.random(seed, 301));
         final h = 0.18 + 0.3 * scenery.random(seed, 302);
@@ -720,14 +719,13 @@ extension _SceneStyles on RouteScenePainter {
   ) {
     const every = 40.0, x = -RouteScenePainter._roadHalf - 2.2, height = 7.5;
     for (var n = (far.at / every).ceil() - 1; n * every >= near.at; n--) {
-      final p = _between(near, far, n * every);
+      final p = _pointAt(n * every);
       if (p.s < 5) continue;
       // Poles never stand quite straight.
       final lean = (scenery.random(n, 230) - 0.5) * 0.7;
       final next = (n + 1) * every;
       if (next < slices.last.at) {
-        final i = RouteScenePainter._sliceAt(slices, next);
-        final q = _between(slices[i], slices[i + 1], next);
+        final q = _pointAt(next);
         final nextLean = (scenery.random(n + 1, 230) - 0.5) * 0.7;
         final wires = Path();
         for (final arm in const [-0.7, 0.0, 0.7]) {
@@ -769,7 +767,7 @@ extension _SceneStyles on RouteScenePainter {
       _ink(canvas, pole, p.s, n * 4, width: 0.7);
     }
     for (var km = (far.at / 1000).ceil() - 1; km * 1000 >= near.at; km--) {
-      final p = _between(near, far, km * 1000);
+      final p = _pointAt(km * 1000);
       if (km == 0 || p.s < 3 || p.s > 200) continue;
       const lateral = RouteScenePainter._roadHalf + 1.2;
       final stone = RRect.fromRectAndCorners(
@@ -981,7 +979,7 @@ extension _SceneStyles on RouteScenePainter {
     const every = 35.0, height = 6.0;
     for (var n = (far.at / every).ceil() - 1; n * every >= near.at; n--) {
       final side = n.isEven ? 1 : -1;
-      final p = _between(near, far, n * every);
+      final p = _pointAt(n * every);
       if (p.s < 6 || !town(side)) continue;
       final x = side * (RouteScenePainter._roadHalf + 1.6);
       final lamp = Offset(_x(p, x - side * 1.4), _y(p, height - 0.1));

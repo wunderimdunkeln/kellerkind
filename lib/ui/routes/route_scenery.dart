@@ -126,10 +126,17 @@ class RouteScenery {
     return out;
   }
 
+  /// Direction of the road in radians. Goes through the points in a smooth
+  /// curve, so the view does not turn in jerks.
   double headingAt(double meters) {
-    final x = (meters / route.stepM).clamp(0.0, _heading.length - 1.0);
-    final i = math.min(x.floor(), _heading.length - 2);
-    return _heading[i] + (_heading[i + 1] - _heading[i]) * (x - i);
+    final last = _heading.length - 1;
+    final x = (meters / route.stepM).clamp(0.0, last.toDouble());
+    final i = x.round(), t = x - i;
+    final before = _heading[math.max(0, i - 1)];
+    final after = _heading[math.min(last, i + 1)];
+    return before * (0.5 - t) * (0.5 - t) / 2 +
+        _heading[i] * (0.75 - t * t) +
+        after * (0.5 + t) * (0.5 + t) / 2;
   }
 
   /// How sharply the road bends in radians per metre, right is positive.

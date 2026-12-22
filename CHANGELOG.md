@@ -32,6 +32,8 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
   Strecke oder vor dem Start und wechselst während der Fahrt mit der Taste C.
 
 ### Verbessert
+- Bäume, Häuser und Masten gleiten auf den Strecken ruhig vorbei, statt in
+  Kurven zu springen, und wachsen in der Ferne ins Bild.
 - In der 1st Person bewegt sich die Kamera jetzt mit: Sie wippt mit jedem
   Tritt, neigt sich in die Kurven und schwankt stärker, wenn du aus dem Sattel
   gehst.
