@@ -1,137 +1,8 @@
 /// What puts the drawn (Belleville) theme into the France of the 1960s:
-/// parked cars, lamps, road signs, aerials and painted advertisements.
+/// lamps, road signs, aerials and painted advertisements.
 part of 'route_scene.dart';
 
-/// A car seen from the side, from its tail to its nose, in metres. The shapes
-/// are typical of the time, not true to a model.
-class _CarShape {
-  const _CarShape(
-    this.length,
-    this.width,
-    this.outline,
-    this.glass, {
-    required this.rearWindow,
-    required this.windscreen,
-    this.ribbed = false,
-  });
-
-  final double length, width;
-
-  /// Tail, roof and nose as distance from the tail and height.
-  final List<(double, double)> outline;
-
-  /// The side windows.
-  final List<List<(double, double)>> glass;
-
-  /// The pieces of [outline] that are glass, by their first point.
-  final int rearWindow, windscreen;
-  final bool ribbed;
-}
-
 extension _SceneSixties on RouteScenePainter {
-  static const _cars = [
-    // Small, with a round back and a canvas roof.
-    _CarShape(
-      3.8,
-      1.48,
-      [
-        (0, 0.42),
-        (0.05, 0.85),
-        (0.3, 1.22),
-        (0.8, 1.52),
-        (1.6, 1.6),
-        (2.15, 1.5),
-        (2.5, 1.05),
-        (3.1, 0.98),
-        (3.6, 0.78),
-        (3.8, 0.42),
-      ],
-      [
-        [(0.55, 1.05), (0.85, 1.4), (1.4, 1.46), (1.4, 1.05)],
-        [(1.5, 1.05), (1.5, 1.46), (2.05, 1.4), (2.3, 1.05)],
-      ],
-      rearWindow: 2,
-      windscreen: 5,
-    ),
-    // Long, low and pointed.
-    _CarShape(
-      4.8,
-      1.75,
-      [
-        (0, 0.4),
-        (0.05, 0.72),
-        (0.7, 0.95),
-        (1.35, 1.38),
-        (2.2, 1.47),
-        (2.7, 1.38),
-        (3.25, 0.98),
-        (4.2, 0.82),
-        (4.7, 0.6),
-        (4.8, 0.38),
-      ],
-      [
-        [(1.1, 0.98), (1.5, 1.32), (1.95, 1.37), (1.95, 0.98)],
-        [(2.05, 0.98), (2.05, 1.38), (2.6, 1.32), (3.0, 0.98)],
-      ],
-      rearWindow: 2,
-      windscreen: 5,
-    ),
-    // A plain estate car.
-    _CarShape(
-      3.65,
-      1.5,
-      [
-        (0, 0.42),
-        (0.03, 0.95),
-        (0.3, 1.48),
-        (1.2, 1.55),
-        (2.1, 1.5),
-        (2.55, 1.0),
-        (3.4, 0.92),
-        (3.6, 0.75),
-        (3.65, 0.42),
-      ],
-      [
-        [(0.35, 1.0), (0.5, 1.38), (0.95, 1.4), (0.95, 1.0)],
-        [(1.05, 1.0), (1.05, 1.41), (1.55, 1.41), (1.55, 1.0)],
-        [(1.65, 1.0), (1.65, 1.41), (2.05, 1.38), (2.35, 1.0)],
-      ],
-      rearWindow: 1,
-      windscreen: 4,
-    ),
-    // A delivery van of ribbed sheet metal.
-    _CarShape(
-      4.3,
-      1.9,
-      [
-        (0, 0.3),
-        (0, 1.25),
-        (0.05, 2.0),
-        (0.25, 2.25),
-        (3.0, 2.25),
-        (3.25, 2.05),
-        (3.55, 1.35),
-        (4.15, 1.15),
-        (4.3, 0.35),
-      ],
-      [
-        [(2.45, 1.3), (2.45, 1.95), (3.1, 1.95), (3.35, 1.3)],
-      ],
-      rearWindow: 1,
-      windscreen: 5,
-      ribbed: true,
-    ),
-  ];
-  static const _paints = [
-    Color(0xFF8FA3A0),
-    Color(0xFFE3D3A6),
-    Color(0xFF6E8C7A),
-    Color(0xFF7F2F2A),
-    Color(0xFF4F6C80),
-    Color(0xFFB9A98A),
-    Color(0xFF3A3A38),
-  ];
-  static const _lampYellow = Color(0xFFF5CF55);
   static const _adverts = [
     ('APERITIF', 'ROUGE', Color(0xFF2F4F78), Color(0xFFEBCB6A)),
     ('SAVON', 'BLANC', Color(0xFF4F8C8A), Color(0xFFF0E4C2)),
@@ -145,7 +16,7 @@ extension _SceneSixties on RouteScenePainter {
 
   // ---- Along the road ----
 
-  /// Cars, lamps and signs by the slice they are painted with. Houses are
+  /// Lamps and signs by the slice they are painted with. Houses are
   /// painted as a whole at their near end, so what stands in front of one has
   /// to follow it.
   Map<int, List<void Function(Canvas)>> _streetBySlice(
@@ -162,17 +33,6 @@ extension _SceneSixties on RouteScenePainter {
     void add(double at, int side, void Function(Canvas) paint) =>
         items.add((at, side, paint));
 
-    // Cars beside the rider still show their front half.
-    const every = 6.5;
-    for (var n = ((start - 5) / every).ceil(); n * every < start + 220; n++) {
-      final at = n * every;
-      for (final side in const [-1, 1]) {
-        if (scenery.random(n, 400 + side) > 0.3 || !_inTown(at, side)) continue;
-        add(at, side, (canvas) {
-          _paintCar(canvas, slices, at, side, n * 2 + (side < 0 ? 0 : 1));
-        });
-      }
-    }
     const lamps = 32.0, signs = 170.0;
     for (var n = ((start + 5) / lamps).ceil(); n * lamps < start + 330; n++) {
       // The telegraph poles stand on the left.
@@ -214,168 +74,6 @@ extension _SceneSixties on RouteScenePainter {
         scenery.landAt(section, at, side, 0) == Land.settlement;
   }
 
-  /// A car parked at [at], with the traffic: on the left it looks at the
-  /// rider.
-  void _paintCar(
-    Canvas canvas,
-    List<_Slice> slices,
-    double at,
-    int side,
-    int seed,
-  ) {
-    final r = scenery.random(seed, 410);
-    final car =
-        _cars[r < 0.4
-            ? 0
-            : r < 0.62
-            ? 1
-            : r < 0.86
-            ? 2
-            : 3];
-    final paint = _paints[(scenery.random(seed, 411) * _paints.length).floor()];
-    final s = math.max(0.0, at - slices.first.at);
-    final alpha = _SceneHouses._fade(s, 170, 220);
-    final inner = side * (RouteScenePainter._roadHalf + 0.45);
-    final outer = inner + side * car.width;
-    // Projecting is the expensive part, so the road is asked only once for
-    // each distance.
-    final roads = <double, _Slice>{};
-    Offset on(double x, double height, double across) {
-      final along = side > 0 ? x : car.length - x;
-      final p = roads[along] ??= _roadAt(slices, at + along);
-      return Offset(_x(p, across), _y(p, height));
-    }
-
-    void fill(List<Offset> corners, Color color) {
-      _path
-        ..reset()
-        ..addPolygon(corners, true);
-      canvas.drawPath(
-        _path,
-        _paint..color = _fog(color, s).withValues(alpha: alpha),
-      );
-    }
-
-    // Shadow on the ground.
-    _path
-      ..reset()
-      ..addPolygon([
-        on(-0.1, 0, inner - side * 0.15),
-        on(car.length + 0.1, 0, inner - side * 0.15),
-        on(car.length + 0.1, 0, outer),
-        on(-0.1, 0, outer),
-      ], true);
-    canvas.drawPath(
-      _path,
-      _paint..color = _look.ink!.withValues(alpha: 0.35 * alpha),
-    );
-
-    // Across the car, from its far end to the near one.
-    final outline = car.outline;
-    final dark = Color.lerp(paint, _look.ink, 0.28)!;
-    final light = Color.lerp(paint, _SceneHouses._cream, 0.25)!;
-    final last = outline.length - 2;
-    for (var k = 0; k <= last; k++) {
-      final i = side > 0 ? last - k : k;
-      final (x0, h0) = outline[i];
-      final (x1, h1) = outline[i + 1];
-      final corners = [
-        on(x0, h0, inner),
-        on(x1, h1, inner),
-        on(x1, h1, outer),
-        on(x0, h0, outer),
-      ];
-      final steep = (h1 - h0).abs() > (x1 - x0).abs();
-      fill(corners, steep ? paint : light);
-      if (i == car.rearWindow || i == car.windscreen) {
-        final middle =
-            corners.reduce((a, b) => a + b) / corners.length.toDouble();
-        fill([
-          for (final c in corners) Offset.lerp(middle, c, 0.8)!,
-        ], _look.window);
-      }
-      if (s < 120) _ink(canvas, corners, s, seed + i, width: 0.4);
-    }
-    // The end that looks at the rider: bumper, plate and lamps.
-    final front = side < 0;
-    final end = front ? car.length : 0.0;
-    final m = _focal / _roadAt(slices, at).z;
-    if (at > slices.first.at) {
-      double across(double share) => inner + side * car.width * share;
-      fill([
-        on(end, 0.3, inner),
-        on(end, 0.3, outer),
-        on(end, 0.43, outer),
-        on(end, 0.43, inner),
-      ], const Color(0xFFBFC2B4));
-      // French plates were black.
-      fill([
-        on(end, 0.45, across(0.36)),
-        on(end, 0.45, across(0.64)),
-        on(end, 0.57, across(0.64)),
-        on(end, 0.57, across(0.36)),
-      ], _SceneHouses._iron);
-      final nose = outline[front ? outline.length - 3 : 1];
-      for (final share in const [0.14, 0.86]) {
-        final lamp = on(nose.$1, front ? nose.$2 - 0.12 : 0.62, across(share));
-        final size = (front ? 0.13 : 0.07) * m;
-        if (size < 0.6) continue;
-        canvas.drawCircle(
-          lamp,
-          size,
-          _paint
-            ..color = _fog(
-              front ? _lampYellow : _look.postMark,
-              s,
-            ).withValues(alpha: alpha),
-        );
-        if (s < 90) {
-          canvas.drawCircle(lamp, size, _pen(s, 0.5));
-        }
-      }
-    }
-    // The body covers the upper part of the wheels.
-    const wheel = 0.31;
-    for (final x in [car.length * 0.19, car.length * 0.81]) {
-      List<Offset> ring(double r) => [
-        for (var k = 0; k < 12; k++)
-          on(
-            x + r * math.cos(k * math.pi / 6),
-            wheel + r * math.sin(k * math.pi / 6),
-            inner - side * 0.02,
-          ),
-      ];
-      fill(ring(wheel), _SceneHouses._iron);
-      if (s < 120) fill(ring(wheel * 0.5), _SceneHouses._cream);
-    }
-    // The side towards the road.
-    final flank = [for (final (x, h) in outline) on(x, h, inner)];
-    fill(flank, dark);
-    if (s < 160) {
-      for (final pane in car.glass) {
-        fill([for (final (x, h) in pane) on(x, h, inner)], _look.window);
-      }
-    }
-    if (car.ribbed && s < 60) {
-      final ribs = Path();
-      for (var h = 0.55; h < 1.25; h += 0.14) {
-        ribs.addPolygon([on(0.1, h, inner), on(3.4, h, inner)], false);
-      }
-      canvas.drawPath(ribs, _pen(s, 0.3));
-    } else if (s < 60) {
-      final doors = Path();
-      final joint = (car.glass.last.first.$1 + car.glass[0].last.$1) / 2;
-      doors
-        ..addPolygon([on(joint, 0.4, inner), on(joint, 1.0, inner)], false)
-        ..addPolygon([
-          on(0.2, 0.72, inner),
-          on(car.length - 0.5, 0.72, inner),
-        ], false);
-      canvas.drawPath(doors, _pen(s, 0.4));
-    }
-    _ink(canvas, flank, s, seed + 20, width: 0.7);
-  }
-
   Paint _pen(double s, double width) => _SceneStyles._stroke
     ..color = _inkColor(s)
     ..strokeWidth = _inkWidth(s) * width;
@@ -384,7 +82,7 @@ extension _SceneSixties on RouteScenePainter {
   void _paintLantern(Canvas canvas, List<_Slice> slices, double at) {
     const height = 6.2;
     final p = _roadAt(slices, at);
-    const x = RouteScenePainter._roadHalf + 2.3;
+    final x = _roadHalf(p.at) + 2.3;
     Offset on(double dx, double h) => Offset(_x(p, x + dx), _y(p, h));
     final m = _focal / p.z;
     final arm = Path()
@@ -417,7 +115,7 @@ extension _SceneSixties on RouteScenePainter {
   /// A yellow warning triangle with a red rim.
   void _paintWarning(Canvas canvas, List<_Slice> slices, double at) {
     final p = _roadAt(slices, at);
-    const x = RouteScenePainter._roadHalf + 1.5;
+    final x = _roadHalf(p.at) + 1.5;
     Offset on(double dx, double h) => Offset(_x(p, x + dx), _y(p, h));
     // Red and white rings around the post.
     for (var k = 0; k < 6; k++) {
@@ -484,7 +182,7 @@ extension _SceneSixties on RouteScenePainter {
     if (a < wall.from || b > wall.to) return;
     final board = Path();
     wall.add(board, a, b, low, high);
-    _draw(canvas, board, ground, h, alpha * 0.78);
+    _draw(canvas, board, ground, h, alpha * 0.62);
     _outline(canvas, board, h, alpha * 0.5, 0.4);
     if (h.s > 130) return;
     final wide = (b - a) * 0.86, middle = (a + b) / 2;

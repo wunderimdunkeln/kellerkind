@@ -107,6 +107,8 @@ Speichern. Beim Trennen von Strava verschwinden sie sofort.
   (OpenStreetMap, höchstens 3.000 Kacheln und 50 MB je Fahrt). Gelände:
   Terrain Tiles auf AWS. Beide ohne Konto; die Server sehen, welche Kacheln
   entlang der Strecke geladen werden.
+  Die Breite der gefahrenen Straße folgt ihrer Art in der Karte (`_roadOf` in
+  `environment_builder.dart`), denn echte Breiten stehen nicht in den Kacheln.
 - **Themes** (`lib/ui/routes/scene_theme.dart`): „Klar“, „Belleville“ und
   „Nachtfahrt“ ändern nur, wie gezeichnet wird, nicht, was wo steht. Ein
   Wechsel lädt deshalb nichts neu. Auswahl auf der Seite der Strecke und auf
@@ -114,9 +116,9 @@ Speichern. Beim Trennen von Strava verschwinden sie sofort.
   `SceneLook`, die Zeichnungen der beiden neuen Themes in `scene_styles.dart`.
   Die Häuser von „Belleville“ (`scene_houses.dart`) sind Dorfhäuser, in dicht
   bebauten Teilen großer Städte Pariser Häuser. Was eine große Stadt ist,
-  sagen die Ortsnamen der Karte (`EnvironmentBuilding.city`). Autos, Laternen,
+  sagen die Ortsnamen der Karte (`EnvironmentBuilding.city`). Laternen,
   Warnschilder, Wandreklame und Antennen der 60er Jahre stehen in
-  `scene_sixties.dart`; Automodelle und Marken sind erfunden.
+  `scene_sixties.dart`; die Marken sind erfunden.
 - **Kamera** (`lib/ui/routes/rider/`): 1st Person oder 3rd Person, Taste C
   wechselt, gespeichert in `settings.json`. `RiderMotion` macht aus
   Trittfrequenz, Leistung, Tempo, Steigung und Kurven eine Haltung (Kurbel,
