@@ -97,14 +97,15 @@ extension _SceneStyles on RouteScenePainter {
     final folds = Path();
     const step = 0.05;
     final half = math.atan(size.width / 2 / _focal) + step;
-    final heading = scenery.headingAt(distance.value);
+    final heading = _heading;
     for (
       var i = ((heading - half) / step).floor();
       i <= ((heading + half) / step).ceil();
       i++
     ) {
       if (scenery.random(i, 320) < 0.35) continue;
-      final x = _centerX + _focal * (i * step - heading);
+      final x =
+          _centerX + _focal * math.tan((i * step - heading).clamp(-1.5, 1.5));
       final y = top + (low - top) * (0.1 + 0.75 * scenery.random(i, 321));
       final long = 1080 * _unit * (0.02 + 0.05 * scenery.random(i, 322));
       final slant = scenery.random(i, 323) < 0.5 ? -1.6 : 1.6;
@@ -154,12 +155,14 @@ extension _SceneStyles on RouteScenePainter {
       final seed = n * 7 + inner.$1.round() * 31;
       if (scenery.random(seed, 260) > (steep ? 0.75 : 0.22)) continue;
       final p = _pointAt(n * every);
+      if (p.beside(inner.$1).z < 1) continue;
       final f = (p.at - near.at) / (far.at - near.at);
       Offset at(double across) {
         final x = inner.$1 + (outer.$1 - inner.$1) * across;
         final low = inner.$2 + (inner.$3 - inner.$2) * f;
         final high = outer.$2 + (outer.$3 - outer.$2) * f;
-        return Offset(_x(p, x), _y(p, low + (high - low) * across));
+        final q = p.beside(x, low + (high - low) * across);
+        return Offset(_x(q, 0), _y(q, 0));
       }
 
       var across = scenery.random(seed, 261) * 0.5;
@@ -199,31 +202,34 @@ extension _SceneStyles on RouteScenePainter {
     return _roadHalf(at) + 0.1 - (broken(i) * (1 - f) + broken(i + 1) * f);
   }
 
-  void _paintBrokenRoad(
-    Canvas canvas,
-    _Slice near,
-    _Slice far,
-    List<_Slice> slices,
-  ) {
+  void _paintBrokenRoad(Canvas canvas, _Slice near, _Slice far) {
     final half = _roadHalf(near.at);
     // The broken edge is finer than the slices.
     final fine = near.s < 30 ? 0.4 : (near.s < 90 ? 1.25 : 1000.0);
     final steps = math.max(1, ((far.at - near.at) / fine).round());
-    final left = <Offset>[], right = <Offset>[];
+    final left = <_Slice>[], right = <_Slice>[];
     for (var k = 0; k <= steps; k++) {
       final p = _pointAt(near.at + (far.at - near.at) * k / steps);
-      final low = k == 0 ? 1.5 : 0.0;
-      left.add(Offset(_x(p, -_edge(p.at, -1)), _y(p, 0) + low));
-      right.add(Offset(_x(p, _edge(p.at, 1)), _y(p, 0) + low));
+      left.add(p.beside(-_edge(p.at, -1)));
+      right.add(p.beside(_edge(p.at, 1)));
     }
-    _path
-      ..reset()
-      ..addPolygon([...left, ...right.reversed], true);
-    canvas.drawPath(_path, _paint..color = _fog(_look.road, far.s));
+    _fillFace(canvas, [
+      ...left,
+      ...right.reversed,
+    ], _fog(_look.road, math.max(near.s, far.s)));
     if (near.s > 220) return;
-    final edges = Path()
-      ..addPolygon(left, false)
-      ..addPolygon(right, false);
+    final edges = Path();
+    for (final edge in [left, right]) {
+      for (var k = 1; k < edge.length; k++) {
+        if (edge[k - 1].z < RouteScenePainter._near ||
+            edge[k].z < RouteScenePainter._near) {
+          continue;
+        }
+        edges.addPolygon([
+          for (final p in [edge[k - 1], edge[k]]) Offset(_x(p, 0), _y(p, 0)),
+        ], false);
+      }
+    }
     canvas.drawPath(
       edges,
       _stroke
@@ -232,12 +238,10 @@ extension _SceneStyles on RouteScenePainter {
     );
     if (near.s > 110) return;
 
-    // What begins behind the rider still reaches into the picture.
-    final from = identical(near, slices.first) ? near.at - 8 : near.at;
+    final from = near.at;
     Offset on(double at, double x) {
-      final a = math.max(at, slices.first.at);
-      final p = _pointAt(a);
-      return Offset(_x(p, x), _y(p, 0));
+      final p = _pointAt(at).beside(x);
+      return Offset(_x(p, 0), _y(p, 0));
     }
 
     /// Calls [draw] for a random share of the places every [every] metres.
@@ -478,12 +482,12 @@ extension _SceneStyles on RouteScenePainter {
           ], false);
         }
       }
-      final a = on(start, 0), b = on(start, 0.13);
+      final z = math.max(2.5, _pointAt(start + long / 2).z);
       canvas.drawPath(
         path,
         _stroke
           ..color = _fog(_look.line, s).withValues(alpha: 0.62)
-          ..strokeWidth = math.max(_unit, (b - a).distance),
+          ..strokeWidth = math.max(_unit, 0.13 * _focal / z),
       );
     }
   }
@@ -496,15 +500,16 @@ extension _SceneStyles on RouteScenePainter {
       for (final side in const [-1, 1]) {
         final seed = n * 2 + (side < 0 ? 0 : 1);
         if (scenery.random(seed, 300) > 0.6) continue;
-        final p = _pointAt(n * 0.9);
-        if (p.s < 3) continue;
-        final x = side * (3.25 + 2.6 * scenery.random(seed, 301));
+        // Not on a wide road.
+        final x = _roadHalf(n * 0.9) + 0.25 + 2.6 * scenery.random(seed, 301);
+        final p = _pointAt(n * 0.9).beside(side * x);
+        if (p.z < 1.5) continue;
         final h = 0.18 + 0.3 * scenery.random(seed, 302);
         for (var k = -1; k <= 1; k++) {
           path
-            ..moveTo(_x(p, x + k * 0.06), _y(p, 0))
+            ..moveTo(_x(p, k * 0.06), _y(p, 0))
             ..lineTo(
-              _x(p, x + k * (0.16 + 0.1 * scenery.random(seed + k, 303))),
+              _x(p, k * (0.16 + 0.1 * scenery.random(seed + k, 303))),
               _y(p, h * (k == 0 ? 1 : 0.7)),
             );
         }
@@ -580,18 +585,6 @@ extension _SceneStyles on RouteScenePainter {
         ..reset()
         ..addPolygon(trunk, true);
       canvas.drawPath(_path, _paint..color = _fog(_look.leafTrunk, p.s));
-      if (x.abs() < 14) {
-        // Trees beside the road were painted white against accidents.
-        _path
-          ..reset()
-          ..addPolygon([
-            at(-w * 1.75 - lean * 0.1, 0.5),
-            at(-w * 1.3 - lean * 0.22, 1.4),
-            at(w * 1.3 - lean * 0.22, 1.4),
-            at(w * 1.75 - lean * 0.1, 0.5),
-          ], true);
-        canvas.drawPath(_path, _paint..color = _fog(_look.line, p.s));
-      }
       _ink(canvas, trunk, p.s, seed);
     }
     // Many small tufts of leaves instead of one smooth crown.
@@ -715,99 +708,87 @@ extension _SceneStyles on RouteScenePainter {
     _ink(canvas, all, p.s, seed, width: 0.8);
   }
 
-  /// Telegraph poles on the left with sagging wires, and a milestone every
-  /// kilometre on the right.
-  void _paintPoles(
-    Canvas canvas,
-    _Slice near,
-    _Slice far,
-    List<_Slice> slices,
-  ) {
-    const every = 40.0, height = 7.5;
-    for (var n = (far.at / every).ceil() - 1; n * every >= near.at; n--) {
-      final p = _pointAt(n * every);
-      if (p.s < 5) continue;
-      final x = -_roadHalf(p.at) - 2.2;
-      // Poles never stand quite straight.
-      final lean = (scenery.random(n, 230) - 0.5) * 0.7;
-      final next = (n + 1) * every;
-      if (next < slices.last.at) {
-        final q = _pointAt(next);
-        final nextX = -_roadHalf(next) - 2.2;
-        final nextLean = (scenery.random(n + 1, 230) - 0.5) * 0.7;
-        final wires = Path();
-        for (final arm in const [-0.7, 0.0, 0.7]) {
-          final a = Offset(_x(p, x + lean + arm), _y(p, height - 0.5));
-          final b = Offset(_x(q, nextX + nextLean + arm), _y(q, height - 0.5));
-          final sag = 0.9 * _focal * 2 / (p.z + q.z);
-          wires
-            ..moveTo(a.dx, a.dy)
-            ..quadraticBezierTo(
-              (a.dx + b.dx) / 2,
-              (a.dy + b.dy) / 2 + sag,
-              b.dx,
-              b.dy,
-            );
+  static const _poleEvery = 40.0, _poleHeight = 7.5;
+
+  _Slice _poleAt(int n) {
+    final at = n * _poleEvery;
+    return _pointAt(at).beside(-_beside(at, 2.2));
+  }
+
+  /// Poles never stand quite straight.
+  double _poleLean(int n) => (scenery.random(n, 230) - 0.5) * 0.7;
+
+  /// A telegraph pole at [p] with sagging wires to the [next] one.
+  void _paintPole(Canvas canvas, int n, _Slice p, _Slice? next) {
+    const height = _poleHeight;
+    final lean = _poleLean(n);
+    if (next != null) {
+      final wires = Path();
+      for (final arm in const [-0.7, 0.0, 0.7]) {
+        final a = p.beside(lean + arm, height - 0.5);
+        final b = next.beside(_poleLean(n + 1) + arm, height - 0.5);
+        const parts = 10;
+        var drawing = false;
+        for (var k = 0; k <= parts; k++) {
+          final t = k / parts;
+          final q = a.mix(b, t);
+          // The part behind the eyes is left out.
+          if (q.z < RouteScenePainter._near) {
+            drawing = false;
+            continue;
+          }
+          final x = _x(q, 0), y = _y(q, -3.6 * t * (1 - t));
+          drawing ? wires.lineTo(x, y) : wires.moveTo(x, y);
+          drawing = true;
         }
-        canvas.drawPath(
-          wires,
-          _stroke
-            ..color = _inkColor(p.s)
-            ..strokeWidth = math.max(0.8, _inkWidth(p.s) * 0.5),
-        );
       }
-      final pole = [
-        Offset(_x(p, x - 0.12), _y(p, 0)),
-        Offset(_x(p, x + lean - 0.08), _y(p, height)),
-        Offset(_x(p, x + lean + 0.08), _y(p, height)),
-        Offset(_x(p, x + 0.12), _y(p, 0)),
-      ];
-      _path
-        ..reset()
-        ..addPolygon(pole, true)
-        ..addPolygon([
-          Offset(_x(p, x + lean - 0.9), _y(p, height - 0.55)),
-          Offset(_x(p, x + lean - 0.9), _y(p, height - 0.7)),
-          Offset(_x(p, x + lean + 0.9), _y(p, height - 0.7)),
-          Offset(_x(p, x + lean + 0.9), _y(p, height - 0.55)),
-        ], true);
-      canvas.drawPath(_path, _paint..color = _fog(_look.post, p.s));
-      _ink(canvas, pole, p.s, n * 4, width: 0.7);
-    }
-    for (var km = (far.at / 1000).ceil() - 1; km * 1000 >= near.at; km--) {
-      final p = _pointAt(km * 1000);
-      if (km == 0 || p.s < 3 || p.s > 200) continue;
-      final lateral = _roadHalf(p.at) + 1.2;
-      final stone = RRect.fromRectAndCorners(
-        Rect.fromLTRB(
-          _x(p, lateral - 0.3),
-          _y(p, 0.95),
-          _x(p, lateral + 0.3),
-          _y(p, 0),
-        ),
-        topLeft: Radius.circular(0.3 * _focal / p.z),
-        topRight: Radius.circular(0.3 * _focal / p.z),
-      );
-      canvas.drawRRect(stone, _paint..color = _fog(_look.haze, p.s));
-      canvas.save();
-      canvas.clipRRect(stone);
-      _box(
-        canvas,
-        p,
-        lateral,
-        0.3,
-        0.6,
-        1,
-        _paint.color = _fog(_look.postMark, p.s),
-      );
-      canvas.restore();
-      canvas.drawRRect(
-        stone,
+      canvas.drawPath(
+        wires,
         _stroke
           ..color = _inkColor(p.s)
-          ..strokeWidth = _inkWidth(p.s),
+          ..strokeWidth = math.max(0.8, _inkWidth(p.s) * 0.5),
       );
     }
+    if (p.z < 1.2) return;
+    final pole = [
+      Offset(_x(p, -0.12), _y(p, 0)),
+      Offset(_x(p, lean - 0.08), _y(p, height)),
+      Offset(_x(p, lean + 0.08), _y(p, height)),
+      Offset(_x(p, 0.12), _y(p, 0)),
+    ];
+    // The arm lies across the road.
+    final left = p.beside(lean - 0.9), right = p.beside(lean + 0.9);
+    _path
+      ..reset()
+      ..addPolygon(pole, true)
+      ..addPolygon([
+        Offset(_x(left, 0), _y(left, height - 0.55)),
+        Offset(_x(left, 0), _y(left, height - 0.7)),
+        Offset(_x(right, 0), _y(right, height - 0.7)),
+        Offset(_x(right, 0), _y(right, height - 0.55)),
+      ], true);
+    canvas.drawPath(_path, _paint..color = _fog(_look.post, p.s));
+    _ink(canvas, pole, p.s, n * 4, width: 0.7);
+  }
+
+  /// A milestone, one every kilometre.
+  void _paintMilestone(Canvas canvas, _Slice p) {
+    final stone = RRect.fromRectAndCorners(
+      Rect.fromLTRB(_x(p, -0.3), _y(p, 0.95), _x(p, 0.3), _y(p, 0)),
+      topLeft: Radius.circular(0.3 * _focal / p.z),
+      topRight: Radius.circular(0.3 * _focal / p.z),
+    );
+    canvas.drawRRect(stone, _paint..color = _fog(_look.haze, p.s));
+    canvas.save();
+    canvas.clipRRect(stone);
+    _box(canvas, p, 0, 0.3, 0.6, 1, _fog(_look.postMark, p.s));
+    canvas.restore();
+    canvas.drawRRect(
+      stone,
+      _stroke
+        ..color = _inkColor(p.s)
+        ..strokeWidth = _inkWidth(p.s),
+    );
   }
 
   /// The first row of a forest beside the road: dense scrub with sunlit tops,
@@ -898,7 +879,13 @@ extension _SceneStyles on RouteScenePainter {
         final at = i * 3 + k;
         final x =
             _centerX +
-            _focal * ((i + scenery.random(at, 240)) * step - heading);
+            _focal *
+                math.tan(
+                  ((i + scenery.random(at, 240)) * step - heading).clamp(
+                    -1.5,
+                    1.5,
+                  ),
+                );
         final up = scenery.random(at, 241);
         final star = Offset(x, _horizon - 1080 * _unit * (0.06 + 0.75 * up));
         (scenery.random(at, 242) < 0.2 ? bright : faint).add(star);
@@ -922,7 +909,7 @@ extension _SceneStyles on RouteScenePainter {
         math.pi;
     if (away.abs() > half + 0.2) return;
     final moon = Offset(
-      _centerX + _focal * away,
+      _centerX + _focal * math.tan(away),
       _horizon - 1080 * _unit * 0.27,
     );
     final r = 1080 * _unit * 0.045;
@@ -944,13 +931,12 @@ extension _SceneStyles on RouteScenePainter {
   }
 
   /// The headlight multiplies what it falls on, so colours stay visible.
-  void _paintHeadlight(Canvas canvas, Size size, List<_Slice> slices) {
+  void _paintHeadlight(Canvas canvas, double d) {
     // From behind, the light still shines ahead of the bike.
     final ahead =
         14 +
         (camera == RouteCamera.thirdPerson ? RouteScenePainter._behind : 0);
-    final aim =
-        slices[RouteScenePainter._sliceAt(slices, slices.first.at + ahead)];
+    final aim = _pointAt(d + ahead);
     final center = Offset(_x(aim, 0), _y(aim, 0) + 1080 * _unit * 0.06);
     final radius = 1080 * _unit * 0.42;
     canvas
@@ -977,58 +963,47 @@ extension _SceneStyles on RouteScenePainter {
     canvas.restore();
   }
 
-  /// Street lamps where people live, on alternating sides.
-  void _paintLamps(
-    Canvas canvas,
-    _Slice near,
-    _Slice far,
-    bool Function(int side) town,
-  ) {
-    const every = 35.0, height = 6.0;
-    for (var n = (far.at / every).ceil() - 1; n * every >= near.at; n--) {
-      final side = n.isEven ? 1 : -1;
-      final p = _pointAt(n * every);
-      if (p.s < 6 || !town(side)) continue;
-      final x = side * (_roadHalf(p.at) + 1.6);
-      final lamp = Offset(_x(p, x - side * 1.4), _y(p, height - 0.1));
-      final m = _focal / p.z;
-      // Light on the ground, the pole with its arm, then the lamp.
-      final pool = Rect.fromCenter(
-        center: Offset(lamp.dx, _y(p, 0)),
-        width: 9 * m,
-        height: math.max(1, 9 * m * 2.4 / p.z),
-      );
-      // Close by, the nearer ground would cut it off, so it fades out.
-      final fade = ((p.s - 15) / 25).clamp(0.0, 1.0);
-      canvas.drawOval(
-        pool,
-        _paint..color = const Color(0xFFFFD28A).withValues(alpha: 0.14 * fade),
-      );
-      _box(canvas, p, x, 0.06, 0, height, _fog(_look.post, p.s));
-      _box(
-        canvas,
-        p,
-        x - side * 0.7,
-        0.75,
-        height - 0.1,
-        height,
-        _fog(_look.post, p.s),
-      );
-      final glow = math.min(2.6 * m, 150 * _unit);
-      canvas.drawCircle(
-        lamp,
-        glow,
-        Paint()
-          ..shader = ui.Gradient.radial(lamp, glow, const [
-            Color(0x88FFD28A),
-            Color(0x00FFD28A),
-          ]),
-      );
-      canvas.drawCircle(
-        lamp,
-        math.max(1.2 * _unit, 0.2 * m),
-        _paint..color = const Color(0xFFFFEBC2),
-      );
-    }
+  /// A street lamp at night, on the given [side] of the road.
+  void _paintLamp(Canvas canvas, _Slice p, int side) {
+    const height = 6.0;
+    final end = p.beside(-side * 1.4);
+    final lamp = Offset(_x(end, 0), _y(end, height - 0.1));
+    final m = _focal / p.z;
+    // Light on the ground, the pole with its arm, then the lamp.
+    final pool = Rect.fromCenter(
+      center: Offset(lamp.dx, _y(end, 0)),
+      width: 9 * m,
+      height: math.max(1, 9 * m * 2.4 / p.z),
+    );
+    // Close by, the nearer ground would cut it off, so it fades out.
+    final fade = ((p.s - 15) / 25).clamp(0.0, 1.0);
+    canvas.drawOval(
+      pool,
+      _paint..color = const Color(0xFFFFD28A).withValues(alpha: 0.14 * fade),
+    );
+    _box(canvas, p, 0, 0.06, 0, height, _fog(_look.post, p.s));
+    final from = Offset(_x(p, 0), _y(p, height));
+    canvas.drawLine(
+      from,
+      lamp,
+      _stroke
+        ..color = _fog(_look.post, p.s)
+        ..strokeWidth = math.max(_unit, 0.1 * m),
+    );
+    final glow = math.min(2.6 * m, 150 * _unit);
+    canvas.drawCircle(
+      lamp,
+      glow,
+      Paint()
+        ..shader = ui.Gradient.radial(lamp, glow, const [
+          Color(0x88FFD28A),
+          Color(0x00FFD28A),
+        ]),
+    );
+    canvas.drawCircle(
+      lamp,
+      math.max(1.2 * _unit, 0.2 * m),
+      _paint..color = const Color(0xFFFFEBC2),
+    );
   }
 }

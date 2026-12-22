@@ -158,8 +158,8 @@ class EnvironmentSection {
 
   // ---- Stored form: 16 bit numbers, compressed, as one line of text ----
 
-  static const _version = 3;
-  static const _alongUnit = 0.5;
+  static const _version = 4;
+  static const _alongUnit = 0.25;
   static const _unit = 0.1;
   static const _skyUnit = 1e-4;
   static const _angleUnit = 0.01;
