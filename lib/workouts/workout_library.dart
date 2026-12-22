@@ -80,8 +80,11 @@ enum WorkoutSort {
 
 /// Name der Quelle, wie ihn die Oberfläche zeigt. Die Workouts des
 /// Projekts heißen dort „Eigene“.
-String sourceLabel(WorkoutSource s) =>
-    s.name == 'Kellerkind' ? 'Eigene' : s.name;
+String sourceLabel(WorkoutSource s) => switch (s.name) {
+  'Kellerkind' => 'Eigene',
+  'Kellerkind-Generator' => 'Generiert',
+  final name => name,
+};
 
 /// Sortiert [workouts] stabil nach [by]. Bei Gleichstand entscheidet der
 /// Name, danach die ursprüngliche Reihenfolge. Workouts ohne Wert (TSS, IF)

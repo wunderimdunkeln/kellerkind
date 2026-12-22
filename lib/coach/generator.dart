@@ -14,6 +14,9 @@ const generatorSource = WorkoutSource(
   attribution: 'Individuell erzeugt',
 );
 
+/// Ob [w] vom Generator stammt, nicht aus der Bibliothek oder dem Builder.
+bool isGenerated(Workout w) => w.source.name == generatorSource.name;
+
 /// Mögliche Intervall-Bausteine einer Kategorie.
 class _Template {
   const _Template({

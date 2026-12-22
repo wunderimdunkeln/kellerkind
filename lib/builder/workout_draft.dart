@@ -242,6 +242,7 @@ class WorkoutDraft {
     this.name = '',
     this.description = '',
     this.category,
+    this.generated = false,
     required this.blocks,
   });
 
@@ -296,12 +297,29 @@ class WorkoutDraft {
     );
   }
 
+  /// A generated workout as it goes into the library: same id and name, so
+  /// the training history still finds it.
+  factory WorkoutDraft.ofGenerated(Workout w) {
+    final d = WorkoutDraft.from(w, id: w.id);
+    return WorkoutDraft(
+      id: w.id,
+      name: w.name,
+      description: d.description,
+      category: d.category,
+      generated: true,
+      blocks: d.blocks,
+    );
+  }
+
   final String id;
   final String name;
   final String description;
 
   /// Null: derived from the steps, see [suggestedCategory].
   final WorkoutCategory? category;
+
+  /// Made by the generator, not by the rider. Only changes the source.
+  final bool generated;
   final List<DraftBlock> blocks;
 
   WorkoutDraft copyWith({
@@ -314,6 +332,7 @@ class WorkoutDraft {
     name: name ?? this.name,
     description: description ?? this.description,
     category: category == null ? this.category : category(),
+    generated: generated,
     blocks: blocks ?? this.blocks,
   );
 
@@ -368,7 +387,7 @@ class WorkoutDraft {
       description: description.trim(),
       segments: List.unmodifiable(segments),
       cues: List.unmodifiable(cues),
-      source: customWorkoutSource,
+      source: generated ? generatorSource : customWorkoutSource,
       tss: tss,
       intensityFactor: intensity,
     );
@@ -379,6 +398,7 @@ class WorkoutDraft {
     'name': name,
     'description': description,
     'category': ?category?.name,
+    if (generated) 'generated': true,
     'blocks': [for (final b in blocks) b.toJson()],
   };
 
@@ -394,6 +414,7 @@ class WorkoutDraft {
       name: j['name'] as String? ?? '',
       description: j['description'] as String? ?? '',
       category: c == null ? null : WorkoutCategory.parse(c),
+      generated: j['generated'] == true,
       blocks: blocks,
     );
   }

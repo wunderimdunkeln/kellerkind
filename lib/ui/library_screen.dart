@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../builder/workout_draft.dart';
+import '../coach/generator.dart';
 import '../workouts/workout.dart';
 import '../workouts/workout_library.dart';
 import 'builder/workout_builder_screen.dart';
@@ -70,9 +71,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   void _customChanged() => setState(() {
-    // Mit dem letzten selbst gebauten Workout verschwindet auch sein Filter.
-    if (_source == customWorkoutSource.name &&
-        widget.app.customWorkouts.workouts.isEmpty) {
+    // Mit dem letzten Workout einer Quelle verschwindet auch ihr Filter.
+    final custom = widget.app.customWorkouts;
+    if ((_source == customWorkoutSource.name && custom.selfBuilt.isEmpty) ||
+        (_source == generatorSource.name && custom.generated.isEmpty)) {
       _source = null;
     }
   });
@@ -119,12 +121,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
           if (!snap.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
-          // Selbst gebaute Workouts stehen vorne.
+          // Selbst gebaute Workouts stehen vorne, dann die generierten.
           final lib = WorkoutLibrary([
-            ...app.customWorkouts.workouts,
+            ...app.customWorkouts.selfBuilt,
+            ...app.customWorkouts.generated,
             ...snap.data!.workouts,
           ]);
           final list = _visible(lib);
+          final ratings = app.history.value.ratings;
           return Column(
             children: [
               _Filters(
@@ -162,6 +166,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   itemCount: list.length,
                   itemBuilder: (context, i) => _WorkoutTile(
                     workout: list[i],
+                    liked: ratings[list[i].id],
                     onTap: () => _open(list[i]),
                   ),
                 ),
@@ -310,8 +315,11 @@ class _SortControl extends StatelessWidget {
 }
 
 class _WorkoutTile extends StatelessWidget {
-  const _WorkoutTile({required this.workout, required this.onTap});
+  const _WorkoutTile({required this.workout, this.liked, required this.onTap});
   final Workout workout;
+
+  /// Letzte Bewertung des Fahrers, null ohne.
+  final bool? liked;
   final VoidCallback onTap;
 
   @override
@@ -328,6 +336,17 @@ class _WorkoutTile extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       title: Text(w.name),
+      trailing: switch (liked) {
+        true => const Tooltip(
+          message: 'Gut bewertet',
+          child: Icon(Icons.thumb_up_outlined, color: KkColors.success),
+        ),
+        false => const Tooltip(
+          message: 'Schlecht bewertet, wird nicht mehr vorgeschlagen',
+          child: Icon(Icons.thumb_down_outlined, color: KkColors.inkMuted),
+        ),
+        null => null,
+      },
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
