@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import '../../routes/environment/route_environment.dart';
+import '../../routes/route_plan.dart';
 import '../../routes/route_profile.dart';
 
 /// Landscape of places whose real surroundings are not known.
@@ -40,8 +41,9 @@ class SceneSection {
 
 /// A building with the corners of its walls.
 class SceneBuilding {
-  SceneBuilding(this.data, this.look)
+  SceneBuilding(this.data, this.look, RoutePlan plan)
     : corners = _corners(data),
+      places = _places(data, plan),
       _reach =
           (data.halfLength * math.cos(data.angle)).abs() +
           (data.halfWidth * math.sin(data.angle)).abs();
@@ -54,19 +56,41 @@ class SceneBuilding {
   /// Metres along the route and beside it: the front left, front right,
   /// back right and back left corner seen along the long side.
   final List<(double, double)> corners;
+
+  /// The same corners on the map. The house is a true box there, also in a
+  /// bend.
+  final List<MapPoint> places;
   final double _reach;
 
   /// Where the building begins.
   double get from => data.at - _reach;
 
+  double get to => data.at + _reach;
+
   /// Halls and tall blocks have flat roofs.
   bool get flatRoof =>
       data.height > 13 || data.halfWidth > 9 || data.halfLength > 22;
 
-  static List<(double, double)> _corners(EnvironmentBuilding b) {
-    final c = math.cos(b.angle), s = math.sin(b.angle);
+  static List<(double, double)> _corners(EnvironmentBuilding b) =>
+      _box(b, (b.at, b.lateral), b.angle);
+
+  static List<MapPoint> _places(EnvironmentBuilding b, RoutePlan plan) {
+    final (north, east) = plan.forwardAt(b.at);
+    return _box(
+      b,
+      plan.placeAt(b.at, b.lateral),
+      math.atan2(east, north) + b.angle,
+    );
+  }
+
+  static List<(double, double)> _box(
+    EnvironmentBuilding b,
+    (double, double) middle,
+    double angle,
+  ) {
+    final c = math.cos(angle), s = math.sin(angle);
     (double, double) corner(double u, double v) =>
-        (b.at + u * c - v * s, b.lateral + u * s + v * c);
+        (middle.$1 + u * c - v * s, middle.$2 + u * s + v * c);
     final l = b.halfLength, w = b.halfWidth;
     return [corner(-l, -w), corner(-l, w), corner(l, w), corner(l, -w)];
   }
@@ -77,14 +101,17 @@ class SceneBuilding {
 class RouteScenery {
   RouteScenery(this.route, [this.environment])
     : _seed = stableHash(route.id),
-      _heading = _headings(route);
+      plan = RoutePlan.of(route);
 
   final RouteProfile route;
   final RouteEnvironment? environment;
   final int _seed;
 
-  /// Direction of the road at each point in radians, for the mountains.
-  final Float32List _heading;
+  /// Where the road runs on the map.
+  final RoutePlan plan;
+
+  /// Direction of the road at each point in radians, clockwise from north.
+  late final Float32List _heading = _headings(plan);
 
   /// From this strip on (20 m beside the road) a forest is drawn as a solid
   /// block instead of single trees.
@@ -94,34 +121,14 @@ class RouteScenery {
   /// Above this there are no fields and few trees, in metres.
   static const _treeLine = 1700.0;
 
-  /// Compass directions if the track is known, else starting at zero.
-  static Float32List _headings(RouteProfile r) {
-    final out = Float32List(r.bends.length);
-    final track = r.track;
-    if (track == null) {
-      var sum = 0.0;
-      for (var i = 0; i < out.length; i++) {
-        sum += r.bends[i] * math.pi / 180;
-        out[i] = sum;
-      }
-      return out;
-    }
-    double? last;
+  static Float32List _headings(RoutePlan plan) {
+    final out = Float32List(plan.north.length);
+    var last = 0.0;
     for (var i = 0; i < out.length; i++) {
-      final a = math.max(0, i - 1), b = math.min(out.length - 1, i + 2);
-      final north = track.lat[b] - track.lat[a];
-      final east =
-          (track.lng[b] - track.lng[a]) *
-          math.cos(track.lat[i] * math.pi / 180);
-      if (north.abs() + east.abs() > 1e-5) {
-        var h = math.atan2(east, north);
-        // Go on turning instead of jumping at south.
-        if (last != null) {
-          h += ((last - h) / (2 * math.pi)).round() * 2 * math.pi;
-        }
-        last = h;
-      }
-      out[i] = last ?? 0;
+      final (north, east) = plan.forwardAt(i * plan.stepM);
+      final h = math.atan2(east, north);
+      // Go on turning instead of jumping at south.
+      out[i] = last = h + ((last - h) / (2 * math.pi)).round() * 2 * math.pi;
     }
     return out;
   }
@@ -325,15 +332,71 @@ class RouteScenery {
     }
 
     final lines = [for (final l in data.lines) ..._visibleParts(l, openAt)];
-    final buildings = [
+    final all = [
       for (final (i, b) in data.buildings.indexed)
         if (b.lateral.abs() - b.halfWidth < openAt(b.at, b.lateral))
-          SceneBuilding(b, random(first * 31 + i, 80)),
+          SceneBuilding(b, random(first * 31 + i, 80), plan),
+    ];
+    // Seen from another bend of the road, a house can stand in the way.
+    final buildings = [
+      for (final b in all)
+        if (!_onRoad(b) && !all.any((o) => _within(b.data, o.data))) b,
     ];
     double front(Object o) => o is Plant ? o.at : (o as SceneBuilding).from;
     final objects = <Object>[...buildings, ..._plants(data, lines, buildings)]
       ..sort((a, b) => front(a).compareTo(front(b)));
     return SceneSection._(data, openTo, lines, objects);
+  }
+
+  /// Parts of buildings are on the map too: whether the middle of [b] lies in
+  /// the larger building [o].
+  static bool _within(EnvironmentBuilding b, EnvironmentBuilding o) {
+    final size = b.halfLength * b.halfWidth, other = o.halfLength * o.halfWidth;
+    if (identical(b, o) || size >= other) return false;
+    final dx = b.at - o.at, dy = b.lateral - o.lateral;
+    final c = math.cos(o.angle), s = math.sin(o.angle);
+    return (dx * c + dy * s).abs() < o.halfLength &&
+        (dy * c - dx * s).abs() < o.halfWidth;
+  }
+
+  static const _loopM = 400.0;
+
+  bool _onRoad(SceneBuilding b) {
+    const clear = 2.5;
+    final [a, right, _, back] = b.places;
+    final l = b.data.halfLength * 2, w = b.data.halfWidth * 2;
+    final (un, ue) = ((back.$1 - a.$1) / l, (back.$2 - a.$2) / l);
+    final (vn, ve) = ((right.$1 - a.$1) / w, (right.$2 - a.$2) / w);
+    for (var at = b.data.at - _loopM; at < b.data.at + _loopM; at += 3) {
+      final (n, e) = plan.roadAt(at);
+      final dn = n - a.$1, de = e - a.$2;
+      final u = dn * un + de * ue, v = dn * vn + de * ve;
+      if (u > -clear && u < l + clear && v > -clear && v < w + clear) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  final Map<int, bool> _own = {};
+
+  /// The same for the invented object number [n], remembered.
+  bool isOwnSideAt(int n, double at, double lateral) {
+    if (_own.length > 2000) _own.clear();
+    return _own[n] ??= isOwnSide(at, lateral);
+  }
+
+  /// Whether no other part of the road comes closer to this place, as in a
+  /// hairpin.
+  bool isOwnSide(double at, double lateral) {
+    final (n, e) = plan.placeAt(at, lateral);
+    final closest = lateral.abs() - 1;
+    for (var s = at - _loopM; s < at + _loopM; s += 8) {
+      final (rn, re) = plan.roadAt(s);
+      final dn = rn - n, de = re - e;
+      if (dn * dn + de * de < closest * closest) return false;
+    }
+    return true;
   }
 
   static Iterable<EnvironmentLine> _visibleParts(
@@ -406,6 +469,7 @@ class RouteScenery {
             Land.water || Land.ice || Land.sand => 0.0,
           };
           if (random(n, 50 + key) > density) continue;
+          if (!isOwnSide(at, x)) continue;
           if (near.any((l) => _onLine(l, at, x)) ||
               houses.any((b) => _onBuilding(b, at, x))) {
             continue;

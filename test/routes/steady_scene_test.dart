@@ -56,4 +56,42 @@ void main() {
       expect(worst, lessThan(2), reason: worstAt);
     }
   });
+
+  test('things keep their real place, also in bends', () {
+    // Seen from two places on the road, a tree has to be where the two lines
+    // of sight cross. Painted beside the road in any other way, it would
+    // slide past the houses and the ground around it.
+    const size = Size(1920, 1080), focal = 1080 * 0.95;
+    final scenery = RouteScenery(windingRoute());
+    var checked = 0;
+    for (var tree = 1000.0; tree < 1500; tree += 23) {
+      for (final lateral in [-25.0, -8.0, 8.0, 25.0]) {
+        // Where the eyes are, and the direction to the tree.
+        final sights = [
+          for (final ahead in [70.0, 40.0])
+            () {
+              final d = tree - ahead;
+              final painter = RouteScenePainter(scenery, ValueNotifier(d))
+                ..paint(Canvas(ui.PictureRecorder()), size);
+              final x = painter.placeOf(tree, lateral).dx;
+              final angle =
+                  scenery.headingAt(d + 6) + math.atan((x - 960) / focal);
+              return (scenery.plan.roadAt(d), angle, x);
+            }(),
+        ];
+        // Not cut off at the side, and seen from clearly different sides.
+        final [(a, angleA, xA), (b, angleB, xB)] = sights;
+        if (xA < 0 || xA > 1920 || xB < 0 || xB > 1920) continue;
+        final cross = math.sin(angleB - angleA);
+        if (cross.abs() < 0.08) continue;
+        final n = b.$1 - a.$1, e = b.$2 - a.$2;
+        final far = (n * math.sin(angleB) - e * math.cos(angleB)) / cross;
+        final (north, east) = scenery.plan.placeAt(tree, lateral);
+        expect(a.$1 + far * math.cos(angleA), closeTo(north, 0.1));
+        expect(a.$2 + far * math.sin(angleA), closeTo(east, 0.1));
+        checked++;
+      }
+    }
+    expect(checked, greaterThan(20));
+  });
 }

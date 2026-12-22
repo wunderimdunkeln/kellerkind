@@ -3,9 +3,9 @@
 part of 'route_scene.dart';
 
 /// A box to put a house on: its long side runs along [u], its width along
-/// [v], both as metres along the route and beside it.
+/// [v], both as places on the map.
 class _Plot {
-  _Plot(List<(double, double)> corners, this.ground, this.low)
+  _Plot(List<MapPoint> corners, this.ground, this.low)
     : _corner = corners[0],
       length = _distance(corners[0], corners[3]),
       width = _distance(corners[0], corners[1]) {
@@ -13,7 +13,7 @@ class _Plot {
     v = _direction(corners[0], corners[1], width);
   }
 
-  /// Height of the ground in the middle and of the lowest corner.
+  /// Elevation of the ground in the middle and of the lowest corner.
   final double ground, low;
   final double length, width;
   final (double, double) _corner;
@@ -128,21 +128,15 @@ extension _SceneHouses on RouteScenePainter {
   static double _fade(double s, double near, double far) =>
       ((far - s) / (far - near)).clamp(0.0, 1.0);
 
-  void _drawnBuilding(Canvas canvas, SceneBuilding b, List<_Slice> slices) {
+  void _drawnBuilding(Canvas canvas, SceneBuilding b, double s) {
     final d = b.data;
-    final heights = [for (final c in b.corners) scenery.groundAt(c.$1, c.$2)];
-    // Houses in the back rows are far away too, even right beside the rider.
-    final ahead = math.max(0.0, b.from - slices.first.at);
-    final beside = b.corners.map((c) => c.$2.abs()).reduce(math.min);
+    final (ground, low) = _groundOf(b);
     _drawnHouse(
       canvas,
-      slices,
-      _Plot(
-        b.corners,
-        heights.reduce((a, h) => a + h) / 4,
-        heights.reduce(math.min) - 0.5,
-      ),
-      s: math.sqrt(ahead * ahead + beside * beside),
+      _Plot(b.places, ground, low),
+      s: s,
+      at: d.at,
+      side: d.lateral < 0 ? -1 : 1,
       height: d.height,
       look: b.look,
       seed: (d.at * 3).round() + (d.lateral * 17).round(),
@@ -150,44 +144,35 @@ extension _SceneHouses on RouteScenePainter {
     );
   }
 
-  /// A house in the invented landscape, with its front at [lateral].
-  void _inventedVillageHouse(
-    Canvas canvas,
-    _Slice p,
-    double lateral,
-    double ground,
-    int n,
-    double size,
-    List<_Slice> slices,
-  ) {
+  /// The corners of a house in the invented landscape, with its front at
+  /// [lateral].
+  List<MapPoint> _inventedPlot(int n, double at, double lateral, double size) {
     final look = scenery.random(n, 80);
-    final side = lateral < 0 ? -1 : 1;
     final length = 7.5 + size * 3, width = 6.5 + look * 2.5;
     // Seen along the road, the corner on the left comes first.
-    final left = side < 0 ? lateral - width : lateral;
-    final right = left + width, end = p.at + length;
-    _drawnHouse(
-      canvas,
-      slices,
-      _Plot(
-        [(p.at, left), (p.at, right), (end, right), (end, left)],
-        ground,
-        ground - 1.5,
-      ),
-      s: p.s,
-      height: 5 + size * 3,
-      look: look,
-      seed: n * 90,
-      city: false,
+    final (north, east) = scenery.plan.forwardAt(at);
+    final (n0, e0) = scenery.plan.placeAt(
+      at,
+      lateral < 0 ? lateral - width : lateral,
     );
+    MapPoint corner(double u, double v) =>
+        (n0 + north * u - east * v, e0 + east * u + north * v);
+    return [
+      corner(0, 0),
+      corner(0, width),
+      corner(length, width),
+      corner(length, 0),
+    ];
   }
 
-  /// [height] is the one on the map, [look] a random number 0..1.
+  /// [height] is the one on the map, [look] a random number 0..1, [at] and
+  /// [side] tell where the road is.
   void _drawnHouse(
     Canvas canvas,
-    List<_Slice> slices,
     _Plot plot, {
     required double s,
+    required double at,
+    required int side,
     required double height,
     required double look,
     required int seed,
@@ -195,18 +180,15 @@ extension _SceneHouses on RouteScenePainter {
   }) {
     // Sheds and garages look the same everywhere.
     final paris = city && plot.length * plot.width > 70;
-    final middle = plot.at(plot.length / 2, plot.width / 2).$2;
-    // Crooked: the houses lean away from the road.
-    final lean =
-        (look * 13 % 1) * (paris ? 0.045 : 0.09) * (middle < 0 ? -1 : 1);
+    final (north, east) = scenery.plan.forwardAt(at);
     final house = _House(
       plot,
-      slices,
       s: s,
       look: look,
       seed: seed,
-      side: middle < 0 ? -1 : 1,
-      lean: lean,
+      away: (-east * side, north * side),
+      // Crooked: the houses lean away from the road.
+      lean: (look * 13 % 1) * (paris ? 0.045 : 0.09),
     );
     paris
         ? _paintCityHouse(canvas, house, height)
@@ -215,17 +197,19 @@ extension _SceneHouses on RouteScenePainter {
 
   // ---- Where things are in the picture ----
 
-  (Offset, double) _project(_House h, (double, double) c, double height) {
-    final at = c.$1.clamp(h.slices.first.at, h.slices.last.at);
-    final p = _pointAt(at);
-    final up = h.plot.ground + height;
-    return (Offset(_x(p, c.$2 + h.lean * math.max(0, height)), _y(p, up)), p.z);
+  (Offset, double) _project(_House h, MapPoint c, double height) {
+    final over = h.lean * math.max(0, height);
+    final p = _seen((
+      c.$1 + h.away.$1 * over,
+      c.$2 + h.away.$2 * over,
+    ), h.plot.ground + height);
+    return (Offset(_x(p, 0), _y(p, 0)), p.z);
   }
 
   /// The part of a line that lies ahead of the eyes, as shares of it.
-  (double, double)? _ahead(_House h, (double, double) a, (double, double) b) {
-    final start = h.slices.first.at;
-    final da = a.$1 - start, db = b.$1 - start;
+  (double, double)? _ahead(_House h, MapPoint a, MapPoint b) {
+    const near = RouteScenePainter._near;
+    final da = _depth(a) - near, db = _depth(b) - near;
     if (da <= 0 && db <= 0) return null;
     if (da < 0) return (da / (da - db), 1);
     if (db < 0) return (0, da / (da - db));
@@ -345,9 +329,8 @@ extension _SceneHouses on RouteScenePainter {
   /// Colour of side [i] in the low sun, which always stands in the same
   /// direction: one side of a street glows, the other lies in the shade.
   Color _shade(_House h, (Color, Color) wall, int i) {
-    final (along, across) = h.outward(i);
-    final heading = scenery.headingAt(math.max(0, h.plot.at(0, 0).$1));
-    final light = math.cos(heading + math.atan2(across, along) - 2.2);
+    final (north, east) = h.outward(i);
+    final light = math.cos(math.atan2(east, north) - 2.2);
     return Color.lerp(wall.$2, wall.$1, (0.52 + 0.56 * light).clamp(0.0, 1.0))!;
   }
 
@@ -579,7 +562,7 @@ extension _SceneHouses on RouteScenePainter {
     // The rim of the roof on the narrow sides.
     for (final (u, flip) in [(-out * 0.7, false), (l + out * 0.7, true)]) {
       final ends = [plot.at(u, -out), plot.at(u, w / 2), plot.at(u, w + out)];
-      if (ends.any((c) => c.$1 <= h.slices.first.at)) continue;
+      if (ends.any((c) => _depth(c) < RouteScenePainter._near)) continue;
       final [a, b, c] = [
         for (final (k, e) in ends.indexed)
           _project(h, e, k == 1 ? top + rise : eaves).$1,
@@ -803,7 +786,7 @@ extension _SceneHouses on RouteScenePainter {
     final alpha = _fade(h.s, 260, 330);
     if (alpha == 0) return;
     final p = h.plot;
-    if (p.at(u, v).$1 < h.slices.first.at + 3) return;
+    if (_depth(p.at(u, v)) < 3) return;
     final box = _House(
       _Plot(
         [
@@ -815,11 +798,10 @@ extension _SceneHouses on RouteScenePainter {
         p.ground,
         p.low,
       ),
-      h.slices,
       s: h.s,
       look: h.look,
       seed: h.seed + 9,
-      side: h.side,
+      away: h.away,
       lean: h.lean,
     );
     if (aerial && h.look * 43 % 1 < 0.7) {
@@ -948,7 +930,7 @@ extension _SceneHouses on RouteScenePainter {
       var turn = (k * every - heading) % (2 * math.pi);
       if (turn > math.pi) turn -= 2 * math.pi;
       if (turn.abs() > 1.1) continue;
-      final x = _centerX + _focal * turn;
+      final x = _centerX + _focal * math.tan(turn);
       final height =
           size * (0.09 + 0.24 * group * (0.4 + 0.6 * scenery.random(k, 372)));
       final half = 1080 * _unit * (0.012 + 0.014 * scenery.random(k, 373));
@@ -1242,28 +1224,27 @@ extension _SceneHouses on RouteScenePainter {
 /// A house while it is being painted.
 class _House {
   _House(
-    this.plot,
-    this.slices, {
+    this.plot, {
     required this.s,
     required this.look,
     required this.seed,
-    required this.side,
+    required this.away,
     required this.lean,
   });
 
   final _Plot plot;
-  final List<_Slice> slices;
 
   /// Metres from the rider.
   final double s;
   final double look;
   final int seed;
 
-  /// Side of the road, -1 is left, and how far the walls lean per metre.
-  final int side;
+  /// Direction away from the road, and how far the walls lean there per metre
+  /// of height.
+  final MapPoint away;
   final double lean;
 
-  /// Direction side [i] looks to, along the road and across it.
+  /// Direction side [i] looks to.
   (double, double) outward(int i) => switch (i) {
     0 => (-plot.u.$1, -plot.u.$2),
     1 => plot.v,
@@ -1273,7 +1254,7 @@ class _House {
 
   /// Whether side [i] of the house looks at the road.
   bool facesRoad(int i) {
-    final (_, across) = outward(i);
-    return across * side < -0.7;
+    final (north, east) = outward(i);
+    return north * away.$1 + east * away.$2 < -0.7;
   }
 }
