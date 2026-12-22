@@ -32,6 +32,18 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
   Tagesvorschlag ist jetzt vollfarbig.
 - Rampen im Trainingsverlauf wechseln die Farbe genau dort, wo sie in eine
   andere Leistungszone übergehen.
+### Verbessert
+- Gekoppelte Geräte verbinden sich beim Start schneller: Kellerkind
+  verbindet Trainer und Pulsgurt einzeln, sobald sie auftauchen, statt auf
+  beide zu warten, und sucht in kürzeren Abständen weiter. Die Startseite
+  zeigt für beide, ob sie verbunden sind (grün) oder gesucht werden (gelb).
+- „Trennen“ hebt die Kopplung nicht mehr auf. Das Gerät verbindet sich beim
+  nächsten Start wieder; zum Entkoppeln gibt es „Vergessen“.
+
+### Behoben
+- Gekoppelte Geräte tauchen nicht mehr in der Gerätesuche auf.
+- „Suchen“ hielt das automatische Verbinden an, bis die Suche gestoppt
+  wurde. Beides läuft jetzt gleichzeitig.
 
 ## 1.0.24 – 19.12.2026
 

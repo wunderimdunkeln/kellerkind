@@ -91,12 +91,33 @@ class AppSettings {
     unawaited(_save());
   }
 
-  Future<void> _save() async {
+  Future<void> _saving = Future.value();
+  bool _saveQueued = false;
+
+  /// Completes once every change so far is on disk.
+  Future<void> get saved => _saving;
+
+  /// One write after the other: trainer and strap connect moments apart,
+  /// and overlapping writes could leave a broken file, which [load] drops
+  /// together with the paired devices.
+  /// Changes made while a write waits its turn go into that write.
+  Future<void> _save() {
+    if (_saveQueued) return _saving;
+    _saveQueued = true;
+    return _saving = _saving.then((_) {
+      _saveQueued = false;
+      return _write();
+    });
+  }
+
+  Future<void> _write() async {
     final f = file;
     if (f == null) return;
     try {
       await f.parent.create(recursive: true);
-      await f.writeAsString(jsonEncode(toJson()), flush: true);
+      final tmp = File('${f.path}.tmp');
+      await tmp.writeAsString(jsonEncode(toJson()), flush: true);
+      await tmp.rename(f.path);
     } on Object {
       // Not fatal: the setting still applies until the app closes.
     }

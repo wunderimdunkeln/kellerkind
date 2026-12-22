@@ -103,7 +103,7 @@ void main() {
       final a = AppSettings(file: file);
       expect(a.autoUpdateCheck.value, isTrue);
       a.autoUpdateCheck.value = false;
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await a.saved;
 
       final b = AppSettings(file: file);
       await b.load();
