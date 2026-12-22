@@ -10,9 +10,10 @@ import 'elevation_grid.dart';
 import 'route_environment.dart';
 import 'vector_tile.dart';
 
-/// Zoom levels of the sources: map data, the ground beside the road, hills
+/// Zoom levels of the sources: map data, names of cities, the ground beside the road, hills
 /// up to 5 km away and the mountains beyond.
 const mapZoom = 14;
+const placeZoom = 10;
 const groundZoom = 12;
 const nearHillZoom = 10;
 const farHillZoom = 9;
@@ -44,7 +45,9 @@ tilesForSection(RouteTrack track, int index) {
 
   const views = EnvironmentSection.pointsPerSkyline;
   return (
-    map: around(mapZoom, 410, 5),
+    // Places are also in the tiles next to their own, so cities close by are
+    // never missed.
+    map: {...around(mapZoom, 410, 5), ...around(placeZoom, 0, views)},
     ground: around(groundZoom, 550, 5),
     near: around(nearHillZoom, _farHillsFromM, views),
     far: around(farHillZoom, _farHillsToM, views),
@@ -164,8 +167,13 @@ class _Builder {
     final areas = <_Area>[];
     final lines = <EnvironmentLine>[];
     final buildings = <EnvironmentBuilding>[];
+    final cities = <_City>[];
     for (final MapEntry(key: id, value: bytes) in map.entries) {
       if (bytes.isEmpty) continue;
+      if (id.z == placeZoom) {
+        cities.addAll(_cities(id, bytes));
+        continue;
+      }
       final layers = readVectorTile(bytes, layers: _layers);
       layers.forEach((layer, features) {
         for (final f in features) {
@@ -226,7 +234,7 @@ class _Builder {
       rise: rise,
       overWater: overWater,
       lines: lines,
-      buildings: _thinOut(buildings),
+      buildings: _markCity(_thinOut(buildings), cities),
       nearSkyline: nearSky,
       farSkyline: farSky,
     );
@@ -590,4 +598,64 @@ class _Builder {
     ];
     return kept..sort((a, b) => a.at.compareTo(b.at));
   }
+
+  // ---- Cities ----
+
+  /// Large cities, in metres from the start of the section.
+  Iterable<_City> _cities(TileId id, Uint8List bytes) sync* {
+    final places = readVectorTile(bytes, layers: const {'place'})['place'];
+    for (final f in places ?? const <TileFeature>[]) {
+      if (f.type != TileGeometry.point || f.text('class') != 'city') continue;
+      final at = _local(id, f.parts.first);
+      // Rank 1 is a capital like Paris; about 7 is a city like Göttingen.
+      final large = switch (f.tags['rank']) {
+        final num rank => rank <= 4,
+        _ => false,
+      };
+      yield (x: at[0], y: at[1], reach: large ? 9000 : 4000);
+    }
+  }
+
+  /// Marks the buildings close to the middle of a city, where houses stand
+  /// close together. Its villages and garden suburbs are left out.
+  List<EnvironmentBuilding> _markCity(
+    List<EnvironmentBuilding> all,
+    List<_City> cities,
+  ) {
+    if (cities.isEmpty) return all;
+    const around = 150.0, beside = 60.0, builtUp = 0.14;
+    final start = first * stepM, end = last * stepM;
+    return [
+      for (final b in all)
+        () {
+          final i = (b.at / stepM).floor().clamp(first, last - 1) - from;
+          if (!cities.any((c) {
+            final dx = c.x - x[i], dy = c.y - y[i];
+            return dx * dx + dy * dy < c.reach * c.reach;
+          })) {
+            return b;
+          }
+          // Before or after the house: next to a park it is still a city.
+          for (final way in const [-1, 1]) {
+            var covered = 0.0;
+            for (final o in all) {
+              final along = (o.at - b.at) * way;
+              if (along >= 0 && along < around && o.lateral.abs() < beside) {
+                covered += 4 * o.halfLength * o.halfWidth;
+              }
+            }
+            final length = math.min(
+              around,
+              way < 0 ? b.at - start : end - b.at,
+            );
+            if (covered > builtUp * math.max(length, 75) * 2 * beside) {
+              return b.inCity();
+            }
+          }
+          return b;
+        }(),
+    ];
+  }
 }
+
+typedef _City = ({double x, double y, double reach});

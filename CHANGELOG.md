@@ -20,10 +20,12 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
   bei der erfundenen Landschaft.
 - Drei Themes für die Strecken: „Klar“ ist die bisherige Ansicht,
   „Belleville“ ist ein Zeichentrickfilm mit türkisem Himmel, ockerfarbenem
-  Land, rissigen Straßen voller Schlaglöcher und schiefen hohen Häusern, und
-  in der „Nachtfahrt“ fährst du unter Mond und Sternen im Licht deines Scheinwerfers. Du wählst das Theme auf der
-  Seite der Strecke oder direkt vor dem Start; Kellerkind merkt sich deine
-  Wahl.
+  Land und rissigen Straßen voller Schlaglöcher, und in der „Nachtfahrt“
+  fährst du unter Mond und Sternen im Licht deines Scheinwerfers. In
+  „Belleville“ sehen Orte aus wie französische Dörfer mit Ziegeldächern und
+  Fensterläden, große Städte wie Paris mit hohen Steinfassaden, Balkonen,
+  Zinkdächern und Läden. Du wählst das Theme auf der Seite der Strecke oder
+  direkt vor dem Start; Kellerkind merkt sich deine Wahl.
 - Strecken in 3rd Person fahren: Du siehst deinen Fahrer von hinten, eine
   gezeichnete Figur mit langer Nase und mächtigen Waden. Sie tritt in deiner
   Trittfrequenz, legt sich in die Kurven, geht bei schweren Gängen, im Sprint

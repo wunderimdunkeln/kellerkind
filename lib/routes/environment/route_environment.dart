@@ -72,6 +72,7 @@ class EnvironmentBuilding {
     required this.halfWidth,
     required this.height,
     required this.angle,
+    this.city = false,
   });
 
   final double at;
@@ -80,6 +81,19 @@ class EnvironmentBuilding {
   final double halfWidth;
   final double height;
   final double angle;
+
+  /// In the built-up part of a large city, not in a town or village.
+  final bool city;
+
+  EnvironmentBuilding inCity() => EnvironmentBuilding(
+    at: at,
+    lateral: lateral,
+    halfLength: halfLength,
+    halfWidth: halfWidth,
+    height: height,
+    angle: angle,
+    city: true,
+  );
 }
 
 /// One stretch of the route with everything around it.
@@ -137,7 +151,7 @@ class EnvironmentSection {
 
   // ---- Stored form: 16 bit numbers, compressed, as one line of text ----
 
-  static const _version = 1;
+  static const _version = 2;
   static const _alongUnit = 0.5;
   static const _unit = 0.1;
   static const _skyUnit = 1e-4;
@@ -173,6 +187,7 @@ class EnvironmentSection {
       put(b.halfWidth, _unit);
       put(b.height, _unit);
       put(b.angle, _angleUnit);
+      out.add(b.city ? 1 : 0);
     }
     final data = ByteData(out.length * 2);
     for (final (i, v) in out.indexed) {
@@ -242,6 +257,7 @@ class EnvironmentSection {
               halfWidth: next() * _unit,
               height: next() * _unit,
               angle: next() * _angleUnit,
+              city: next() == 1,
             ),
         ],
       );
