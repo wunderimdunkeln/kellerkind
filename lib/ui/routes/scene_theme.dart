@@ -14,12 +14,12 @@ enum RouteTheme {
   /// Light, flat shapes with sharp corners, like the rest of the app.
   clear('Klar', 'Hell, flach und kantig', SceneLook._clear),
 
-  /// Inspired by the drawn world of "Les Triplettes de Belleville": sepia and
-  /// olive, loose ink lines, buildings much too tall, crooked plane trees and
-  /// telegraph poles. No figures or places from the film.
+  /// Inspired by the drawn world of "Les Triplettes de Belleville": turquoise
+  /// sky, ochre land, loose ink lines, broken roads with chalk writing, crooked
+  /// houses much too tall. No figures or places from the film.
   belleville(
     'Belleville',
-    'Tusche und Sepia, schiefe hohe Häuser, Platanen am Straßenrand',
+    'Zeichentrick mit türkisem Himmel, rissigen Straßen und schiefen Häusern',
     SceneLook._belleville,
   ),
 
@@ -78,6 +78,7 @@ class SceneLook {
     required this.trunk,
     required this.leafTrunk,
     required this.rock,
+    this.horizon,
     this.ink,
     this.night = false,
   });
@@ -86,6 +87,9 @@ class SceneLook {
 
   /// The sky at the horizon; distant things fade into it.
   final Color haze;
+
+  /// Colour of the sky at the horizon where it is not the [haze].
+  final Color? horizon;
   final Color ridgeFar;
   final Color ridgeNear;
   final Color hillsNear;
@@ -115,8 +119,8 @@ class SceneLook {
   final Color leafTrunk;
   final (Color, Color) rock;
 
-  /// With ink the scene is a drawing: outlines, tall crooked houses, round
-  /// treetops, clouds and telegraph poles.
+  /// With ink the scene is a drawing: outlines, tall crooked houses, dry
+  /// scrubby trees, broken roads and telegraph poles.
   final Color? ink;
 
   /// Moon, stars, street lamps, lit windows and the headlight.
@@ -181,62 +185,64 @@ class SceneLook {
     rock: (Color(0xFFB4B5B0), Color(0xFF9FA19D)),
   );
 
+  /// Colours after stills of the mountain stages and the city in the film.
   static const _belleville = SceneLook._(
-    sky: Color(0xFFC2AE78),
-    haze: Color(0xFFF0E2B8),
-    ridgeFar: Color(0xFFCDB98A),
-    ridgeNear: Color(0xFFA99C68),
-    hillsNear: Color(0xFFADA06B),
-    ground: Color(0xFFBFAE74),
-    road: Color(0xFFA08C69),
-    roadAlt: Color(0xFF998562),
-    line: Color(0xFFE9DAB0),
-    post: Color(0xFF6B5136),
+    sky: Color(0xFF72BAA8),
+    horizon: Color(0xFFC3DDAF),
+    haze: Color(0xFFDDD09A),
+    ridgeFar: Color(0xFFD9BE7C),
+    ridgeNear: Color(0xFFCDA85E),
+    hillsNear: Color(0xFFCFAC62),
+    ground: Color(0xFFCDAA62),
+    road: Color(0xFFB39467),
+    roadAlt: Color(0xFFB09164),
+    line: Color(0xFFEDE3C4),
+    post: Color(0xFF6B4A30),
     postMark: Color(0xFFB5472E),
     land: {
-      Land.meadow: (Color(0xFFA79C5B), Color(0xFFB0A564)),
-      Land.field: (Color(0xFFD3AF5E), Color(0xFFDBB96A)),
-      Land.forest: (Color(0xFF86834A), Color(0xFF8D8A50)),
-      Land.settlement: (Color(0xFFC0AC7A), Color(0xFFC8B584)),
-      Land.industrial: (Color(0xFFB3A27E), Color(0xFFBAAA87)),
-      Land.water: (Color(0xFF7F9482), Color(0xFF879C89)),
-      Land.rock: (Color(0xFFB8A684), Color(0xFFC1B08E)),
-      Land.ice: (Color(0xFFEADFC2), Color(0xFFF0E6CC)),
-      Land.sand: (Color(0xFFDFC68E), Color(0xFFE5CE99)),
-      Land.wetland: (Color(0xFF8E9160), Color(0xFF969968)),
+      Land.meadow: (Color(0xFFC09F54), Color(0xFFC3A358)),
+      Land.field: (Color(0xFFDBAE56), Color(0xFFDEB25B)),
+      Land.forest: (Color(0xFFA98645), Color(0xFFAC8A49)),
+      Land.settlement: (Color(0xFFCBA163), Color(0xFFCEA567)),
+      Land.industrial: (Color(0xFFB8966A), Color(0xFFBB996D)),
+      Land.water: (Color(0xFF5FA293), Color(0xFF64A797)),
+      Land.rock: (Color(0xFFD59A4C), Color(0xFFD99F52)),
+      Land.ice: (Color(0xFFE8E2C0), Color(0xFFECE6C6)),
+      Land.sand: (Color(0xFFE2BE72), Color(0xFFE5C278)),
+      Land.wetland: (Color(0xFF98915A), Color(0xFF9B945D)),
     },
-    village: (Color(0xFFBCA876), Color(0xFFC4B180)),
-    canopy: (Color(0xFF6B6B39), Color(0xFF73733F)),
-    canopyEdge: (Color(0xFF5E5F33), Color(0xFF50512B)),
+    village: (Color(0xFFCBA163), Color(0xFFCEA567)),
+    canopy: (Color(0xFF93793A), Color(0xFF967C3D)),
+    canopyEdge: (Color(0xFF7D6A33), Color(0xFF6E6230)),
     lines: {
-      LineKind.highway: Color(0xFFA08C69),
-      LineKind.mainRoad: Color(0xFFA08C69),
-      LineKind.road: Color(0xFFAC9874),
-      LineKind.lane: Color(0xFFAC9874),
-      LineKind.track: Color(0xFFCDB180),
-      LineKind.path: Color(0xFFD6BD8E),
-      LineKind.rail: Color(0xFF7D6649),
-      LineKind.river: Color(0xFF7F9482),
-      LineKind.stream: Color(0xFF7F9482),
+      LineKind.highway: Color(0xFFB39467),
+      LineKind.mainRoad: Color(0xFFB39467),
+      LineKind.road: Color(0xFFBC9E70),
+      LineKind.lane: Color(0xFFBC9E70),
+      LineKind.track: Color(0xFFD9B878),
+      LineKind.path: Color(0xFFDFC284),
+      LineKind.rail: Color(0xFF7A5B3C),
+      LineKind.river: Color(0xFF5FA293),
+      LineKind.stream: Color(0xFF5FA293),
     },
     walls: [
-      (Color(0xFFE3CB96), Color(0xFFC2A56E)),
-      (Color(0xFFD6B57C), Color(0xFFB08D58)),
-      (Color(0xFFCDBE98), Color(0xFFA89870)),
-      (Color(0xFFD9A67C), Color(0xFFB47F58)),
+      (Color(0xFFD98B4A), Color(0xFFA85F2D)),
+      (Color(0xFFDDB46C), Color(0xFFAF8045)),
+      (Color(0xFFD9C08A), Color(0xFFA88A55)),
+      (Color(0xFFC97450), Color(0xFF964C31)),
     ],
-    tiledRoof: (Color(0xFF9E5A3C), Color(0xFF82472F)),
-    slateRoof: (Color(0xFF66685C), Color(0xFF53554A)),
-    flatRoof: Color(0xFF8B7B5C),
-    window: Color(0xFF5A4B36),
-    railing: (Color(0xFF9C875F), Color(0xFF5B4630)),
-    conifer: (Color(0xFF6E7142), Color(0xFF565930)),
-    coniferFar: Color(0xFF626539),
-    leaves: (Color(0xFF99924D), Color(0xFF7C7639)),
-    trunk: Color(0xFF6B5136),
-    leafTrunk: Color(0xFFB39F74),
-    rock: (Color(0xFFB09D7A), Color(0xFF8E7C5D)),
-    ink: Color(0xFF35261A),
+    tiledRoof: (Color(0xFF9C4A2B), Color(0xFF7B361F)),
+    slateRoof: (Color(0xFF5B7168), Color(0xFF455850)),
+    flatRoof: Color(0xFF8B7350),
+    window: Color(0xFF3F3324),
+    railing: (Color(0xFF7E9385), Color(0xFF57685D)),
+    conifer: (Color(0xFF7D7A3A), Color(0xFF555426)),
+    coniferFar: Color(0xFF6B6932),
+    leaves: (Color(0xFFC1903C), Color(0xFF8B5F27)),
+    trunk: Color(0xFF5E4028),
+    leafTrunk: Color(0xFF8C6A45),
+    rock: (Color(0xFFD9964A), Color(0xFF9E5B2C)),
+    ink: Color(0xFF2E1C10),
   );
 
   static const _night = SceneLook._(

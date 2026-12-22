@@ -222,12 +222,11 @@ class RouteScenePainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [_look.sky, _look.haze],
+          colors: [_look.sky, _look.horizon ?? _look.haze],
         ).createShader(sky),
     );
     final heading = scenery.headingAt(d);
     if (_look.night) _paintNightSky(canvas, size, heading);
-    if (_look.drawn) _paintClouds(canvas, size, heading);
     if (scenery.sectionAt(d) != null) {
       _skyline(canvas, size, d, heading, _look.ridgeFar, far: true);
       _skyline(canvas, size, d, heading, _look.hillsNear, far: false);
@@ -271,7 +270,7 @@ class RouteScenePainter extends CustomPainter {
       ..lineTo(size.width + 1, size.height)
       ..close();
     canvas.drawPath(_path, _paint..color = color);
-    if (_look.drawn) _inkRidge(canvas, color);
+    if (_look.drawn) _inkRidge(canvas, size, color);
     if (far) return;
     ground
       ..lineTo(size.width + 1, size.height)
@@ -306,7 +305,7 @@ class RouteScenePainter extends CustomPainter {
       ..lineTo(size.width + 1, _horizon + 1)
       ..close();
     canvas.drawPath(_path, _paint..color = color);
-    if (_look.drawn) _inkRidge(canvas, color);
+    if (_look.drawn) _inkRidge(canvas, size, color);
   }
 
   /// Cross sections of the road from near to far. They sit at fixed places
@@ -412,7 +411,7 @@ class RouteScenePainter extends CustomPainter {
         _fog(_groundColor(InventedLand.meadow, !alt), far.s),
       );
     }
-    _paintRoad(canvas, near, far);
+    _paintRoad(canvas, near, far, slices);
     if (near.s < _objectView) {
       _paintObjects(canvas, near, far);
       _paintRoadside(
@@ -425,7 +424,13 @@ class RouteScenePainter extends CustomPainter {
     }
   }
 
-  void _paintRoad(Canvas canvas, _Slice near, _Slice far) {
+  void _paintRoad(Canvas canvas, _Slice near, _Slice far, List<_Slice> slices) {
+    if (_look.drawn) {
+      _paintBrokenRoad(canvas, near, far, slices);
+      final end = _route.lengthM;
+      if (near.at < end && far.at >= end) _paintFinish(canvas, near, far, end);
+      return;
+    }
     final alt = _alternate(near, far);
     final mid = (near.at + far.at) / 2;
     final end = _route.lengthM;
@@ -439,23 +444,8 @@ class RouteScenePainter extends CustomPainter {
     );
     if (far.s < 300) {
       final line = _fog(_look.line, far.s);
-      if (_look.drawn) {
-        for (final edge in const [-_roadHalf, _roadHalf]) {
-          _ink(
-            canvas,
-            [
-              Offset(_x(near, edge), _y(near, 0)),
-              Offset(_x(far, edge), _y(far, 0)),
-            ],
-            near.s,
-            near.at ~/ 5 + (edge < 0 ? 0 : 50000),
-            close: false,
-          );
-        }
-      } else {
-        _quad(canvas, near, far, -_roadHalf + 0.2, -_roadHalf + 0.35, line);
-        _quad(canvas, near, far, _roadHalf - 0.35, _roadHalf - 0.2, line);
-      }
+      _quad(canvas, near, far, -_roadHalf + 0.2, -_roadHalf + 0.35, line);
+      _quad(canvas, near, far, _roadHalf - 0.35, _roadHalf - 0.2, line);
       if ((mid / 5).floor() % 3 == 0) {
         _quad(canvas, near, far, -0.08, 0.08, line);
       }
@@ -498,7 +488,10 @@ class RouteScenePainter extends CustomPainter {
     List<_Slice> slices,
     bool Function(int side) town,
   ) {
-    if (_look.drawn) return _paintPoles(canvas, near, far, slices);
+    if (_look.drawn) {
+      _paintTufts(canvas, near, far);
+      return _paintPoles(canvas, near, far, slices);
+    }
     _paintPosts(canvas, near, far);
     if (_look.night) _paintLamps(canvas, near, far, town);
   }
@@ -633,10 +626,19 @@ class RouteScenePainter extends CustomPainter {
           _fog(
             canopy
                 ? (alt ? _look.canopy.$1 : _look.canopy.$2)
-                : _landColor(land, alt),
+                : _slopeColor(land, alt, (nearOut - nearIn) / (outer - inner)),
             far.s,
           ),
         );
+        if (_look.drawn && !canopy && near.s < 160) {
+          _inkSlope(
+            canvas,
+            near,
+            far,
+            (side * inner, nearIn, farIn),
+            (side * outer, nearOut, farOut),
+          );
+        }
         if (!canopy) continue;
         final edge = _fog(_look.canopyEdge.$1, far.s);
         // The edge of the forest along the road …
@@ -684,7 +686,7 @@ class RouteScenePainter extends CustomPainter {
         canvas.drawPath(_path, _paint..color = q.color);
       }
     }
-    _paintRoad(canvas, near, far);
+    _paintRoad(canvas, near, far, slices);
     if (bridge) _paintRailing(canvas, near, far);
     if (objects != null) {
       for (final o in objects.reversed) {
@@ -747,37 +749,15 @@ class RouteScenePainter extends CustomPainter {
       scenery.random(first, 97),
     )!;
     if (_look.drawn) {
-      // Round treetops instead of spikes.
-      Offset top(int i) => at(
-        (i + 0.5) / trees,
-        height + 3 + 5 * scenery.random(first + i, lateral < 0 ? 95 : 96),
+      _paintThicket(
+        canvas,
+        trees,
+        first,
+        lateral < 0 ? 95 : 96,
+        color,
+        near.s,
+        at,
       );
-      final crowns = Path()..moveTo(at(0, 0).dx, at(0, 0).dy);
-      final outline = Path();
-      for (var i = 0; i < trees; i++) {
-        final a = at(i / trees, height - 0.5), b = at((i + 1) / trees, 9.5);
-        final t = top(i);
-        crowns
-          ..lineTo(a.dx, a.dy)
-          ..cubicTo(a.dx, t.dy, b.dx, t.dy, b.dx, b.dy);
-        outline
-          ..moveTo(a.dx, a.dy)
-          ..cubicTo(a.dx, t.dy, b.dx, t.dy, b.dx, b.dy);
-      }
-      final end = at(1.04, height - 0.5), foot = at(1.04, 0);
-      crowns
-        ..lineTo(end.dx, end.dy)
-        ..lineTo(foot.dx, foot.dy)
-        ..close();
-      canvas.drawPath(crowns, _paint..color = _fog(color, far.s));
-      if (near.s < _SceneStyles._inkView) {
-        canvas.drawPath(
-          outline,
-          _SceneStyles._stroke
-            ..color = _inkColor(near.s)
-            ..strokeWidth = _inkWidth(near.s),
-        );
-      }
       return;
     }
     canvas.drawPath(_path, _paint..color = _fog(color, far.s));
@@ -1084,7 +1064,7 @@ class RouteScenePainter extends CustomPainter {
     )!;
     _path.reset();
     for (var f = 0; f < floors; f++) {
-      final v0 = (f + 0.4 - 2 * slim) / floors, v1 = (f + 0.8) / floors;
+      final v0 = (f + 0.4 - 3 * slim) / floors, v1 = (f + 0.8) / floors;
       for (var c = 0; c < columns; c++) {
         final u0 = (c + 0.32 + slim) / columns;
         final u1 = (c + 0.68 - slim) / columns;
@@ -1099,6 +1079,7 @@ class RouteScenePainter extends CustomPainter {
       }
     }
     canvas.drawPath(_path, _paint..color = _fog(_look.window, s));
+    if (drawn) _paintFacade(canvas, on, floors, columns, s, seed);
     if (_look.night) {
       // Light carries further than what it falls on.
       canvas.drawPath(

@@ -19,9 +19,9 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
   Internet, bis sie nach sieben Tagen abläuft. Ohne Kartendaten bleibt es
   bei der erfundenen Landschaft.
 - Drei Themes für die Strecken: „Klar“ ist die bisherige Ansicht,
-  „Belleville“ zeichnet mit Tusche und Sepia, mit schiefen hohen Häusern,
-  Platanen und Telegrafenmasten, und in der „Nachtfahrt“ fährst du unter Mond
-  und Sternen im Licht deines Scheinwerfers. Du wählst das Theme auf der
+  „Belleville“ ist ein Zeichentrickfilm mit türkisem Himmel, ockerfarbenem
+  Land, rissigen Straßen voller Schlaglöcher und schiefen hohen Häusern, und
+  in der „Nachtfahrt“ fährst du unter Mond und Sternen im Licht deines Scheinwerfers. Du wählst das Theme auf der
   Seite der Strecke oder direkt vor dem Start; Kellerkind merkt sich deine
   Wahl.
 
