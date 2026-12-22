@@ -2,7 +2,7 @@
 """Workouts nach Vorlagen von cyclingintervals.com und der Vekta Workout
 Library (joinvekta.com/workout-library).
 
-    python3 -I tools/extra_workouts.py
+    python3 -I tool/extra_workouts.py
 
 Schreibt assets/workouts/cyclingintervals.json und assets/workouts/vekta.json.
 

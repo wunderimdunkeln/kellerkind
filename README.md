@@ -6,12 +6,11 @@ Puls von einem Bluetooth-Brustgurt.
 
 Getestete Zielgeräte: Wahoo Kickr (aktuelle Firmware mit FTMS) und Garmin HRM Pro.
 
-## Stand
+## Bedienung
 
-Schritt 2 von 4: Workout-Player.
-
-1. Auf der Startseite ein Workout aussuchen (Filter nach Kategorie und
-   Dauer, Suche), oben rechts die FTP eintragen.
+1. Die Startseite zeigt den Tagesvorschlag. Über „Workoutbibliothek“ lässt
+   sich auch selbst ein Workout aussuchen (Filter nach Kategorie und Dauer,
+   Suche). Die FTP steht in den Einstellungen.
 2. Über das Bluetooth-Symbol Trainer und Pulsgurt verbinden.
 3. Workout starten. Die App setzt die Zielleistung im ERG-Modus, zeigt
    Hinweise und alle Werte am Bildschirmrand. Freie-Fahrt-Abschnitte
@@ -143,7 +142,11 @@ flutter run -d windows
 ```
 
 Alternativ lädt jeder CI-Lauf eine fertige Windows-Version als Artefakt
-`kellerkind-windows` hoch (unter *Actions* im Repo).
+`kellerkind-windows` hoch (unter *Actions* im Repo, 7 Tage lang). Diese
+Test-Builds enthalten keine Strava-Zugangsdaten, Strava geht darin also nicht.
+
+Die Flutter-Version für CI und Release steht als `FLUTTER_VERSION` in
+`.github/workflows/ci.yml` und `release.yml`, bitte immer in beiden ändern.
 
 ## Hinweise
 
@@ -166,7 +169,7 @@ Einmalig einrichten:
    ```
    flutter run -d windows --dart-define=STRAVA_CLIENT_ID=12345 --dart-define=STRAVA_CLIENT_SECRET=...
    ```
-   Für die CI-Builds die beiden Werte als Repository-Secrets
+   Für die Releases die beiden Werte als Repository-Secrets
    `STRAVA_CLIENT_ID` und `STRAVA_CLIENT_SECRET` hinterlegen. Die Werte
    niemals ins Repo committen.
 
@@ -185,8 +188,8 @@ mit den aktuellen Werten aufrufen, am Ende `finish(...)` und
 - `lib/routes/` Strecken: Höhenprofil, Laden von Strava, Fahrt mit Steigung
 - `lib/ui/` Bildschirme
 - `lib/workouts/` Workout-Modell und Bibliothek
-- `assets/workouts/` mitgelieferte Workouts (über 1.500, Quellen und Format im dortigen README)
-- `tools/` Skripte, die die Workout-Dateien erzeugen
+- `assets/workouts/` mitgelieferte Workouts (über 1.200, Quellen und Format im dortigen README)
+- `tool/` Skripte: Workout-Dateien erzeugen, Release-Notes ausgeben
 - `lib/export/` Fahrtaufzeichnung, FIT-Export und Strava-Upload
 - `lib/update/` Update-Prüfung und Installation
 - `installer/` Inno-Setup-Skript für den Windows-Installer

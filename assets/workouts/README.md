@@ -53,11 +53,11 @@ Die Reihenfolge zählt: spätere Quellen lassen Dubletten früherer weg
 (eigene Workouts gewinnen, dann Cycling Intervals und Vekta, dann Domestique).
 
 ```
-python3 -I tools/kellerkind_workouts.py
-python3 -I tools/extra_workouts.py
+python3 -I tool/kellerkind_workouts.py
+python3 -I tool/extra_workouts.py
 git clone https://github.com/platypus45/domestique /tmp/domestique
 git -C /tmp/domestique checkout 7c8d54f
-python3 -I tools/import_domestique.py /tmp/domestique/src/workouts
+python3 -I tool/import_domestique.py /tmp/domestique/src/workouts
 ```
 
 Der Import bestimmt die Kategorie aus der Intervallstruktur, verwirft
@@ -75,7 +75,7 @@ Namen, Beschreibungen und Hinweise. Außerdem räumt er auf:
   240 Minuten (Regeneration 20 bis 60 Minuten), je eine lockere und eine
   zügige Variante.
 
-Was dabei wegfällt, steht mit Grund in `tools/domestique_removed.tsv`.
+Was dabei wegfällt, steht mit Grund in `tool/domestique_removed.tsv`.
 
 ## Geprüfte Quellen
 

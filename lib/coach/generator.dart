@@ -516,7 +516,7 @@ Workout _finish({
 }
 
 /// TSS und IF nach Coggan (normierte Leistung über 30-s-Mittel, freie Fahrt
-/// zählt mit 60 %), wie in tools/workoutlib.py für die Bibliothek.
+/// zählt mit 60 %), wie in tool/workoutlib.py für die Bibliothek.
 (int, double) estimateLoad(List<WorkoutSegment> segments) {
   final ps = <double>[
     for (final s in segments)

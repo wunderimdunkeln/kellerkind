@@ -88,7 +88,7 @@ Ausfahren. Durchsucht je Kategorie Intervalllänge, Intensität und
 Wiederholungen und nimmt die Kombination, die der Ziel-Stufe am nächsten
 kommt und die Zeit am besten nutzt. Hinweise auf Deutsch zu Beginn jedes
 Intervalls, zur Halbzeit langer Intervalle und in den Pausen. TSS und IF
-werden wie in `tools/workoutlib.py` berechnet. FTP-Tests werden nicht
+werden wie in `tool/workoutlib.py` berechnet. FTP-Tests werden nicht
 erzeugt, nur aus der Bibliothek angeboten (spätestens alle 6 Wochen).
 
 ## Anbindung
