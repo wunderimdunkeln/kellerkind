@@ -10,6 +10,8 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 
 ## Unveröffentlicht
 
+## 1.0.25 – 22.12.2026
+
 ### Neu
 - Strecken aus Strava nachfahren: Über „Strecken“ auf der Startseite
   öffnest du deine gefahrenen Touren und gespeicherten Routen und fährst
@@ -20,30 +22,6 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
   sie weg, damit dein Video zu sehen ist. Der Coach kündigt Anstiege und
   Kuppen an. Mit ↑/↓ stellst du ein, wie viel der Steigung der Trainer
   nachbildet. Für private Routen Strava einmal trennen und neu verbinden.
-- Live-Kurven im Trainingsverlauf: Deine gemessene Leistung und dein Puls
-  laufen während der Fahrt als Linien mit, in der Kachel-Ansicht, in der
-  Ansicht Minimal und im kleinen Overlay-Fenster. Die Leistung lässt sich
-  direkt mit den geplanten Blöcken vergleichen und hat immer die Farbe der
-  Zone, in der du gerade fährst.
-
-### Verbessert
-- Farben im Trainingsverlauf umgedreht: Was noch kommt, ist vollfarbig, was
-  du schon gefahren bist, nur noch leicht in seiner Zone eingefärbt. Auch die Vorschau in Bibliothek und
-  Tagesvorschlag ist jetzt vollfarbig.
-- Rampen im Trainingsverlauf wechseln die Farbe genau dort, wo sie in eine
-  andere Leistungszone übergehen.
-### Verbessert
-- Gekoppelte Geräte verbinden sich beim Start schneller: Kellerkind
-  verbindet Trainer und Pulsgurt einzeln, sobald sie auftauchen, statt auf
-  beide zu warten, und sucht in kürzeren Abständen weiter. Die Startseite
-  zeigt für beide, ob sie verbunden sind (grün) oder gesucht werden (gelb).
-- „Trennen“ hebt die Kopplung nicht mehr auf. Das Gerät verbindet sich beim
-  nächsten Start wieder; zum Entkoppeln gibt es „Vergessen“.
-
-### Behoben
-- Gekoppelte Geräte tauchen nicht mehr in der Gerätesuche auf.
-- „Suchen“ hielt das automatische Verbinden an, bis die Suche gestoppt
-  wurde. Beides läuft jetzt gleichzeitig.
 - Workout Builder: In der Workoutbibliothek stellst du über „Workout bauen“
   eigene Workouts zusammen, mit Intervallserien, Rampen, freier Fahrt,
   Trittfrequenz und eigenen Hinweistexten. Profil, Dauer, TSS und IF
@@ -58,6 +36,34 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
   wozu sie gut sind. Die Härte richtet sich nach deinem Trainingsverlauf.
   Einen Vorschlag übernimmst du mit einem Klick und änderst ihn, wie du
   willst.
+- Live-Kurven im Trainingsverlauf: Deine gemessene Leistung und dein Puls
+  laufen während der Fahrt als Linien mit, in der Kachel-Ansicht, in der
+  Ansicht Minimal und im kleinen Overlay-Fenster. Die Leistung lässt sich
+  direkt mit den geplanten Blöcken vergleichen und hat immer die Farbe der
+  Zone, in der du gerade fährst.
+
+### Verbessert
+- Tempo und Distanz im Workout entsprechen jetzt dem, was du mit deiner
+  Leistung auf ebener Straße fährst, statt dem Wert des Trainers. Hat
+  Strava mindestens drei passende flache Außenfahrten mit Leistungsmesser,
+  rechnet Kellerkind mit deinen eigenen Werten, sonst mit üblichen. Was
+  gilt, steht in den Einstellungen unter Strava.
+- Farben im Trainingsverlauf umgedreht: Was noch kommt, ist vollfarbig, was
+  du schon gefahren bist, nur noch leicht in seiner Zone eingefärbt. Auch
+  die Vorschau in Bibliothek und Tagesvorschlag ist jetzt vollfarbig.
+- Rampen im Trainingsverlauf wechseln die Farbe genau dort, wo sie in eine
+  andere Leistungszone übergehen.
+- Gekoppelte Geräte verbinden sich beim Start schneller: Kellerkind
+  verbindet Trainer und Pulsgurt einzeln, sobald sie auftauchen, statt auf
+  beide zu warten, und sucht in kürzeren Abständen weiter. Die Startseite
+  zeigt für beide, ob sie verbunden sind (grün) oder gesucht werden (gelb).
+- „Trennen“ hebt die Kopplung nicht mehr auf. Das Gerät verbindet sich beim
+  nächsten Start wieder; zum Entkoppeln gibt es „Vergessen“.
+
+### Behoben
+- Gekoppelte Geräte tauchen nicht mehr in der Gerätesuche auf.
+- „Suchen“ hielt das automatische Verbinden an, bis die Suche gestoppt
+  wurde. Beides läuft jetzt gleichzeitig.
 
 ## 1.0.24 – 19.12.2026
 
