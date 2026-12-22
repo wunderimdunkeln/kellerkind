@@ -62,18 +62,25 @@ class SpeedProfile {
     return lo * 3.6;
   }
 
+  /// Wind resistance as trainers want it: ½·air density·CdA in kg/m.
+  double get windKgM => 0.5 * airDensity * cdA;
+
   /// Speed in m/s after riding [dt] seconds at [watts] starting from
   /// [speedMs]. Includes inertia, so the bike rolls on when power drops
   /// and takes a few seconds to get up to speed, like on the road.
-  double step(double speedMs, num watts, double dt) {
+  ///
+  /// On a slope of [gradePercent] gravity pulls or pushes as well. The bike
+  /// stops on a climb without power; it never rolls backwards.
+  double step(double speedMs, num watts, double dt, {double gradePercent = 0}) {
     var v = speedMs;
+    final slope = massKg * g * math.sin(math.atan(gradePercent / 100)); // N
     final p = math.max(0, watts) * drivetrainEfficiency;
     const sub = 0.25;
     for (var t = 0.0; t < dt - 1e-9; t += sub) {
       final h = math.min(sub, dt - t);
       // Kinetic energy balance keeps this stable from a standstill.
       var e = 0.5 * massKg * v * v;
-      e += (p - _resistance(v) * v) * h;
+      e += (p - (_resistance(v) + slope) * v) * h;
       v = e <= 0 ? 0 : math.sqrt(2 * e / massKg);
     }
     return v;

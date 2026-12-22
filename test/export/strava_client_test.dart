@@ -99,7 +99,10 @@ void main() {
     );
     expect(url.host, 'www.strava.com');
     expect(url.path, '/oauth/authorize');
-    expect(url.queryParameters['scope'], 'activity:write,activity:read_all');
+    expect(
+      url.queryParameters['scope'],
+      'activity:write,activity:read_all,read_all',
+    );
     expect(url.queryParameters['client_id'], '123');
     expect(url.queryParameters['state'], 'xyz');
   });

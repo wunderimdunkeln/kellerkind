@@ -35,9 +35,13 @@ class TrainingHud extends StatefulWidget {
     this.center,
     this.onTileRects,
     this.autoHideControls = false,
+    this.tiles,
   });
 
   final TrainingHudData data;
+
+  /// Replaces some of the tiles, for rides that are no workout.
+  final Map<HudTile, Widget> Function(HudStyle style, double opacity)? tiles;
   final Widget? background;
 
   /// Opacity of the white panels, 0..1, when there is no [layout].
@@ -158,11 +162,12 @@ class _TrainingHudState extends State<TrainingHud> {
           CustomMultiChildLayout(
             delegate: _HudLayoutDelegate(layout),
             children: [
-              for (final MapEntry(:key, :value)
-                  in (minimal
-                          ? _minimalTiles(data, opacity)
-                          : _panelTiles(data, opacity))
-                      .entries)
+              for (final MapEntry(:key, :value) in {
+                ...minimal
+                    ? _minimalTiles(data, opacity)
+                    : _panelTiles(data, opacity),
+                ...?widget.tiles?.call(layout.style, opacity),
+              }.entries)
                 tile(key, value),
               if (widget.controls != null)
                 tile(
@@ -386,9 +391,11 @@ Map<HudTile, Widget> _minimalTiles(TrainingHudData data, double opacity) {
 
 /// Height of the flat profile strip in [HudStyle.minimal].
 const double _stripHeight = 32;
+const double hudStripHeight = _stripHeight;
 
 /// Inner height of the bottom-row tiles (without their border).
 const double _bandHeight = 118;
+const double hudBandHeight = _bandHeight;
 
 /// Puts the tiles at their saved places, or the default ones, keeps them on
 /// screen and records where they ended up in [HudLayout.rects].

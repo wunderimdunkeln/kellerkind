@@ -13,10 +13,31 @@ import '../../workouts/workout.dart';
 /// (wie anstrengend, 1–10). Daraus lernt der Trainingsberater die
 /// Fortschrittsstufen und passt die Vorschläge der nächsten Tage an.
 class RideFeedback extends StatefulWidget {
-  const RideFeedback({super.key, required this.app, required this.player});
+  const RideFeedback({
+    super.key,
+    required this.app,
+    required this.rideOf,
+    this.what = 'die Fahrt',
+  });
+
+  /// Nach einem Workout.
+  RideFeedback.workout({
+    super.key,
+    required this.app,
+    required WorkoutPlayer player,
+  }) : rideOf = (({feeling, rpe}) =>
+           completedRideOf(player, feeling: feeling, rpe: rpe)),
+       what = player.workout.category == WorkoutCategory.test
+           ? 'der Test'
+           : 'das Training';
 
   final AppState app;
-  final WorkoutPlayer player;
+
+  /// Baut den Verlaufseintrag; null, wenn die Fahrt zu kurz war.
+  final CompletedRide? Function({RideFeeling? feeling, int? rpe}) rideOf;
+
+  /// Wonach gefragt wird: „Wie anstrengend war …?“
+  final String what;
 
   @override
   State<RideFeedback> createState() => _RideFeedbackState();
@@ -74,8 +95,7 @@ class _RideFeedbackState extends State<RideFeedback> {
   bool get _failed => _saved?.feeling == RideFeeling.failed;
 
   void _store({int? rpe, bool? failed}) {
-    final fresh = completedRideOf(
-      widget.player,
+    final fresh = widget.rideOf(
       rpe: rpe ?? _rpe,
       feeling: (failed ?? _failed) ? RideFeeling.failed : null,
     );
@@ -103,21 +123,15 @@ class _RideFeedbackState extends State<RideFeedback> {
 
   @override
   Widget build(BuildContext context) {
-    final w = widget.player.workout;
-    if (widget.player.summary.durationSec < 300) {
-      return const SizedBox.shrink();
-    }
+    if (widget.rideOf() == null) return const SizedBox.shrink();
     final t = Theme.of(context).textTheme;
-    final what = w.category == WorkoutCategory.test
-        ? 'der Test'
-        : 'das Training';
     final rpe = _rpe;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: KkSpace.l),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Wie anstrengend war $what?', style: t.titleMedium),
+          Text('Wie anstrengend war ${widget.what}?', style: t.titleMedium),
           const SizedBox(height: KkSpace.xs),
           Text(
             'RPE von 1 (sehr leicht) bis 10 (maximal), für die ganze Einheit.',

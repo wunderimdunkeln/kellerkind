@@ -59,6 +59,25 @@ Vergrößern-Symbol zurück ins normale Fenster.
 Tests unter Linux brauchen für window_manager die Pakete
 `libgtk-3-dev libx11-dev libxi-dev`.
 
+## Strecken aus Strava
+
+„Strecken“ auf der Startseite listet gefahrene Touren und gespeicherte Routen.
+Beim Öffnen lädt die App Distanz, Höhe und Verlauf und behält davon nur
+Höhen und Kurven in festem Abstand (20 m, ab 80 km Länge mehr): höchstens
+4.000 Punkte, rund 16 KB je Strecke. Die Dateien liegen in `routes/` und werden
+nach sieben Tagen gelöscht, so lange erlaubt Stravas API-Richtlinie das
+Speichern. Beim Trennen von Strava verschwinden sie sofort.
+
+- **Trainer**: FTMS-Simulation mit der geglätteten Steigung, höchstens eine
+  Änderung pro Sekunde. ↑/↓ regelt den Anteil der Steigung (0–100 %).
+- **Tempo**: Leistung, Gewicht, Luft- und Rollwiderstand (`SpeedProfile`) und
+  Steigung. Bergab ist bei 65 km/h Schluss.
+- **Landschaft**: wird aus Strecke und Position berechnet, ohne Bilder oder
+  Kartendaten, mit 30 Bildern pro Sekunde und nur, solange das Rad rollt.
+
+Private Routen brauchen die Strava-Berechtigung `read_all`. Wer Strava vorher
+verbunden hat, muss es dafür einmal trennen und neu verbinden.
+
 ## Installieren und Updates
 
 Unter [Releases](https://github.com/wunderimdunkeln/kellerkind/releases/latest)
@@ -146,6 +165,7 @@ mit den aktuellen Werten aufrufen, am Ende `finish(...)` und
 
 - `lib/ble/` Bluetooth: FTMS-Protokoll, Herzfrequenz, Geräteverwaltung
 - `lib/player/` Workout-Player: Zeit, ERG-Steuerung, Aufzeichnung, HUD-Daten
+- `lib/routes/` Strecken: Höhenprofil, Laden von Strava, Fahrt mit Steigung
 - `lib/ui/` Bildschirme
 - `lib/workouts/` Workout-Modell und Bibliothek
 - `assets/workouts/` mitgelieferte Workouts (über 1.500, Quellen und Format im dortigen README)

@@ -17,6 +17,7 @@ import 'export/strava_exporter.dart';
 import 'overlay/overlay_window.dart';
 import 'recovery/close_guard.dart';
 import 'recovery/ride_checkpoint.dart';
+import 'routes/route_store.dart';
 import 'settings/app_settings.dart';
 import 'update/update_controller.dart';
 import 'workouts/workout_library.dart';
@@ -113,6 +114,11 @@ class AppState {
 
   /// Strava connection of the local profile.
   final StravaExporter strava;
+
+  /// Strava routes opened in the last days, for riding them indoors.
+  late final RouteStore routes = RouteStore(
+    dataDir == null ? null : Directory('${dataDir!.path}/routes'),
+  );
   final AssetBundle? _bundle;
 
   /// Loaded on first use, i.e. once the first screen builds. Loading in the

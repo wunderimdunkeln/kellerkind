@@ -82,7 +82,7 @@ class LiveMetrics {
 /// retried by itself until it is back or the rider disconnects by hand.
 /// Values a device stopped sending for [staleAfter] read as null, so a
 /// lost link never shows (or records) frozen numbers.
-class DeviceManager extends ChangeNotifier implements TrainerTarget {
+class DeviceManager extends ChangeNotifier implements GradeTarget {
   DeviceManager({
     ValueNotifier<RememberedDevice?>? rememberedTrainer,
     ValueNotifier<RememberedDevice?>? rememberedHr,
@@ -501,6 +501,29 @@ class DeviceManager extends ChangeNotifier implements TrainerTarget {
       await cp.write(FtmsCommands.flatRoad());
     } catch (e) {
       lastError = 'Freie Fahrt konnte nicht gesetzt werden: $e';
+      notifyListeners();
+    }
+  }
+
+  @override
+  Future<void> setGrade(
+    double percent, {
+    required double crr,
+    required double windKgM,
+  }) async {
+    final cp = _controlPoint;
+    if (cp == null || trainerState != LinkState.connected) return;
+    targetPower = null;
+    try {
+      await cp.write(
+        FtmsCommands.simulation(
+          gradePercent: percent,
+          crr: crr,
+          windKgM: windKgM,
+        ),
+      );
+    } catch (e) {
+      lastError = 'Steigung konnte nicht gesetzt werden: $e';
       notifyListeners();
     }
   }

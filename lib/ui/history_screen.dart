@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../coach/history.dart';
+import '../routes/route_profile.dart' show routeWorkoutPrefix;
 import '../theme/tokens.dart';
 import '../workouts/workout.dart';
 import '../workouts/workout_library.dart';
@@ -437,7 +438,10 @@ class _RideTile extends StatelessWidget {
                     style: KkType.label.copyWith(letterSpacing: 0.3),
                   ),
                   Text(
-                    w?.name ?? r.category.label,
+                    w?.name ??
+                        (r.workoutId?.startsWith(routeWorkoutPrefix) ?? false
+                            ? 'Strecke'
+                            : r.category.label),
                     style: KkType.body.copyWith(fontWeight: FontWeight.w600),
                   ),
                   Text(

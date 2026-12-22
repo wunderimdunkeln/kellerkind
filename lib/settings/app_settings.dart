@@ -34,6 +34,9 @@ class AppSettings {
   final ValueNotifier<RememberedDevice?> trainerDevice = ValueNotifier(null);
   final ValueNotifier<RememberedDevice?> hrDevice = ValueNotifier(null);
 
+  /// How much of a route's grade the trainer simulates, 0..1.
+  final ValueNotifier<double> routeTrainerEffect = ValueNotifier(1);
+
   /// Positions, size and opacity of the training overlay tiles.
   final HudLayout hud = HudLayout();
 
@@ -42,6 +45,7 @@ class AppSettings {
     overlayTransparent,
     trainerDevice,
     hrDevice,
+    routeTrainerEffect,
   ];
   bool _loading = false;
 
@@ -50,6 +54,7 @@ class AppSettings {
     'overlayTransparent': overlayTransparent.value,
     'trainerDevice': trainerDevice.value?.toJson(),
     'hrDevice': hrDevice.value?.toJson(),
+    'routeTrainerEffect': routeTrainerEffect.value,
     'hud': hud.toJson(),
   };
 
@@ -60,6 +65,10 @@ class AppSettings {
     if (transparent is bool) overlayTransparent.value = transparent;
     trainerDevice.value = RememberedDevice.fromJson(j['trainerDevice']);
     hrDevice.value = RememberedDevice.fromJson(j['hrDevice']);
+    final effect = j['routeTrainerEffect'];
+    if (effect is num) {
+      routeTrainerEffect.value = effect.toDouble().clamp(0.0, 1.0);
+    }
     hud.applyJson(j['hud']);
   }
 

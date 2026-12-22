@@ -10,6 +10,17 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 
 ## Unveröffentlicht
 
+### Neu
+- Strecken aus Strava nachfahren: Über „Strecken“ auf der Startseite
+  öffnest du deine gefahrenen Touren und gespeicherten Routen und fährst
+  ihr Höhenprofil nach. Der Trainer stellt den Widerstand nach der Steigung
+  ein, dein Tempo ergibt sich aus Leistung, Gewicht und Steigung. Dazu
+  zeichnet Kellerkind eine Straße mit den Anstiegen und Kurven deiner
+  Strecke durch eine erfundene Landschaft; im durchsichtigen Overlay bleibt
+  sie weg, damit dein Video zu sehen ist. Der Coach kündigt Anstiege und
+  Kuppen an. Mit ↑/↓ stellst du ein, wie viel der Steigung der Trainer
+  nachbildet. Für private Routen Strava einmal trennen und neu verbinden.
+
 ## 1.0.24 – 19.12.2026
 
 ### Neu

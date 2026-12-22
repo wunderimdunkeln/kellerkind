@@ -50,13 +50,15 @@ class FitEncoder {
     timerEvent(ride.start, timerStart);
 
     // record (local 2)
-    w.define(2, 20, const [
-      _F(253, 4, _uint32), // timestamp
-      _F(5, 4, _uint32), // distance, 1/100 m
-      _F(6, 2, _uint16), // speed, 1/1000 m/s
-      _F(7, 2, _uint16), // power
-      _F(3, 1, _uint8), // heart_rate
-      _F(4, 1, _uint8), // cadence
+    final hasAltitude = ride.samples.any((s) => s.altitudeMeters != null);
+    w.define(2, 20, [
+      const _F(253, 4, _uint32), // timestamp
+      const _F(5, 4, _uint32), // distance, 1/100 m
+      const _F(6, 2, _uint16), // speed, 1/1000 m/s
+      const _F(7, 2, _uint16), // power
+      const _F(3, 1, _uint8), // heart_rate
+      const _F(4, 1, _uint8), // cadence
+      if (hasAltitude) const _F(2, 2, _uint16), // altitude, 1/5 m from -500 m
     ]);
 
     var pauseIndex = 0;
@@ -74,6 +76,8 @@ class FitEncoder {
         sample.powerWatts,
         sample.heartRateBpm,
         _opt(sample.cadenceRpm, (v) => v.round()),
+        if (hasAltitude)
+          _opt(sample.altitudeMeters, (v) => ((v + 500) * 5).round()),
       ]);
     }
     for (; pauseIndex < ride.pauses.length; pauseIndex++) {
