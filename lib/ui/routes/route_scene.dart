@@ -233,6 +233,7 @@ class RouteScenePainter extends CustomPainter {
     if (_look.night) _paintNightSky(canvas, size, heading);
     if (scenery.sectionAt(d) != null) {
       _skyline(canvas, size, d, heading, _look.ridgeFar, far: true);
+      if (_look.drawn) _paintTowers(canvas, d, heading);
       _skyline(canvas, size, d, heading, _look.hillsNear, far: false);
       return;
     }

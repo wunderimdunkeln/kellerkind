@@ -185,7 +185,7 @@ extension _SceneSixties on RouteScenePainter {
     if (a < wall.from || b > wall.to) return;
     final board = Path();
     wall.add(board, a, b, low, high);
-    _draw(canvas, board, ground, h, alpha * 0.78);
+    _draw(canvas, board, ground, h, alpha * 0.62);
     _outline(canvas, board, h, alpha * 0.5, 0.4);
     if (h.s > 130) return;
     final wide = (b - a) * 0.86, middle = (a + b) / 2;
