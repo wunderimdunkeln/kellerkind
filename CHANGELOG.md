@@ -10,6 +10,8 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 
 ## Unveröffentlicht
 
+## 1.0.27 – 22.12.2026
+
 ### Neu
 - Echte Umgebung auf den Strecken: Kellerkind zeichnet Berge, Seen, Flüsse,
   Wälder, Felder, Gebäude, Kreuzungen und Nachbarstraßen jetzt dort, wo sie
