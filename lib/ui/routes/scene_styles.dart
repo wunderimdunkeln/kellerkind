@@ -156,8 +156,9 @@ extension _SceneStyles on RouteScenePainter {
       if (scenery.random(seed, 260) > (steep ? 0.75 : 0.22)) continue;
       final p = _pointAt(n * every);
       if (p.beside(inner.$1).z < 1) continue;
-      final f = (p.at - near.at) / (far.at - near.at);
-      Offset at(double across) {
+      Offset at(double across, [double along = 0]) {
+        final p = _pointAt(n * every + along);
+        final f = (p.at - near.at) / (far.at - near.at);
         final x = inner.$1 + (outer.$1 - inner.$1) * across;
         final low = inner.$2 + (inner.$3 - inner.$2) * f;
         final high = outer.$2 + (outer.$3 - outer.$2) * f;
@@ -168,14 +169,11 @@ extension _SceneStyles on RouteScenePainter {
       var across = scenery.random(seed, 261) * 0.5;
       final start = at(across);
       path.moveTo(start.dx, start.dy);
-      final size = (start - at(across + 0.1)).distance;
+      final wide = 0.12 * (outer.$1 - inner.$1).abs();
       for (var k = 0; k < 4; k++) {
         across += 0.05 + 0.08 * scenery.random(seed + k, 262);
-        final q = at(across);
-        path.lineTo(
-          q.dx + size * 1.2 * (scenery.random(seed + k, 263) - 0.5),
-          q.dy + size * 0.5 * (scenery.random(seed + k, 264) - 0.5),
-        );
+        final q = at(across, wide * (scenery.random(seed + k, 263) - 0.5));
+        path.lineTo(q.dx, q.dy);
       }
     }
     canvas.drawPath(
@@ -188,9 +186,12 @@ extension _SceneStyles on RouteScenePainter {
 
   // ---- The broken road ----
 
-  /// Half the width of the road; pieces of its edge have broken off.
-  double _edge(double at, int side) {
-    const every = 0.8;
+  static const _edgeEvery = 0.8;
+
+  /// Half the width of the road; pieces of its edge have broken off. With
+  /// [rough] at 0 it is as wide as on average.
+  double _edge(double at, int side, double rough) {
+    const every = _edgeEvery;
     final i = (at / every).floor(), f = at / every - i;
     double broken(int n) {
       final v = scenery.random(n, 270 + side);
@@ -199,20 +200,34 @@ extension _SceneStyles on RouteScenePainter {
       return 0.2 * v + (gone ? 0.45 : 0);
     }
 
-    return _roadHalf(at) + 0.1 - (broken(i) * (1 - f) + broken(i + 1) * f);
+    final gone = rough == 0 ? 0.0 : broken(i) * (1 - f) + broken(i + 1) * f;
+    return _roadHalf(at) + 0.1 - (0.22 + (gone - 0.22) * rough);
   }
 
   void _paintBrokenRoad(Canvas canvas, _Slice near, _Slice far) {
     final half = _roadHalf(near.at);
-    // The broken edge is finer than the slices.
-    final fine = near.s < 30 ? 0.4 : (near.s < 90 ? 1.25 : 1000.0);
-    final steps = math.max(1, ((far.at - near.at) / fine).round());
+    // The broken edge has corners at fixed places. Were they moved with the
+    // slices, it would creep along the road. Far away it melts into a line.
+    const every = _edgeEvery;
     final left = <_Slice>[], right = <_Slice>[];
-    for (var k = 0; k <= steps; k++) {
-      final p = _pointAt(near.at + (far.at - near.at) * k / steps);
-      left.add(p.beside(-_edge(p.at, -1)));
-      right.add(p.beside(_edge(p.at, 1)));
+    void add(double at) {
+      final p = _pointAt(at);
+      final rough = ((170 - p.s) / 60).clamp(0.0, 1.0);
+      left.add(p.beside(-_edge(at, -1, rough)));
+      right.add(p.beside(_edge(at, 1, rough)));
     }
+
+    add(near.at);
+    if (near.s < 180) {
+      for (
+        var n = (near.at / every).floor() + 1;
+        n * every < far.at - 0.01;
+        n++
+      ) {
+        if (n * every > near.at + 0.01) add(n * every);
+      }
+    }
+    add(far.at);
     _fillFace(canvas, [
       ...left,
       ...right.reversed,
@@ -502,7 +517,7 @@ extension _SceneStyles on RouteScenePainter {
         if (scenery.random(seed, 300) > 0.6) continue;
         // Not on a wide road.
         final x = _roadHalf(n * 0.9) + 0.25 + 2.6 * scenery.random(seed, 301);
-        final p = _pointAt(n * 0.9).beside(side * x);
+        final p = _onGround(n * 0.9, side * x);
         if (p.z < 1.5) continue;
         final h = 0.18 + 0.3 * scenery.random(seed, 302);
         for (var k = -1; k <= 1; k++) {
@@ -541,16 +556,36 @@ extension _SceneStyles on RouteScenePainter {
     );
   }
 
-  void _groundShadow(Canvas canvas, _Slice p, double x, double base, double r) {
-    final m = _focal / p.z;
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(_x(p, x + r * 0.35), _y(p, base)),
-        width: 2.4 * r * m,
-        height: math.max(1, 0.35 * r * m),
-      ),
-      _paint..color = _look.ink!.withValues(alpha: 0.22),
-    );
+  /// A round patch on the ground, such as a shadow. It lies on the ground with
+  /// all of its rim, so it stays in place when the eyes come closer.
+  void _paintPatch(
+    Canvas canvas,
+    double at,
+    double lateral,
+    double along,
+    double across,
+    Color color,
+  ) {
+    final plan = scenery.plan;
+    final (n, e) = plan.placeAt(at, lateral);
+    final (dn, de) = plan.forwardAt(at);
+    final rim = [
+      for (var k = 0; k < 20; k++)
+        () {
+          final a = along * math.cos(k * math.pi / 10);
+          final b = across * math.sin(k * math.pi / 10);
+          final place = (n + dn * a - de * b, e + de * a + dn * b);
+          final (s, x) = plan.besideAt(place, at);
+          return _seen(place, scenery.surfaceAt(s, x));
+        }(),
+    ];
+    painted?.patches.add(_probe(rim));
+    final points = _clipped(rim);
+    if (points.length < 3) return;
+    _path
+      ..reset()
+      ..addPolygon(points, true);
+    canvas.drawPath(_path, _paint..color = color);
   }
 
   /// A gnarled tree with dry, scrubby leaves.
@@ -568,10 +603,9 @@ extension _SceneStyles on RouteScenePainter {
     Offset at(double dx, double dy) => Offset(_x(p, x + dx), _y(p, base + dy));
     final m = _focal / p.z;
     if (detailed) {
-      _groundShadow(canvas, p, x, base, h * 0.28);
       final w = h * 0.028;
       final trunk = [
-        at(-w * 2.2, -0.15),
+        at(-w * 2.2, 0),
         at(-w - lean * 0.3, h * 0.25),
         at(lean * 0.5 - w, h * 0.42),
         at(lean - h * 0.16, h * 0.62),
@@ -579,7 +613,7 @@ extension _SceneStyles on RouteScenePainter {
         at(lean + h * 0.14, h * 0.64),
         at(lean * 0.5 + w, h * 0.38),
         at(w - lean * 0.3, h * 0.22),
-        at(w * 2.2, -0.15),
+        at(w * 2.2, 0),
       ];
       _path
         ..reset()
@@ -661,13 +695,12 @@ extension _SceneStyles on RouteScenePainter {
     final w = h * 0.13, lean = (scenery.random(seed, 220) - 0.35) * h * 0.16;
     Offset at(double dx, double dy) => Offset(_x(p, x + dx), _y(p, base + dy));
     if (detailed) {
-      _groundShadow(canvas, p, x, base, w * 1.3);
       _box(
         canvas,
         p,
         x,
         h * 0.014,
-        base - 0.1,
+        base,
         base + h * 0.16,
         _fog(_look.trunk, p.s),
       );
@@ -969,18 +1002,6 @@ extension _SceneStyles on RouteScenePainter {
     final end = p.beside(-side * 1.4);
     final lamp = Offset(_x(end, 0), _y(end, height - 0.1));
     final m = _focal / p.z;
-    // Light on the ground, the pole with its arm, then the lamp.
-    final pool = Rect.fromCenter(
-      center: Offset(lamp.dx, _y(end, 0)),
-      width: 9 * m,
-      height: math.max(1, 9 * m * 2.4 / p.z),
-    );
-    // Close by, the nearer ground would cut it off, so it fades out.
-    final fade = ((p.s - 15) / 25).clamp(0.0, 1.0);
-    canvas.drawOval(
-      pool,
-      _paint..color = const Color(0xFFFFD28A).withValues(alpha: 0.14 * fade),
-    );
     _box(canvas, p, 0, 0.06, 0, height, _fog(_look.post, p.s));
     final from = Offset(_x(p, 0), _y(p, height));
     canvas.drawLine(

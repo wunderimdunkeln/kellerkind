@@ -5,7 +5,7 @@ part of 'route_scene.dart';
 /// A box to put a house on: its long side runs along [u], its width along
 /// [v], both as places on the map.
 class _Plot {
-  _Plot(List<MapPoint> corners, this.ground, this.low)
+  _Plot(List<MapPoint> corners, this.ground, [this.feet = const []])
     : _corner = corners[0],
       length = _distance(corners[0], corners[3]),
       width = _distance(corners[0], corners[1]) {
@@ -13,8 +13,11 @@ class _Plot {
     v = _direction(corners[0], corners[1], width);
   }
 
-  /// Elevation of the ground in the middle and of the lowest corner.
-  final double ground, low;
+  /// Elevation the floors and the door are measured from.
+  final double ground;
+
+  /// Elevation of the ground along each wall, see `RouteScenery.feetOf`.
+  final List<List<double>> feet;
   final double length, width;
   final (double, double) _corner;
   late final (double, double) u, v;
@@ -23,6 +26,13 @@ class _Plot {
     _corner.$1 + u.$1 * alongU + v.$1 * alongV,
     _corner.$2 + u.$2 * alongU + v.$2 * alongV,
   );
+
+  MapPoint cornerAt(int i) => switch (i) {
+    0 => at(0, 0),
+    1 => at(0, width),
+    2 => at(length, width),
+    _ => at(length, 0),
+  };
 
   static double _distance((double, double) a, (double, double) b) =>
       math.sqrt(math.pow(b.$1 - a.$1, 2) + math.pow(b.$2 - a.$2, 2));
@@ -46,6 +56,7 @@ class _Wall {
     this.corners,
     this.bottom,
     this.top,
+    this.foot,
   );
 
   final double length;
@@ -57,6 +68,45 @@ class _Wall {
   /// Bottom at [from] and [to], top at [to] and [from].
   final List<Offset> corners;
   final double bottom, top;
+
+  /// Height of the ground along the wall, evenly spaced over its length; empty
+  /// for parts of a house that do not touch the ground.
+  final List<double> foot;
+
+  double groundAt(double along) {
+    if (foot.isEmpty) return bottom;
+    final x = (along / length * (foot.length - 1)).clamp(
+      0.0,
+      foot.length - 1.0,
+    );
+    final i = math.min(x.floor(), foot.length - 2);
+    return foot[i] + (foot[i + 1] - foot[i]) * (x - i);
+  }
+
+  /// The line between wall and ground from [a] to [b].
+  List<Offset> footLine(double a, double b) {
+    a = math.max(a, from);
+    b = math.min(b, to);
+    return [
+      on(a, groundAt(a)),
+      for (var k = 1; k < foot.length - 1; k++)
+        if (k * length / (foot.length - 1) case final x when x > a && x < b)
+          on(x, foot[k]),
+      on(b, groundAt(b)),
+    ];
+  }
+
+  /// The whole wall, standing on the ground.
+  List<Offset> get outline => [...footLine(from, to), corners[2], corners[3]];
+
+  /// Where the ground is above the floor it hides a part of the wall.
+  bool get sunk => foot.any((g) => g > 0.05);
+
+  /// Adds a door or a shop front, from the ground up to [high].
+  void addFront(Path path, double a, double b, double high) {
+    if (b <= from || a >= to) return;
+    path.addPolygon([...footLine(a, b), on(b, high), on(a, high)], true);
+  }
 
   Offset on(double along, double height) {
     final t = ((along - from) / (to - from)).clamp(0.0, 1.0);
@@ -130,10 +180,10 @@ extension _SceneHouses on RouteScenePainter {
 
   void _drawnBuilding(Canvas canvas, SceneBuilding b, double s) {
     final d = b.data;
-    final (ground, low) = _groundOf(b);
+    final (ground, feet) = _groundOf(b);
     _drawnHouse(
       canvas,
-      _Plot(b.places, ground, low),
+      _Plot(b.places, ground, feet),
       s: s,
       at: d.at,
       side: d.lateral < 0 ? -1 : 1,
@@ -142,27 +192,6 @@ extension _SceneHouses on RouteScenePainter {
       seed: (d.at * 3).round() + (d.lateral * 17).round(),
       city: d.city,
     );
-  }
-
-  /// The corners of a house in the invented landscape, with its front at
-  /// [lateral].
-  List<MapPoint> _inventedPlot(int n, double at, double lateral, double size) {
-    final look = scenery.random(n, 80);
-    final length = 7.5 + size * 3, width = 6.5 + look * 2.5;
-    // Seen along the road, the corner on the left comes first.
-    final (north, east) = scenery.plan.forwardAt(at);
-    final (n0, e0) = scenery.plan.placeAt(
-      at,
-      lateral < 0 ? lateral - width : lateral,
-    );
-    MapPoint corner(double u, double v) =>
-        (n0 + north * u - east * v, e0 + east * u + north * v);
-    return [
-      corner(0, 0),
-      corner(0, width),
-      corner(length, width),
-      corner(length, 0),
-    ];
   }
 
   /// [height] is the one on the map, [look] a random number 0..1, [at] and
@@ -255,6 +284,9 @@ extension _SceneHouses on RouteScenePainter {
       corners,
       low,
       high,
+      out == 0 && h.plot.feet.isNotEmpty
+          ? [for (final g in h.plot.feet[i]) g - h.plot.ground]
+          : const [],
     );
   }
 
@@ -341,7 +373,7 @@ extension _SceneHouses on RouteScenePainter {
     if (alpha == 0 || wall.narrow) return;
     final [a, b, c, d] = wall.corners;
     final ink = _look.ink!;
-    final outline = Path()..addPolygon(wall.corners, true);
+    final outline = Path()..addPolygon(wall.outline, true);
     canvas.drawPath(
       outline,
       Paint()
@@ -456,14 +488,53 @@ extension _SceneHouses on RouteScenePainter {
   void _arch(Path path, _Wall wall, double middle, double half, double high) {
     if (middle + half <= wall.from || middle - half >= wall.to) return;
     path.addPolygon([
-      wall.on(middle - half, wall.bottom),
+      ...wall.footLine(middle - half, middle + half).reversed,
       for (var k = 0; k <= 8; k++)
         wall.on(
           middle - half * math.cos(k * math.pi / 8),
           high - half + half * math.sin(k * math.pi / 8),
         ),
-      wall.on(middle + half, wall.bottom),
     ], true);
+  }
+
+  void _probeWalls(_House h) {
+    for (var i = 0; i < 4; i++) {
+      final a = h.plot.cornerAt(i), b = h.plot.cornerAt((i + 1) % 4);
+      final foot = h.plot.feet[i];
+      painted!.walls.add(
+        _probe([
+          for (final (k, g) in foot.indexed)
+            _seen(_mix(a, b, k / (foot.length - 1)), g),
+        ]),
+      );
+    }
+  }
+
+  /// Height of the lowest place a wall reaches down to.
+  static double _lowest(_Plot plot) {
+    var low = 0.0;
+    for (final wall in plot.feet) {
+      for (final g in wall) {
+        low = math.min(low, g - plot.ground);
+      }
+    }
+    return low;
+  }
+
+  /// Windows and doors must not show where the ground is higher than the floor,
+  /// as at the back of a house on a slope. Ends with `canvas.restore`.
+  void _hideBelow(Canvas canvas, _Wall wall) {
+    if (!wall.sunk) return;
+    canvas
+      ..save()
+      ..clipPath(
+        Path()..addPolygon([
+          ...wall.footLine(wall.from, wall.to),
+          // Gables go up above the wall.
+          wall.corners[2] + (wall.corners[2] - wall.corners[1]),
+          wall.corners[3] + (wall.corners[3] - wall.corners[0]),
+        ], true),
+      );
   }
 
   // ---- Village ----
@@ -478,7 +549,8 @@ extension _SceneHouses on RouteScenePainter {
         : (height / 3).round().clamp(2, 4) + (h.look * 5 % 1 < 0.6 ? 1 : 0);
     final top = storeys * 3.0 + 0.3;
     final rise = math.min(w * 0.31, 4.6);
-    final low = plot.low - plot.ground;
+    final low = _lowest(plot);
+    if (painted != null) _probeWalls(h);
     final stone = h.look * 11 % 1 < 0.3;
     final wall = stone
         ? _stone
@@ -512,13 +584,11 @@ extension _SceneHouses on RouteScenePainter {
           along,
           top + rise * (1 - (2 * along / face.length - 1).abs()),
         );
-        final [a, b, ...] = face.corners;
         final middle = face.length / 2;
         _fill(
           canvas,
           [
-            a,
-            b,
+            ...face.footLine(face.from, face.to),
             under(face.to),
             if (face.from < middle && face.to > middle) under(middle),
             under(face.from),
@@ -527,12 +597,14 @@ extension _SceneHouses on RouteScenePainter {
           h,
         );
       } else {
-        _fill(canvas, face.corners, color, h);
+        _fill(canvas, face.outline, color, h);
       }
+      _hideBelow(canvas, face);
       _paintWash(canvas, face, h, i);
       if (!stone) _paintBricks(canvas, face, h, i);
       _paintStones(canvas, face, h, top, i, cornersOnly: !stone);
       _paintVillageFront(canvas, face, h, storeys, i, stone);
+      if (face.sunk) canvas.restore();
     }
     // The roof sticks out on all sides.
     const out = 0.55;
@@ -724,12 +796,13 @@ extension _SceneHouses on RouteScenePainter {
     final from = wall.from, span = wall.to - wall.from;
     final dirt = Path()
       ..addPolygon([
-        wall.on(from, wall.bottom),
-        wall.on(wall.to, wall.bottom),
+        ...wall.footLine(from, wall.to),
         for (var k = 6; k >= 0; k--)
           wall.on(
             from + span * k / 6,
-            0.5 + 0.9 * scenery.random(seed + k, 311),
+            wall.groundAt(from + span * k / 6) +
+                0.5 +
+                0.9 * scenery.random(seed + k, 311),
           ),
       ], true);
     canvas.drawPath(
@@ -788,16 +861,12 @@ extension _SceneHouses on RouteScenePainter {
     final p = h.plot;
     if (_depth(p.at(u, v)) < 3) return;
     final box = _House(
-      _Plot(
-        [
-          p.at(u - halfU, v - halfV),
-          p.at(u - halfU, v + halfV),
-          p.at(u + halfU, v + halfV),
-          p.at(u + halfU, v - halfV),
-        ],
-        p.ground,
-        p.low,
-      ),
+      _Plot([
+        p.at(u - halfU, v - halfV),
+        p.at(u - halfU, v + halfV),
+        p.at(u + halfU, v + halfV),
+        p.at(u + halfU, v - halfV),
+      ], p.ground),
       s: h.s,
       look: h.look,
       seed: h.seed + 9,
@@ -852,7 +921,8 @@ extension _SceneHouses on RouteScenePainter {
     final top = shop + (storeys - 1) * storey;
     final wall =
         _cityWalls[(h.look * _cityWalls.length).floor() % _cityWalls.length];
-    final low = plot.low - plot.ground;
+    final low = _lowest(plot);
+    if (painted != null) _probeWalls(h);
     // Chimneys stand in rows on the walls between the houses.
     for (final u in [0.8, l - 0.8]) {
       _chimney(
@@ -871,8 +941,10 @@ extension _SceneHouses on RouteScenePainter {
     for (var i = 0; i < 4; i++) {
       final face = _wall(h, i, low, top);
       if (face == null) continue;
-      _fill(canvas, face.corners, _shade(h, wall, i), h);
+      _fill(canvas, face.outline, _shade(h, wall, i), h);
+      _hideBelow(canvas, face);
       _paintCityFront(canvas, face, h, i, storeys, shop, storey, wall);
+      if (face.sunk) canvas.restore();
     }
     final (light, dark) = _look.slateRoof;
     final deep = math.min(inset, w * 0.3);
@@ -1127,11 +1199,11 @@ extension _SceneHouses on RouteScenePainter {
       final r = scenery.random(seed + k, 340);
       final color = _shops[(r * _shops.length).floor()];
       final front = Path(), glass = Path();
-      wall.add(front, a, b, wall.bottom, top);
+      wall.addFront(front, a, b, top);
       final door = a + (b - a) * 0.4;
       wall
         ..add(glass, a + 0.25, door - 0.15, 0.7, top - 0.85)
-        ..add(glass, door, door + 1, wall.bottom, top - 0.85)
+        ..addFront(glass, door, door + 1, top - 0.85)
         ..add(glass, door + 1.15, b - 0.25, 0.7, top - 0.85);
       _draw(canvas, front, color, h, shapes);
       // Many names are painted on a band of pale stone.
@@ -1159,14 +1231,16 @@ extension _SceneHouses on RouteScenePainter {
       if (text == 'TABAC') _paintCarotte(canvas, h, i, b, top + 0.1);
       if (hem == null || r * 31 % 1 < 0.4) continue;
       final cloth = _awnings[(r * 53 % 1 * _awnings.length).floor()];
-      if (a < math.max(wall.from, hem.from) || b > math.min(wall.to, hem.to)) {
-        continue;
-      }
+      // Next to the eyes only the part in front of them is left.
+      final left = math.max(a, math.max(wall.from, hem.from));
+      final right = math.min(b, math.min(wall.to, hem.to));
+      if (left >= right) continue;
       const stripes = 8;
       final pale = Path(), all = Path();
       for (var q = 0; q < stripes; q++) {
-        final x0 = a + (b - a) * q / stripes;
-        final x1 = a + (b - a) * (q + 1) / stripes;
+        final x0 = math.max(left, a + (b - a) * q / stripes);
+        final x1 = math.min(right, a + (b - a) * (q + 1) / stripes);
+        if (x0 >= x1) continue;
         (q.isEven ? all : pale).addPolygon([
           wall.on(x0, top - 0.8),
           wall.on(x1, top - 0.8),
@@ -1180,14 +1254,17 @@ extension _SceneHouses on RouteScenePainter {
       _draw(canvas, pale, Color.lerp(_cream, cloth, 0.3)!, h, shapes);
       final edge = Path()
         ..addPolygon([
-          wall.on(a, top - 0.8),
-          wall.on(b, top - 0.8),
-          hem.on(b, top - 1.35),
-          hem.on(b, top - 1.65),
-          hem.on(a, top - 1.65),
-          hem.on(a, top - 1.35),
+          wall.on(left, top - 0.8),
+          wall.on(right, top - 0.8),
+          hem.on(right, top - 1.35),
+          hem.on(right, top - 1.65),
+          hem.on(left, top - 1.65),
+          hem.on(left, top - 1.35),
         ], true)
-        ..addPolygon([hem.on(a, top - 1.35), hem.on(b, top - 1.35)], false);
+        ..addPolygon([
+          hem.on(left, top - 1.35),
+          hem.on(right, top - 1.35),
+        ], false);
       _outline(canvas, edge, h, details, 0.6);
     }
   }
@@ -1202,8 +1279,14 @@ extension _SceneHouses on RouteScenePainter {
     Color color,
   ) {
     const wide = 0.52, tall = 0.42;
-    final start = middle - text.length * wide / 2;
-    if (start < wall.from || start + text.length * wide > wall.to) return;
+    var start = middle - text.length * wide / 2;
+    // Next to the eyes only the letters in front of them are left.
+    final first = math.max(0, ((wall.from - start) / wide).ceil());
+    final last = math.min(text.length, ((wall.to - start) / wide).floor());
+    if (first >= last) return;
+    text = text.substring(first, last);
+    start += first * wide;
+    middle = start + text.length * wide / 2;
     // Not readable any more when seen from the side.
     if ((wall.on(start, y) - wall.on(middle, y)).distance <
         (wall.on(middle, y) - wall.on(middle, y + tall)).distance) {

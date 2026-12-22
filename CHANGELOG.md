@@ -19,7 +19,7 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
   Internet, bis sie nach sieben Tagen abläuft. Ohne Kartendaten bleibt es
   bei der erfundenen Landschaft.
 - Kurven und Kehren auf den Strecken folgen dem echten Verlauf. Häuser,
-  Bäume, Straßen und Berge behalten dabei ihren festen Platz, und in Serpentinen
+  Bäume, Boden, Straßen und Berge behalten dabei ihren festen Platz, und in Serpentinen
   siehst du die Straße über und unter dir.
 - Drei Themes für die Strecken: „Klar“ ist die bisherige Ansicht,
   „Belleville“ führt als Zeichentrickfilm ins Frankreich der 60er Jahre, und
