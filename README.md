@@ -30,10 +30,12 @@ unteren Rand. Die Mitte bleibt frei, im Overlay-Modus also ganz durchsichtig.
 Auch hier lässt sich alles verschieben und skalieren; jede Ansicht merkt sich
 ihre eigenen Plätze.
 
-**Trainingsverlauf**: Was noch kommt, ist vollfarbig, Gefahrenes ausgegraut.
-Darüber laufen die gemessene Leistung (dunkel) und der Puls (pink) live mit, in
-allen drei Ansichten. Die Leistung hat denselben Maßstab wie die Blöcke, der
-Puls reicht von 40 (unten) bis 200 bpm (oben).
+**Trainingsverlauf**: Was noch kommt, ist vollfarbig, Gefahrenes nur noch
+leicht in seiner Zone eingefärbt. Rampen wechseln die Farbe an jeder
+Zonengrenze. Darüber laufen die gemessene Leistung (in der Farbe ihrer Zone)
+und der Puls (pink) live mit, in allen drei Ansichten. Die Leistung hat
+denselben Maßstab wie die Blöcke, der Puls reicht von 40 (unten) bis 200 bpm
+(oben).
 
 **Steuerleiste**: Während der Fahrt ist sie ausgeblendet und erscheint, wenn
 die Maus an den oberen Bildschirmrand oder an den Platz der Leiste kommt.

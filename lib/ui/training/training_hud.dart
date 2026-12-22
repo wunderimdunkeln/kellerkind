@@ -223,7 +223,7 @@ Map<HudTile, Widget> _panelTiles(TrainingHudData data, double opacity) => {
       height: _bandHeight,
       child: _MetricTile(
         label: 'Puls',
-        trace: KkColors.heartRateTrace,
+        trace: const TraceKey.heartRate(),
         value: data.heartRate?.toString(),
         unit: 'bpm',
       ),
@@ -833,7 +833,7 @@ class _PowerTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const _TraceLabel('Leistung', KkColors.powerTrace),
+                  const _TraceLabel('Leistung', TraceKey.power()),
                   _FitRow(
                     children: [
                       Text(
@@ -878,8 +878,8 @@ class _MetricTile extends StatelessWidget {
   final String? value;
   final String unit;
 
-  /// Colour of this value's line in the profile.
-  final Color? trace;
+  /// Key of this value's line in the profile.
+  final Widget? trace;
 
   @override
   Widget build(BuildContext context) {
@@ -913,16 +913,16 @@ class _MetricTile extends StatelessWidget {
 
 /// A label with the key of its line in the workout profile.
 class _TraceLabel extends StatelessWidget {
-  const _TraceLabel(this.text, this.color);
+  const _TraceLabel(this.text, this.traceKey);
   final String text;
-  final Color color;
+  final Widget traceKey;
 
   @override
   Widget build(BuildContext context) => Row(
     children: [
       _Label(text),
       const SizedBox(width: KkSpace.s),
-      TraceKey(color),
+      traceKey,
     ],
   );
 }

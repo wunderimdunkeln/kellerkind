@@ -61,13 +61,13 @@ class CompactHud extends StatelessWidget {
                 ),
                 _Metric(
                   label: 'Leistung',
-                  trace: KkColors.powerTrace,
+                  trace: TraceKey.power(),
                   value: data.power?.toString() ?? '–',
                   unit: 'W',
                 ),
                 _Metric(
                   label: 'Puls',
-                  trace: KkColors.heartRateTrace,
+                  trace: TraceKey.heartRate(),
                   value: data.heartRate?.toString() ?? '–',
                   unit: 'bpm',
                 ),
@@ -127,8 +127,8 @@ class _Metric extends StatelessWidget {
   final String unit;
   final Color? color;
 
-  /// Colour of this value's line in the profile.
-  final Color? trace;
+  /// Key of this value's line in the profile.
+  final Widget? trace;
 
   @override
   Widget build(BuildContext context) => Expanded(
@@ -145,10 +145,7 @@ class _Metric extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            if (trace != null) ...[
-              const SizedBox(width: KkSpace.xs),
-              TraceKey(trace!),
-            ],
+            if (trace != null) ...[const SizedBox(width: KkSpace.xs), trace!],
           ],
         ),
         Row(

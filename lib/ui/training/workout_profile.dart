@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -6,13 +7,14 @@ import '../../theme/tokens.dart';
 import 'hud_data.dart';
 
 /// Block chart of a workout: each segment drawn as a zone-coloured area,
-/// what is still to come in full colour, the ridden part greyed out, plus an
-/// FTP line and a marker at the current position.
+/// what is still to come in full colour, the ridden part as a light tint,
+/// plus an FTP line and a marker at the current position. Ramps change
+/// colour where they cross into another zone.
 ///
 /// With a [trace] the measured power and heart rate are drawn as lines over
-/// the ridden part. Power shares the scale of the blocks, so it can be
-/// compared with the plan; heart rate uses its own fixed scale
-/// ([minHeartRate] to [maxHeartRate] over the full height).
+/// the ridden part, power in the colour of its zone. Power shares the scale
+/// of the blocks, so it can be compared with the plan; heart rate uses its
+/// own fixed scale ([minHeartRate] to [maxHeartRate] over the full height).
 class WorkoutProfile extends StatelessWidget {
   const WorkoutProfile({
     super.key,
@@ -87,27 +89,28 @@ class _ProfilePainter extends CustomPainter {
       final x0 = t / totalMs * size.width;
       t += s.duration.inMilliseconds;
       final x1 = t / totalMs * size.width;
-      final zone = PowerZone.of((s.start + s.end) / 2);
       final path = Path()
         ..moveTo(x0, size.height)
         ..lineTo(x0, y(s.start))
         ..lineTo(x1, y(s.end))
         ..lineTo(x1, size.height)
         ..close();
+      final color = _zonePaint(s, x0, x1, (z) => z.color);
+      final tint = _zonePaint(s, x0, x1, (z) => z.tint);
 
       if (cutX == null || cutX <= x0) {
-        canvas.drawPath(path, Paint()..color = zone.color);
+        canvas.drawPath(path, color);
       } else if (cutX >= x1) {
-        canvas.drawPath(path, Paint()..color = KkColors.ridden);
+        canvas.drawPath(path, tint);
       } else {
-        // The current block: grey up to the marker, colour after it.
+        // The current block: tint up to the marker, colour after it.
         canvas.save();
         canvas.clipRect(Rect.fromLTRB(x0, 0, cutX, size.height));
-        canvas.drawPath(path, Paint()..color = KkColors.ridden);
+        canvas.drawPath(path, tint);
         canvas.restore();
         canvas.save();
         canvas.clipRect(Rect.fromLTRB(cutX, 0, x1, size.height));
-        canvas.drawPath(path, Paint()..color = zone.color);
+        canvas.drawPath(path, color);
         canvas.restore();
       }
       // 1 px white gap between blocks keeps them readable.
@@ -132,16 +135,19 @@ class _ProfilePainter extends CustomPainter {
     if (trace.isNotEmpty) {
       const range = WorkoutProfile.maxHeartRate - WorkoutProfile.minHeartRate;
       final secPerPx = totalMs / 1000 / size.width;
-      _drawTrace(canvas, size, secPerPx, KkColors.heartRateTrace, (s) {
-        final hr = s.heartRate;
-        if (hr == null) return null;
-        return size.height * (1 - (hr - WorkoutProfile.minHeartRate) / range);
-      });
+      final heartRate = _traceOf(secPerPx, (s) => s.heartRate?.toDouble());
+      _drawHeartRate(
+        canvas,
+        heartRate,
+        (hr) => size.height * (1 - (hr - WorkoutProfile.minHeartRate) / range),
+        size,
+      );
       if (ftp > 0) {
-        _drawTrace(canvas, size, secPerPx, KkColors.powerTrace, (s) {
-          final w = s.power;
-          return w == null ? null : y(w / ftp);
-        });
+        final power = _traceOf(
+          secPerPx,
+          (s) => s.power == null ? null : s.power! / ftp,
+        );
+        _drawPower(canvas, power, y, size);
       }
     }
 
@@ -158,52 +164,129 @@ class _ProfilePainter extends CustomPainter {
     }
   }
 
-  /// Draws one measured value as a line. Samples are averaged over a few
-  /// seconds (at least two pixels), which calms the jitter of raw power.
-  /// Missing values and skipped parts leave a gap.
-  void _drawTrace(
-    Canvas canvas,
-    Size size,
-    double secPerPx,
-    Color color,
-    double? Function(HudSample) yOf,
+  /// Fill of a block between [x0] and [x1]: its zone's colour, or for a ramp
+  /// a hard change of colour at every zone boundary it crosses.
+  static Paint _zonePaint(
+    HudSegment s,
+    double x0,
+    double x1,
+    Color Function(PowerZone) of,
   ) {
-    const stroke = 1.5;
+    final pieces = zonePieces(s.start, s.end);
+    if (pieces.length == 1 || x1 <= x0) {
+      return Paint()..color = of(pieces.first.zone);
+    }
+    return Paint()
+      ..shader = ui.Gradient.linear(
+        Offset(x0, 0),
+        Offset(x1, 0),
+        [
+          for (final p in pieces) ...[of(p.zone), of(p.zone)],
+        ],
+        [
+          for (final p in pieces) ...[p.from, p.to],
+        ],
+      );
+  }
+
+  /// The measured values of [trace] as connected runs of (x, value). Samples
+  /// are averaged over a few seconds (at least two pixels), which calms the
+  /// jitter of raw power. Missing values and skipped parts end a run.
+  List<List<(double, double)>> _traceOf(
+    double secPerPx,
+    double? Function(HudSample) valueOf,
+  ) {
     final bucketSec = math.max(3, (2 * secPerPx).ceil());
-    final path = Path();
+    final runs = <List<(double, double)>>[];
     int? lastBucket;
     var i = 0;
     while (i < trace.length) {
       final bucket = trace[i].t ~/ bucketSec;
       var sumT = 0.0;
-      var sumY = 0.0;
+      var sum = 0.0;
       var n = 0;
       for (; i < trace.length && trace[i].t ~/ bucketSec == bucket; i++) {
-        final v = yOf(trace[i]);
+        final v = valueOf(trace[i]);
         if (v == null) continue;
         sumT += trace[i].t + 0.5;
-        sumY += v;
+        sum += v;
         n++;
       }
       if (n == 0) continue;
-      final x = sumT / n / secPerPx;
-      // Values off the scale (a sprint) stay visible at the edge.
-      final py = (sumY / n).clamp(stroke / 2, size.height - stroke / 2);
-      if (lastBucket == bucket - 1) {
-        path.lineTo(x, py);
-      } else {
-        path.moveTo(x, py);
-      }
+      if (lastBucket != bucket - 1) runs.add([]);
+      runs.last.add((sumT / n / secPerPx, sum / n));
       lastBucket = bucket;
     }
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke
-        ..strokeJoin = StrokeJoin.round,
-    );
+    return runs;
+  }
+
+  static Paint _line(Color color, double width) => Paint()
+    ..color = color
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = width
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round;
+
+  /// Values off the scale (a sprint) stay visible at the edge.
+  static double _inside(double y, double stroke, Size size) =>
+      y.clamp(stroke / 2, size.height - stroke / 2);
+
+  static Path _pathOf(
+    List<(double, double)> run,
+    double Function(double) yOf,
+    double stroke,
+    Size size,
+  ) {
+    final path = Path();
+    for (final (i, (x, v)) in run.indexed) {
+      final py = _inside(yOf(v), stroke, size);
+      i == 0 ? path.moveTo(x, py) : path.lineTo(x, py);
+    }
+    return path;
+  }
+
+  void _drawHeartRate(
+    Canvas canvas,
+    List<List<(double, double)>> runs,
+    double Function(double) yOf,
+    Size size,
+  ) {
+    const stroke = 1.5;
+    for (final run in runs) {
+      canvas.drawPath(
+        _pathOf(run, yOf, stroke, size),
+        _line(KkColors.heartRateTrace, stroke),
+      );
+    }
+  }
+
+  /// Power in the colour of the zone it is in, on a dark outline so that
+  /// pale zones stay readable on the tinted blocks.
+  void _drawPower(
+    Canvas canvas,
+    List<List<(double, double)>> runs,
+    double Function(double) yOf,
+    Size size,
+  ) {
+    const outline = 4.0;
+    const stroke = 2.0;
+    for (final run in runs) {
+      canvas.drawPath(
+        _pathOf(run, yOf, outline, size),
+        _line(KkColors.powerTrace, outline),
+      );
+      for (var i = 1; i < run.length; i++) {
+        final (x0, v0) = run[i - 1];
+        final (x1, v1) = run[i];
+        Offset at(double f) => Offset(
+          x0 + (x1 - x0) * f,
+          _inside(yOf(v0 + (v1 - v0) * f), outline, size),
+        );
+        for (final p in zonePieces(v0, v1)) {
+          canvas.drawLine(at(p.from), at(p.to), _line(p.zone.color, stroke));
+        }
+      }
+    }
   }
 
   @override
@@ -215,14 +298,60 @@ class _ProfilePainter extends CustomPainter {
       old.trace.length != trace.length;
 }
 
-/// Short line in the colour of a [WorkoutProfile] trace. Put next to the
-/// label of the value, it serves as the legend of the profile.
-class TraceKey extends StatelessWidget {
-  const TraceKey(this.color, {super.key});
+/// A straight change of power from [start] to [end] (fractions of FTP), cut
+/// where it crosses into another zone. `from` and `to` are positions along
+/// the way, 0..1.
+List<({double from, double to, PowerZone zone})> zonePieces(
+  double start,
+  double end,
+) {
+  final cuts = [
+    0.0,
+    for (final z in PowerZone.values)
+      if (z.from > math.min(start, end) && z.from < math.max(start, end))
+        (z.from - start) / (end - start),
+    1.0,
+  ]..sort();
+  return [
+    for (var i = 1; i < cuts.length; i++)
+      (
+        from: cuts[i - 1],
+        to: cuts[i],
+        zone: PowerZone.of(start + (end - start) * (cuts[i - 1] + cuts[i]) / 2),
+      ),
+  ];
+}
 
-  final Color color;
+/// Short line like a trace of [WorkoutProfile]. Put next to the label of the
+/// value, it serves as the legend of the profile.
+class TraceKey extends StatelessWidget {
+  const TraceKey.heartRate({super.key}) : _power = false;
+
+  /// Several zone colours on the dark outline of the power line.
+  const TraceKey.power({super.key}) : _power = true;
+
+  final bool _power;
+
+  static const _zones = [PowerZone.z2, PowerZone.z3, PowerZone.z4];
 
   @override
-  Widget build(BuildContext context) =>
-      Container(width: 12, height: 2, color: color);
+  Widget build(BuildContext context) => _power
+      ? Container(
+          width: 20,
+          height: 4,
+          padding: const EdgeInsets.all(1),
+          color: KkColors.powerTrace,
+          child: Row(
+            children: [
+              for (final z in _zones)
+                Expanded(
+                  child: ColoredBox(
+                    color: z.color,
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+            ],
+          ),
+        )
+      : Container(width: 12, height: 2, color: KkColors.heartRateTrace);
 }

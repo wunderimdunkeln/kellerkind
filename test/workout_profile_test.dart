@@ -49,7 +49,7 @@ Future<Color Function(int x, int y)> _render(
   };
 }
 
-/// The heart rate line, also where its edge is blended with the grey below.
+/// The heart rate line, also where its edge is blended with the block below.
 bool _isHeartRate(Color c) => c.r - c.g > 0.3 && c.b > c.g;
 
 /// Whether the heart rate line shows up in the pixel columns [from]..[to].
@@ -66,12 +66,12 @@ void main() {
   // One threshold block of 200 s: 1 px per second.
   const segments = [HudSegment(Duration(seconds: 200), 0.95)];
 
-  testWidgets('ridden part is grey, the rest in full colour', (tester) async {
+  testWidgets('ridden part is tinted, the rest in full colour', (tester) async {
     final at = await _render(
       tester,
       const WorkoutProfile(segments: segments, progress: 0.5),
     );
-    expect(at(50, 90), KkColors.ridden);
+    expect(at(50, 90), PowerZone.z4.tint);
     expect(at(150, 90), PowerZone.z4.color);
   });
 
@@ -79,6 +79,71 @@ void main() {
     final at = await _render(tester, const WorkoutProfile(segments: segments));
     expect(at(50, 90), PowerZone.z4.color);
     expect(at(150, 90), PowerZone.z4.color);
+  });
+
+  test('zone pieces cut a ramp at every boundary', () {
+    final up = zonePieces(0.46, 0.96);
+    expect(up.map((p) => p.zone), [
+      PowerZone.z1,
+      PowerZone.z2,
+      PowerZone.z3,
+      PowerZone.z4,
+    ]);
+    expect(up[1].from, closeTo(0.2, 1e-9));
+    expect(up[1].to, closeTo(0.6, 1e-9));
+    expect(up.first.from, 0);
+    expect(up.last.to, 1);
+
+    final down = zonePieces(0.96, 0.46);
+    expect(down.map((p) => p.zone), up.reversed.map((p) => p.zone));
+    expect(zonePieces(0.91, 0.91).single.zone, PowerZone.z4);
+  });
+
+  testWidgets('a ramp ahead changes colour at the zone boundary', (
+    tester,
+  ) async {
+    // 0.46 to 0.66 of FTP: zone 2 starts halfway, at x = 100.
+    final at = await _render(
+      tester,
+      const WorkoutProfile(
+        segments: [HudSegment(Duration(seconds: 200), 0.46, 0.66)],
+        progress: 0.25,
+      ),
+    );
+    expect(at(25, 90), PowerZone.z1.tint);
+    expect(at(95, 90), PowerZone.z1.color);
+    expect(at(105, 90), PowerZone.z2.color);
+
+    final ridden = await _render(
+      tester,
+      const WorkoutProfile(
+        segments: [HudSegment(Duration(seconds: 200), 0.46, 0.66)],
+        progress: 1,
+      ),
+    );
+    expect(ridden(95, 90), PowerZone.z1.tint);
+    expect(ridden(105, 90), PowerZone.z2.tint);
+  });
+
+  testWidgets('power line has the colour of the measured zone', (tester) async {
+    final at = await _render(
+      tester,
+      WorkoutProfile(
+        segments: segments,
+        progress: 0.5,
+        showFtpLine: false,
+        ftp: 200,
+        trace: [
+          for (var t = 0; t < 90; t++) HudSample(t, power: t < 45 ? 120 : 200),
+        ],
+      ),
+    );
+    bool has(PowerZone z, int x) =>
+        [for (var y = 0; y < _h; y++) at(x, y)].contains(z.color);
+    expect(has(PowerZone.z2, 20), isTrue);
+    expect(has(PowerZone.z4, 20), isFalse);
+    expect(has(PowerZone.z4, 70), isTrue);
+    expect(has(PowerZone.z2, 70), isFalse);
   });
 
   testWidgets('traces leave gaps for missing values and stay on the chart', (
@@ -108,7 +173,8 @@ void main() {
     expect(_isHeartRate(at(75, 50)), isTrue);
     expect(_hasHeartRate(at, 32, 58), isFalse);
     expect(_hasHeartRate(at, 101, _w), isFalse);
-    expect(at(45, 0), KkColors.powerTrace);
+    // 2000 W at FTP 200 is zone 7, drawn at the top inside its outline.
+    expect(at(45, 2), PowerZone.z7.color);
   });
 
   testWidgets('all ride views pass the trace to the profile', (tester) async {

@@ -42,9 +42,9 @@ Die Panels sind weiß mit einstellbarer Deckkraft (`panelOpacity`, Standard 0,92
 | Z6 | Anaerob | 121 % | Rot |
 | Z7 | Neuromuskulär | 151 % | Violett |
 
-Jede Zone hat eine volle Farbe (Balken, Marker, noch kommender Teil des Profils) und eine helle Tönung (große Flächen).
+Jede Zone hat eine volle Farbe (Balken, Marker, noch kommender Teil des Profils) und eine helle Tönung (gefahrener Teil des Profils).
 
-Im Workout-Profil ist Kommendes vollfarbig und Gefahrenes grau (`KkColors.ridden`). Darüber liegen während der Fahrt die gemessenen Werte als Linien: Leistung in Tinte (`KkColors.powerTrace`, gleicher Maßstab wie die Blöcke, also direkt mit dem Plan vergleichbar), Puls in Pink (`KkColors.heartRateTrace`, fester Maßstab 40 bis 200 bpm über die volle Höhe). Der kleine Strich neben „Leistung“ und „Puls“ ist die Legende.
+Im Workout-Profil ist Kommendes vollfarbig und Gefahrenes nur leicht in seiner Zone getönt. Rampen wechseln die Farbe genau dort, wo sie eine Zonengrenze überschreiten. Darüber liegen während der Fahrt die gemessenen Werte als Linien: Leistung in der Farbe ihrer Zone mit dunkler Kontur (`KkColors.powerTrace`, gleicher Maßstab wie die Blöcke, also direkt mit dem Plan vergleichbar), Puls in Pink (`KkColors.heartRateTrace`, fester Maßstab 40 bis 200 bpm über die volle Höhe). Der kleine Strich neben „Leistung“ und „Puls“ ist die Legende.
 
 ![Komponenten](mockups/komponenten.png)
 
