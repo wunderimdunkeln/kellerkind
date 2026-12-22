@@ -106,7 +106,9 @@ Speichern. Beim Trennen von Strava verschwinden sie sofort.
   `SceneLook`, die Zeichnungen der beiden neuen Themes in `scene_styles.dart`.
   Die Häuser von „Belleville“ (`scene_houses.dart`) sind Dorfhäuser, in dicht
   bebauten Teilen großer Städte Pariser Häuser. Was eine große Stadt ist,
-  sagen die Ortsnamen der Karte (`EnvironmentBuilding.city`).
+  sagen die Ortsnamen der Karte (`EnvironmentBuilding.city`). Autos, Laternen,
+  Warnschilder, Wandreklame und Antennen der 60er Jahre stehen in
+  `scene_sixties.dart`; Automodelle und Marken sind erfunden.
 - **Kamera** (`lib/ui/routes/rider/`): 1st Person oder 3rd Person, Taste C
   wechselt, gespeichert in `settings.json`. `RiderMotion` macht aus
   Trittfrequenz, Leistung, Tempo, Steigung und Kurven eine Haltung (Kurbel,

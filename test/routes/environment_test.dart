@@ -85,6 +85,12 @@ ElevationGrid _grid(int zoom, Set<TileId> ids) => ElevationGrid(zoom, {
 
 /// A street of closed rows for 300 m, and a single house further on.
 final _street = [
+  // Cars and lamps of the drawn theme stand where people live.
+  mapArea(
+    'landuse',
+    {'class': 'residential'},
+    [spot(-200, 250), spot(200, 250), spot(200, 700), spot(-200, 700)],
+  ),
   for (var y = 300.0; y < 600; y += 20)
     for (final x in const [-20.0, 10.0])
       mapArea(
