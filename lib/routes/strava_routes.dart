@@ -86,12 +86,19 @@ class StravaRoutes {
 
   static String _id(Map<String, dynamic> j) => '${j['id_str'] ?? j['id']}';
 
-  /// Null for activities that are no rides over real or virtual terrain.
+  /// Null for activities that are no rides outside. Indoor rides are marked
+  /// as trainer or virtual; those uploaded without either mark (Kellerkind's
+  /// own, for example) have no start position.
   static RouteSummary? _fromActivity(Map<String, dynamic> j) {
     final a = StravaActivity.fromApi(j);
     final distance = a.distanceM ?? 0;
     if (!a.isRide || distance < RouteProfile.minLengthM) return null;
-    if (a.trainer && a.sportType != 'VirtualRide') return null;
+    if (a.trainer || a.sportType == 'VirtualRide') return null;
+    if (j['start_latlng'] case List(isNotEmpty: true)) {
+      // Ridden outside.
+    } else {
+      return null;
+    }
     return RouteSummary(
       kind: RouteKind.activity,
       stravaId: _id(j),

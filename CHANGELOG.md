@@ -10,6 +10,19 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 
 ## Unveröffentlicht
 
+### Neu
+- Echte Umgebung auf den Strecken: Kellerkind zeichnet Berge, Seen, Flüsse,
+  Wälder, Felder, Gebäude, Kreuzungen und Nachbarstraßen jetzt dort, wo sie
+  wirklich sind. Die Umgebung entsteht beim ersten Fahren aus
+  OpenStreetMap- und Höhendaten und wird zusammen mit der Strecke
+  gespeichert. Danach brauchst du für diese Strecke weder Strava noch
+  Internet, bis sie nach sieben Tagen abläuft. Ohne Kartendaten bleibt es
+  bei der erfundenen Landschaft.
+
+### Verbessert
+- Die Streckenliste zeigt keine Indoor-Fahrten mehr, auch keine virtuellen
+  (Zwift und ähnliche) und keine Fahrten ohne GPS-Verlauf.
+
 ## 1.0.26 – 22.12.2026
 
 ### Neu

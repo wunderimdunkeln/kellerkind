@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../app_state.dart';
 import '../../export/strava/strava_client.dart';
+import '../../routes/environment/environment_loader.dart';
 import '../../routes/route_cues.dart';
 import '../../routes/route_player.dart';
 import '../../routes/route_profile.dart';
@@ -206,7 +207,11 @@ class _RoutesScreenState extends State<RoutesScreen> {
     bool matches(RouteSummary s) =>
         q.isEmpty || s.name.toLowerCase().contains(q);
     final routes = l.routes.where(matches).toList();
-    final recent = _recent.where((r) => matches(r.summary)).take(5).toList();
+    // Without a connection the stored routes are all there is to choose from.
+    final recent = _recent
+        .where((r) => matches(r.summary))
+        .take(l.error == null ? 5 : RouteStore.maxRoutes)
+        .toList();
     return ListView(
       padding: const EdgeInsets.all(KkSpace.l),
       children: [
@@ -425,7 +430,16 @@ class _RouteDetailsState extends State<RouteDetails> {
   /// Easy endurance pace, as fraction of FTP, for the estimated time.
   static const _paceOfFtp = 0.7;
 
-  late final RouteScenery _scenery = RouteScenery(widget.route);
+  /// Shows what earlier rides stored; new surroundings come while riding.
+  late final EnvironmentLoader _surroundings = EnvironmentLoader(
+    route: widget.route,
+    store: widget.app.routes,
+    source: null,
+  );
+  late final RouteScenery _scenery = RouteScenery(
+    widget.route,
+    _surroundings.environment,
+  );
   final ValueNotifier<double> _start = ValueNotifier(0);
   late final int _watts = (widget.app.ftp.value * _paceOfFtp).round();
   late final double _seconds = estimateRouteSeconds(
@@ -435,8 +449,43 @@ class _RouteDetailsState extends State<RouteDetails> {
   );
 
   @override
+  void initState() {
+    super.initState();
+    unawaited(_surroundings.loadStored());
+  }
+
+  Future<void> _ride() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RouteRideScreen(app: widget.app, route: widget.route),
+      ),
+    );
+    if (mounted) await _surroundings.loadStored();
+  }
+
+  /// What is known about the surroundings, and how long all this is kept.
+  String _storageText() {
+    final e = _surroundings.environment;
+    final percent = (e.loadedCount * 100 / e.sectionCount).floor();
+    final surroundings = widget.route.track == null
+        ? 'Zu dieser Strecke gibt es keinen GPS-Verlauf, deshalb ist die '
+              'Landschaft erfunden.'
+        : e.complete
+        ? 'Die echte Umgebung ist gespeichert. Du kannst die Strecke ohne '
+              'Internet fahren.'
+        : e.isEmpty
+        ? 'Die echte Umgebung entsteht beim ersten Fahren aus Kartendaten und '
+              'wird gespeichert. Bis dahin ist die Landschaft erfunden.'
+        : 'Die echte Umgebung ist zu $percent % gespeichert, der Rest folgt '
+              'beim nächsten Fahren.';
+    return '$surroundings Strecken von Strava bleiben sieben Tage auf diesem '
+        'Computer, danach lädt Kellerkind sie beim Öffnen neu.';
+  }
+
+  @override
   void dispose() {
     _start.dispose();
+    _surroundings.dispose();
     super.dispose();
   }
 
@@ -464,11 +513,7 @@ class _RouteDetailsState extends State<RouteDetails> {
             _Fact('Steilste Stelle', formatGrade(r.steepest)),
             _Fact('Dauer bei $_watts W', 'ca. ${_hours(_seconds)}'),
             FilledButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => RouteRideScreen(app: widget.app, route: r),
-                ),
-              ),
+              onPressed: _ride,
               icon: const Icon(Icons.play_arrow),
               label: const Text('Strecke fahren'),
             ),
@@ -507,16 +552,56 @@ class _RouteDetailsState extends State<RouteDetails> {
             ),
           ),
         const SizedBox(height: KkSpace.l),
-        Text(
-          'Die Landschaft ist erfunden, Steigungen und Kurven stammen aus '
-          'deiner Strecke. Kellerkind behält sie sieben Tage und lädt sie '
-          'danach bei Bedarf neu von Strava.',
-          style: muted,
+        ListenableBuilder(
+          listenable: _surroundings.environment,
+          builder: (context, _) => Text(_storageText(), style: muted),
+        ),
+        const SizedBox(height: KkSpace.s),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: () => _showSources(context),
+            child: const Text('Quellen der Karten- und Höhendaten'),
+          ),
         ),
       ],
     );
   }
 }
+
+/// The credits the providers of the map and terrain data ask for.
+Future<void> _showSources(BuildContext context) => showDialog<void>(
+  context: context,
+  builder: (context) => AlertDialog(
+    title: const Text('Karten- und Höhendaten'),
+    content: const SizedBox(
+      width: 560,
+      child: SingleChildScrollView(child: SelectableText(_sources)),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Schließen'),
+      ),
+    ],
+  ),
+);
+
+const _sources = '''
+Karte: OpenFreeMap © OpenMapTiles, Daten von OpenStreetMap (openstreetmap.org/copyright), Lizenz ODbL.
+
+Gelände: Terrain Tiles von Mapzen (Registry of Open Data on AWS), mit:
+• ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736
+• Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017
+• Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich
+• Canada terrain data contains information licensed under the Open Government Licence – Canada
+• Europe terrain data produced using Copernicus data and information funded by the European Union – EU-DEM layers
+• Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration
+• Mexico terrain data source: INEGI, Continental relief, 2016
+• New Zealand terrain data Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved)
+• Norway terrain data © Kartverket
+• United Kingdom terrain data © Environment Agency copyright and/or database right 2015. All rights reserved
+• United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey''';
 
 class _Fact extends StatelessWidget {
   const _Fact(this.label, this.value);
