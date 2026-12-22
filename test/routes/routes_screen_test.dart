@@ -215,4 +215,19 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
+
+  // On Windows the bar has the overlay buttons too; with them it was wider
+  // than a small window and the stop button was cut off.
+  testWidgets('the control bar fits into a narrow window', (tester) async {
+    final app = AppState(overlayWindow: FakeWindow());
+    await pump(tester, RouteRideScreen(app: app, route: hillRoute()));
+    tester.view.physicalSize = const Size(800, 600);
+    await tester.pump();
+    expect(app.overlay.supported, isTrue);
+    expect(tester.takeException(), isNull);
+    final stop = tester.getRect(find.byIcon(Icons.stop));
+    expect(stop.right, lessThan(800));
+    await tester.tap(find.byIcon(Icons.stop));
+    await tester.pumpWidget(const SizedBox());
+  });
 }
