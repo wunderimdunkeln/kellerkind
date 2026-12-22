@@ -75,7 +75,7 @@ extension _SceneStyles on RouteScenePainter {
   /// and a few strokes down the slopes.
   void _inkRidge(Canvas canvas, Size size, Color fill) {
     final ridge = Path.from(_path);
-    final low = _horizon + size.height * 0.05;
+    final low = _horizon + 1080 * _unit * 0.05;
     final top = math.min(ridge.getBounds().top, low - 1);
     canvas.drawPath(
       ridge,
@@ -106,7 +106,7 @@ extension _SceneStyles on RouteScenePainter {
       if (scenery.random(i, 320) < 0.35) continue;
       final x = _centerX + _focal * (i * step - heading);
       final y = top + (low - top) * (0.1 + 0.75 * scenery.random(i, 321));
-      final long = size.height * (0.02 + 0.05 * scenery.random(i, 322));
+      final long = 1080 * _unit * (0.02 + 0.05 * scenery.random(i, 322));
       final slant = scenery.random(i, 323) < 0.5 ? -1.6 : 1.6;
       folds
         ..moveTo(x, y)
@@ -894,7 +894,7 @@ extension _SceneStyles on RouteScenePainter {
             _centerX +
             _focal * ((i + scenery.random(at, 240)) * step - heading);
         final up = scenery.random(at, 241);
-        final star = Offset(x, _horizon - size.height * (0.06 + 0.75 * up));
+        final star = Offset(x, _horizon - 1080 * _unit * (0.06 + 0.75 * up));
         (scenery.random(at, 242) < 0.2 ? bright : faint).add(star);
       }
     }
@@ -917,9 +917,9 @@ extension _SceneStyles on RouteScenePainter {
     if (away.abs() > half + 0.2) return;
     final moon = Offset(
       _centerX + _focal * away,
-      _horizon - size.height * 0.27,
+      _horizon - 1080 * _unit * 0.27,
     );
-    final r = size.height * 0.045;
+    final r = 1080 * _unit * 0.045;
     canvas.drawCircle(
       moon,
       r * 5,
@@ -939,10 +939,14 @@ extension _SceneStyles on RouteScenePainter {
 
   /// The headlight multiplies what it falls on, so colours stay visible.
   void _paintHeadlight(Canvas canvas, Size size, List<_Slice> slices) {
+    // From behind, the light still shines ahead of the bike.
+    final ahead =
+        14 +
+        (camera == RouteCamera.thirdPerson ? RouteScenePainter._behind : 0);
     final aim =
-        slices[RouteScenePainter._sliceAt(slices, slices.first.at + 14)];
-    final center = Offset(_x(aim, 0), _y(aim, 0) + size.height * 0.06);
-    final radius = size.height * 0.42;
+        slices[RouteScenePainter._sliceAt(slices, slices.first.at + ahead)];
+    final center = Offset(_x(aim, 0), _y(aim, 0) + 1080 * _unit * 0.06);
+    final radius = 1080 * _unit * 0.42;
     canvas
       ..save()
       ..translate(center.dx, center.dy)

@@ -104,6 +104,12 @@ Speichern. Beim Trennen von Strava verschwinden sie sofort.
   Wechsel lädt deshalb nichts neu. Auswahl auf der Seite der Strecke und auf
   der Startkarte, gespeichert in `settings.json`. Farben stehen in
   `SceneLook`, die Zeichnungen der beiden neuen Themes in `scene_styles.dart`.
+- **Kamera** (`lib/ui/routes/rider/`): 1st Person oder 3rd Person, Taste C
+  wechselt, gespeichert in `settings.json`. `RiderMotion` macht aus
+  Trittfrequenz, Leistung, Tempo, Steigung und Kurven eine Haltung (Kurbel,
+  Neigung, Wiegetritt); in 1st Person bewegt sie die Augen, in 3rd Person die
+  Figur, die `RiderPainter` zeichnet. Der Wiegetritt richtet sich nach der
+  Kraft am Pedal, weil der Trainer nicht meldet, ob jemand steht.
 - **Ohne Kartendaten** (kein Netz, kein GPS-Verlauf) wird die Landschaft aus
   Strecke und Position erfunden. Gezeichnet wird mit 30 Bildern pro Sekunde
   und nur, solange das Rad rollt.

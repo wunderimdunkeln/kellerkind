@@ -24,8 +24,17 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
   in der „Nachtfahrt“ fährst du unter Mond und Sternen im Licht deines Scheinwerfers. Du wählst das Theme auf der
   Seite der Strecke oder direkt vor dem Start; Kellerkind merkt sich deine
   Wahl.
+- Strecken in 3rd Person fahren: Du siehst deinen Fahrer von hinten, eine
+  gezeichnete Figur mit langer Nase und mächtigen Waden. Sie tritt in deiner
+  Trittfrequenz, legt sich in die Kurven, geht bei schweren Gängen, im Sprint
+  und an langen Anstiegen aus dem Sattel, macht sich in der Abfahrt klein und
+  setzt beim Anhalten einen Fuß ab. Du wählst die Kamera auf der Seite der
+  Strecke oder vor dem Start und wechselst während der Fahrt mit der Taste C.
 
 ### Verbessert
+- In der 1st Person bewegt sich die Kamera jetzt mit: Sie wippt mit jedem
+  Tritt, neigt sich in die Kurven und schwankt stärker, wenn du aus dem Sattel
+  gehst.
 - Die Streckenliste zeigt keine Indoor-Fahrten mehr, auch keine virtuellen
   (Zwift und ähnliche) und keine Fahrten ohne GPS-Verlauf.
 

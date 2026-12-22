@@ -11,6 +11,7 @@ import 'package:kellerkind/app_state.dart';
 import 'package:kellerkind/coach/history.dart';
 import 'package:kellerkind/settings/app_settings.dart';
 import 'package:kellerkind/theme/kellerkind_theme.dart';
+import 'package:kellerkind/ui/routes/rider/route_camera.dart';
 import 'package:kellerkind/ui/routes/scene_theme.dart';
 import 'package:kellerkind/ui/settings_screen.dart';
 import 'package:kellerkind/update/app_version.dart';
@@ -105,12 +106,14 @@ void main() {
       expect(a.autoUpdateCheck.value, isTrue);
       a.autoUpdateCheck.value = false;
       a.routeTheme.value = RouteTheme.night;
+      a.routeCamera.value = RouteCamera.thirdPerson;
       await a.saved;
 
       final b = AppSettings(file: file);
       await b.load();
       expect(b.autoUpdateCheck.value, isFalse);
       expect(b.routeTheme.value, RouteTheme.night);
+      expect(b.routeCamera.value, RouteCamera.thirdPerson);
     });
 
     test('a broken file keeps the defaults', () async {

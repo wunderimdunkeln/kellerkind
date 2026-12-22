@@ -132,6 +132,14 @@ class RouteScenery {
     return _heading[i] + (_heading[i + 1] - _heading[i]) * (x - i);
   }
 
+  /// How sharply the road bends in radians per metre, right is positive.
+  /// Taken over a few metres, so it changes gradually.
+  double curvatureAt(double meters) {
+    const before = 8.0, after = 14.0;
+    return (headingAt(meters + after) - headingAt(meters - before)) /
+        (before + after);
+  }
+
   /// Pseudo random number 0..1, fixed for a place ([n]) and purpose.
   double random(int n, int purpose) {
     var h = (_seed ^ (n * 0x27D4EB2D) ^ (purpose * 0x165667B1)) & 0xFFFFFFFF;

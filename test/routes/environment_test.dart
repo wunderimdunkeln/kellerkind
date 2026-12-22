@@ -228,21 +228,24 @@ void main() {
     final scenery = RouteScenery(route, environment);
     for (final theme in RouteTheme.values) {
       for (final at in [0.0, 250.0, 480.0, 595.0, 790.0, 1950.0, 9990.0]) {
-        await tester.pumpWidget(
-          CustomPaint(
-            painter: RouteScenePainter(
-              scenery,
-              ValueNotifier(at),
-              theme: theme,
+        for (final camera in RouteCamera.values) {
+          await tester.pumpWidget(
+            CustomPaint(
+              painter: RouteScenePainter(
+                scenery,
+                ValueNotifier(at),
+                theme: theme,
+                camera: camera,
+              ),
+              size: Size.infinite,
             ),
-            size: Size.infinite,
-          ),
-        );
-        expect(
-          tester.takeException(),
-          isNull,
-          reason: '${theme.name} at $at m',
-        );
+          );
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: '${theme.name}, ${camera.name} at $at m',
+          );
+        }
       }
     }
   });

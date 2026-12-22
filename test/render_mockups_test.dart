@@ -168,7 +168,12 @@ void main() {
     addTearDown(tester.view.reset);
     final route = sampleRoute();
 
-    Widget ride(double at, HudStyle style) {
+    Widget ride(
+      double at,
+      HudStyle style, {
+      RouteTheme theme = RouteTheme.clear,
+      RouteCamera camera = RouteCamera.firstPerson,
+    }) {
       final player =
           RoutePlayer(
               route: route,
@@ -191,7 +196,7 @@ void main() {
       return TrainingHud(
         data: data,
         layout: HudLayout()..style = style,
-        background: RouteScene(player: player),
+        background: RouteScene(player: player, theme: theme, camera: camera),
         tiles: (style, opacity) => routeTiles(player, data, style, opacity),
       );
     }
@@ -215,6 +220,19 @@ void main() {
       ride(route.lengthM - 45, HudStyle.minimal),
       size: const Size(1280, 720),
     );
+    for (final theme in RouteTheme.values) {
+      await _shoot(
+        tester,
+        'strecke-3rd-person-${theme.name}',
+        ride(
+          3000,
+          HudStyle.tiles,
+          theme: theme,
+          camera: RouteCamera.thirdPerson,
+        ),
+        size: const Size(1280, 720),
+      );
+    }
     final app = AppState();
     for (final theme in RouteTheme.values.skip(1)) {
       app.settings.routeTheme.value = theme;

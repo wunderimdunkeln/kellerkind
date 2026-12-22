@@ -19,9 +19,13 @@ import '../../routes/environment/route_environment.dart';
 import '../../routes/route_player.dart';
 import '../../routes/route_profile.dart';
 import '../../theme/tokens.dart';
+import 'rider/rider_motion.dart';
+import 'rider/rider_painter.dart';
+import 'rider/route_camera.dart';
 import 'route_scenery.dart';
 import 'scene_theme.dart';
 
+export 'rider/route_camera.dart' show RouteCamera;
 export 'route_scenery.dart' show RouteScenery;
 export 'scene_theme.dart' show RouteTheme;
 
@@ -34,9 +38,11 @@ class RouteScene extends StatefulWidget {
     required this.player,
     this.environment,
     this.theme = RouteTheme.clear,
+    this.camera = RouteCamera.firstPerson,
   });
   final RoutePlayer player;
   final RouteTheme theme;
+  final RouteCamera camera;
 
   /// The real surroundings; null draws an invented landscape.
   final RouteEnvironment? environment;
@@ -55,6 +61,7 @@ class _RouteSceneState extends State<RouteScene> {
   late final ValueNotifier<double> _shown = ValueNotifier(
     widget.player.distance,
   );
+  final RiderMotion _motion = RiderMotion();
   final Stopwatch _clock = Stopwatch();
   Timer? _timer;
 
@@ -70,22 +77,23 @@ class _RouteSceneState extends State<RouteScene> {
     widget.player.removeListener(_update);
     _timer?.cancel();
     _shown.dispose();
+    _motion.dispose();
     super.dispose();
   }
 
-  /// Frames only run while there is something moving.
+  bool get _moving =>
+      widget.player.state == PlayerState.running && widget.player.speedMs > 0;
+
+  /// Frames only run while there is something moving, and after a stop until
+  /// the rider has put a foot down.
   void _update() {
-    final p = widget.player;
-    final moving = p.state == PlayerState.running && p.speedMs > 0;
-    if (moving && _timer == null) {
+    if (_moving && _timer == null) {
       _clock
         ..reset()
         ..start();
       _timer = Timer.periodic(_frame, (_) => _advance());
-    } else if (!moving && _timer != null) {
-      _timer!.cancel();
-      _timer = null;
-      _shown.value = p.distance;
+    } else if (!_moving) {
+      _shown.value = widget.player.distance;
     }
   }
 
@@ -95,15 +103,38 @@ class _RouteSceneState extends State<RouteScene> {
     final p = widget.player;
     final dt = _clock.elapsedMicroseconds / 1e6;
     _clock.reset();
-    final next = _shown.value + p.speedMs * dt;
-    final error = p.distance - next;
-    _shown.value = error.abs() > 20 ? p.distance : next + error * 0.05;
+    if (_moving) {
+      final next = _shown.value + p.speedMs * dt;
+      final error = p.distance - next;
+      _shown.value = error.abs() > 20 ? p.distance : next + error * 0.05;
+    }
+    final metrics = p.readMetrics();
+    _motion.advance(
+      dt,
+      riding: p.state == PlayerState.running,
+      speed: p.speedMs,
+      grade: p.route.gradeAt(_shown.value),
+      curvature: _scenery.curvatureAt(_shown.value),
+      ftp: p.ftp,
+      power: metrics.power,
+      cadence: metrics.cadence,
+    );
+    if (!_moving && _motion.settled) {
+      _timer?.cancel();
+      _timer = null;
+    }
   }
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
     child: CustomPaint(
-      painter: RouteScenePainter(_scenery, _shown, theme: widget.theme),
+      painter: RouteScenePainter(
+        _scenery,
+        _shown,
+        theme: widget.theme,
+        camera: widget.camera,
+        motion: _motion,
+      ),
       size: Size.infinite,
       child: widget.environment == null
           ? null
@@ -142,17 +173,37 @@ class RouteScenePainter extends CustomPainter {
     this.scenery,
     this.distance, {
     this.theme = RouteTheme.clear,
+    this.camera = RouteCamera.firstPerson,
+    this.motion,
   }) : _look = theme.look,
-       super(repaint: Listenable.merge([distance, scenery.environment]));
+       super(
+         repaint: Listenable.merge([distance, motion, scenery.environment]),
+       );
 
   final RouteScenery scenery;
   final RouteTheme theme;
+  final RouteCamera camera;
+
+  /// Moves the figure and the eyes; null is a still picture.
+  final RiderMotion? motion;
   final SceneLook _look;
 
   /// Position on the route in metres; the picture follows it.
   final ValueNotifier<double> distance;
 
   static const _cameraHeight = 2.4;
+
+  /// In third person: how far the camera is behind the rider and above the
+  /// road, and where the two are across the road. The rider keeps right, so
+  /// the road ahead stays in view.
+  static const _behind = 5.2;
+  static const _behindHeight = 2.0;
+
+  /// Height of the horizon in the picture, from the top. Higher in third
+  /// person, so the tiles at the bottom do not cover the rider's legs.
+  static const _level = 0.44, _behindLevel = 0.36;
+  static const _behindSide = -0.4;
+  static const _riderSide = 0.95;
   static const _roadHalf = 3.0;
   static const _verge = EnvironmentSection.verge;
   static const _view = 900.0;
@@ -168,6 +219,12 @@ class RouteScenePainter extends CustomPainter {
   double _centerX = 0;
   double _horizon = 0;
 
+  /// Metres of the eyes to the right of the middle of the road and up, and
+  /// their turn to the right in radians.
+  double _eyeSide = 0;
+  double _eyeHeight = _cameraHeight;
+  double _eyeTurn = 0;
+
   /// One pixel of a picture 1080 pixels high, for line widths.
   double _unit = 1;
 
@@ -176,17 +233,46 @@ class RouteScenePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
+    final third = camera == RouteCamera.thirdPerson;
+    final m = motion;
     canvas.save();
     canvas.clipRect(Offset.zero & size);
-    final d = distance.value;
-    _focal = size.height * 0.95;
+    if (_look.drawn) canvas.save();
+    final picture = size;
+    final roll = m == null
+        ? 0.0
+        : third
+        ? m.lean * 0.12
+        : m.eyeRoll;
+    // Tilting the picture would leave its corners empty, so it is drawn
+    // larger by what the tilt needs.
+    final margin = Offset(
+      size.height / 2 * math.sin(roll.abs()),
+      size.width / 2 * math.sin(roll.abs()),
+    );
+    if (roll != 0) {
+      canvas
+        ..translate(size.width / 2, size.height / 2)
+        ..rotate(-roll)
+        ..translate(-size.width / 2 - margin.dx, -size.height / 2 - margin.dy);
+      size = Size(size.width + margin.dx * 2, size.height + margin.dy * 2);
+    }
+    // The place of the camera on the route.
+    final d = distance.value - (third ? _behind : 0);
+    _eyeSide = third ? _behindSide : (m?.eyeSide ?? 0);
+    _eyeHeight = third ? _behindHeight : _cameraHeight + (m?.eyeUp ?? 0);
+    _eyeTurn = third ? 0 : (m?.eyeTurn ?? 0);
+    _focal = picture.height * 0.95;
     _centerX = size.width / 2;
-    _unit = size.height / 1080;
+    _unit = picture.height / 1080;
     // The view follows the slope halfway: a climb still rises ahead and a
     // descent drops away, but the road stays in the picture.
     final ahead =
         (_route.elevationAt(d + 40) - _route.elevationAt(d)) / 40 * 0.5;
-    _horizon = size.height * 0.44 + _focal * ahead;
+    _horizon =
+        picture.height * (third ? _behindLevel : _level) +
+        margin.dy +
+        _focal * ahead;
 
     _paintBackground(canvas, size, d);
     final slices = _slices(d);
@@ -210,8 +296,33 @@ class RouteScenePainter extends CustomPainter {
             );
     }
     if (_look.night) _paintHeadlight(canvas, size, slices);
-    if (_look.drawn) _paintVignette(canvas, size);
+    if (third) _paintRider(canvas, slices);
+    if (_look.drawn) {
+      // The dark corners belong to the picture and do not tilt with it.
+      canvas.restore();
+      _paintVignette(canvas, picture);
+    }
     canvas.restore();
+  }
+
+  void _paintRider(Canvas canvas, List<_Slice> slices) {
+    final at = distance.value;
+    final i = _sliceAt(slices, at);
+    final p = _between(slices[i], slices[i + 1], at);
+    RiderPainter(
+      canvas,
+      RiderView(
+        focal: _focal,
+        center: Offset(_centerX, _horizon),
+        x: p.x + _riderSide,
+        height: p.height,
+        z: p.z,
+        turn: scenery.headingAt(at) - scenery.headingAt(at - _behind),
+        slope: _route.gradeAt(at) / 100,
+      ),
+      motion ?? RiderMotion.riding(),
+      RiderLook.of(theme),
+    ).paint();
   }
 
   void _paintBackground(Canvas canvas, Size size, double d) {
@@ -225,7 +336,7 @@ class RouteScenePainter extends CustomPainter {
           colors: [_look.sky, _look.horizon ?? _look.haze],
         ).createShader(sky),
     );
-    final heading = scenery.headingAt(d);
+    final heading = scenery.headingAt(d) + _eyeTurn;
     if (_look.night) _paintNightSky(canvas, size, heading);
     if (scenery.sectionAt(d) != null) {
       _skyline(canvas, size, d, heading, _look.ridgeFar, far: true);
@@ -299,7 +410,7 @@ class RouteScenePainter extends CustomPainter {
       final x = _centerX + _focal * (i * step - heading);
       final h = 0.55 + 0.45 * scenery.wave(i * step * detail * 4, purpose);
       final jag = 0.75 + 0.25 * scenery.random(i, purpose);
-      _path.lineTo(x, _horizon - size.height * height * h * jag);
+      _path.lineTo(x, _horizon - 1080 * _unit * height * h * jag);
     }
     _path
       ..lineTo(size.width + 1, _horizon + 1)
@@ -312,9 +423,11 @@ class RouteScenePainter extends CustomPainter {
   /// on the route, close together near the rider.
   List<_Slice> _slices(double d) {
     final out = <_Slice>[];
-    final base = _route.elevationAt(d) + _cameraHeight;
+    final base = _route.elevationAt(d) + _eyeHeight;
     var s = 1.6;
-    var x = 0.0, z = s, angle = 0.0;
+    // Turning the eyes to the right moves the road to the left.
+    final cos = math.cos(_eyeTurn), sin = math.sin(_eyeTurn);
+    var x = -_eyeSide * cos - s * sin, z = s * cos, angle = -_eyeTurn;
     while (s < _view) {
       final at = d + s;
       out.add(_Slice(s, at, x, z, _route.elevationAt(at) - base));
@@ -1343,7 +1456,11 @@ class RouteScenePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(RouteScenePainter old) =>
-      old.scenery != scenery || old.distance != distance || old.theme != theme;
+      old.scenery != scenery ||
+      old.distance != distance ||
+      old.theme != theme ||
+      old.camera != camera ||
+      old.motion != motion;
 }
 
 /// A piece of a road or river in the picture.

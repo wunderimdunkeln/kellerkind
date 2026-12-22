@@ -21,6 +21,7 @@ import '../devices_screen.dart';
 import '../training/hud_layout.dart';
 import '../training/ride_controls.dart';
 import '../training/training_hud.dart';
+import 'rider/route_camera.dart';
 import 'route_hud.dart';
 import 'route_scene.dart';
 import 'theme_picker.dart';
@@ -29,8 +30,8 @@ import 'theme_picker.dart';
 /// movable tiles as in a workout on top. In see-through overlay mode the
 /// road is left out, so a video behind the app stays visible.
 ///
-/// Keys: Space = Pause/Weiter, ↑/↓ = Steigung am Trainer ±10 %, and
-/// O, K, T, M as in a workout.
+/// Keys: Space = Pause/Weiter, ↑/↓ = Steigung am Trainer ±10 %, C = Kamera,
+/// and O, K, T, M as in a workout.
 class RouteRideScreen extends StatefulWidget {
   const RouteRideScreen({
     super.key,
@@ -192,6 +193,11 @@ class _RouteRideScreenState extends State<RouteRideScreen> {
     _app.settings.routeTrainerEffect.value = player.trainerEffect;
   }
 
+  void _switchCamera() {
+    final camera = _app.settings.routeCamera;
+    camera.value = camera.value.other;
+  }
+
   KeyEventResult _onKey(FocusNode _, KeyEvent e) {
     if (e is! KeyDownEvent || player.state == PlayerState.finished) {
       return KeyEventResult.ignored;
@@ -203,6 +209,8 @@ class _RouteRideScreenState extends State<RouteRideScreen> {
         _adjustEffect(10);
       case LogicalKeyboardKey.arrowDown:
         _adjustEffect(-10);
+      case LogicalKeyboardKey.keyC:
+        _switchCamera();
       case LogicalKeyboardKey.keyO:
         _overlay.toggle();
       case LogicalKeyboardKey.keyK:
@@ -246,6 +254,15 @@ class _RouteRideScreenState extends State<RouteRideScreen> {
         onPressed: percent == 100 ? null : () => _adjustEffect(10),
         icon: const Icon(Icons.add),
       ),
+      if (!_overlay.seeThrough)
+        ValueListenableBuilder(
+          valueListenable: _app.settings.routeCamera,
+          builder: (context, camera, _) => IconButton(
+            tooltip: 'Kamera: ${camera.other.label} (C)',
+            onPressed: _switchCamera,
+            icon: Icon(camera.other.icon),
+          ),
+        ),
     ];
   }
 
@@ -309,12 +326,16 @@ class _RouteRideScreenState extends State<RouteRideScreen> {
           layout: layout,
           background: _overlay.seeThrough
               ? null
-              : ValueListenableBuilder(
-                  valueListenable: _app.settings.routeTheme,
-                  builder: (context, theme, _) => RouteScene(
+              : ListenableBuilder(
+                  listenable: Listenable.merge([
+                    _app.settings.routeTheme,
+                    _app.settings.routeCamera,
+                  ]),
+                  builder: (context, _) => RouteScene(
                     player: player,
                     environment: _surroundings.environment,
-                    theme: theme,
+                    theme: _app.settings.routeTheme.value,
+                    camera: _app.settings.routeCamera.value,
                   ),
                 ),
           tiles: (style, opacity) => routeTiles(player, data, style, opacity),
@@ -336,6 +357,7 @@ class _RouteRideScreenState extends State<RouteRideScreen> {
             PlayerState.ready => _StartCard(
               player: player,
               theme: _app.settings.routeTheme,
+              camera: _app.settings.routeCamera,
             ),
             _ when player.connectionLost => ConnectionCard(
               what: 'Die Fahrt',
@@ -346,6 +368,7 @@ class _RouteRideScreenState extends State<RouteRideScreen> {
             _ when player.awaitingResume => _StartCard(
               player: player,
               theme: _app.settings.routeTheme,
+              camera: _app.settings.routeCamera,
             ),
             _ => null,
           },
@@ -357,53 +380,67 @@ class _RouteRideScreenState extends State<RouteRideScreen> {
 
 /// Before the start, and after crash recovery until the rider goes on.
 class _StartCard extends StatelessWidget {
-  const _StartCard({required this.player, required this.theme});
+  const _StartCard({
+    required this.player,
+    required this.theme,
+    required this.camera,
+  });
   final RoutePlayer player;
   final ValueNotifier<RouteTheme> theme;
+  final ValueNotifier<RouteCamera> camera;
 
   @override
   Widget build(BuildContext context) {
     final r = player.route;
     final muted = KkType.body.copyWith(color: KkColors.inkMuted);
-    return HudPanel(
-      child: Padding(
-        padding: const EdgeInsets.all(KkSpace.l),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(r.name, style: KkType.title, textAlign: TextAlign.center),
-              const SizedBox(height: KkSpace.s),
-              Text(
-                player.awaitingResume
-                    ? 'Unterbrochen bei ${formatDistance(player.distance)} '
-                          'von ${formatDistance(r.lengthM)}'
-                    : '${formatDistance(r.lengthM)} · '
-                          '${r.gainM.round()} Höhenmeter',
-                style: KkType.body,
-              ),
-              if (!player.trainer.trainerReady) ...[
+    // Shrinks in a low window, so the start button stays in view.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: HudPanel(
+        child: Padding(
+          padding: const EdgeInsets.all(KkSpace.l),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(r.name, style: KkType.title, textAlign: TextAlign.center),
                 const SizedBox(height: KkSpace.s),
                 Text(
-                  'Kein Trainer verbunden: Ohne Leistungswerte bewegst du '
-                  'dich nicht vorwärts.',
-                  style: muted,
-                  textAlign: TextAlign.center,
+                  player.awaitingResume
+                      ? 'Unterbrochen bei ${formatDistance(player.distance)} '
+                            'von ${formatDistance(r.lengthM)}'
+                      : '${formatDistance(r.lengthM)} · '
+                            '${r.gainM.round()} Höhenmeter',
+                  style: KkType.body,
                 ),
+                if (!player.trainer.trainerReady) ...[
+                  const SizedBox(height: KkSpace.s),
+                  Text(
+                    'Kein Trainer verbunden: Ohne Leistungswerte bewegst du '
+                    'dich nicht vorwärts.',
+                    style: muted,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+                const SizedBox(height: KkSpace.l),
+                ThemePicker(theme: theme, alignment: CrossAxisAlignment.center),
+                const SizedBox(height: KkSpace.m),
+                CameraPicker(
+                  camera: camera,
+                  alignment: CrossAxisAlignment.center,
+                ),
+                const SizedBox(height: KkSpace.l),
+                FilledButton.icon(
+                  autofocus: true,
+                  onPressed: player.start,
+                  icon: const Icon(Icons.play_arrow),
+                  label: Text(player.awaitingResume ? 'Weiterfahren' : 'Start'),
+                ),
+                const SizedBox(height: KkSpace.s),
+                Text('oder einfach lostreten', style: muted),
               ],
-              const SizedBox(height: KkSpace.l),
-              ThemePicker(theme: theme, alignment: CrossAxisAlignment.center),
-              const SizedBox(height: KkSpace.l),
-              FilledButton.icon(
-                autofocus: true,
-                onPressed: player.start,
-                icon: const Icon(Icons.play_arrow),
-                label: Text(player.awaitingResume ? 'Weiterfahren' : 'Start'),
-              ),
-              const SizedBox(height: KkSpace.s),
-              Text('oder einfach lostreten', style: muted),
-            ],
+            ),
           ),
         ),
       ),
