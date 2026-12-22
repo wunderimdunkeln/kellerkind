@@ -24,8 +24,12 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
   Scheinwerfers. „Belleville“ zeichnet türkisen Himmel, ockerfarbenes Land
   und rissige Straßen voller Schlaglöcher. Orte sehen aus wie französische
   Dörfer, große Städte wie das Paris von damals, mit bröckelndem
-  Putz in Ocker und Rostrot, alten Ladenschildern, Wandreklame und Fernsehantennen. Du wählst das Theme auf der Seite der Strecke oder
+  Putz in Ocker und Rostrot, alten Ladenschildern, Wandreklame und
+  Fernsehantennen. Du wählst das Theme auf der Seite der Strecke oder
   direkt vor dem Start; Kellerkind merkt sich deine Wahl.
+- Die Straße ist so breit wie die echte: Eine Bundesstraße ist breiter als
+  eine Nebenstraße oder ein Feldweg, und auf schmalen Wegen fehlen die
+  weißen Linien. Die Breite richtet sich nach der Straßenart in der Karte.
 
 ### Verbessert
 - Die Streckenliste zeigt keine Indoor-Fahrten mehr, auch keine virtuellen

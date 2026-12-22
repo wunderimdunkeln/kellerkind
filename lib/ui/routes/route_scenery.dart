@@ -213,6 +213,22 @@ class RouteScenery {
   bool overWater(SceneSection s, double meters) =>
       s.data.overWater[_localPoint(s.data, _pointAt(meters))] == 1;
 
+  /// Half the width of the road in metres; wide or narrow like the real one.
+  double roadHalfAt(double meters) {
+    const usual = EnvironmentSection.usualRoadHalf;
+    final e = environment;
+    if (e == null) return usual;
+    final x = (meters / route.stepM).clamp(0.0, _heading.length - 1.0);
+    final i = math.min(x.floor(), _heading.length - 2);
+    double? at(int point) {
+      final s = e[point ~/ EnvironmentSection.pointsPerSection];
+      return s == null ? null : s.roadHalf[_localPoint(s, point)] / 10;
+    }
+
+    final a = at(i) ?? at(i + 1) ?? usual;
+    return a + ((at(i + 1) ?? a) - a) * (x - i);
+  }
+
   /// Height of the ground above the road at the outer edge of [strip].
   double riseAt(double meters, int side, int strip) {
     final x = (meters / route.stepM).clamp(0.0, _heading.length - 1.0);

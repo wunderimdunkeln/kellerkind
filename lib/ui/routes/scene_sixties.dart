@@ -85,7 +85,7 @@ extension _SceneSixties on RouteScenePainter {
   void _paintLantern(Canvas canvas, List<_Slice> slices, double at) {
     const height = 6.2;
     final p = _roadAt(slices, at);
-    const x = RouteScenePainter._roadHalf + 2.3;
+    final x = _roadHalf(p.at) + 2.3;
     Offset on(double dx, double h) => Offset(_x(p, x + dx), _y(p, h));
     final m = _focal / p.z;
     final arm = Path()
@@ -118,7 +118,7 @@ extension _SceneSixties on RouteScenePainter {
   /// A yellow warning triangle with a red rim.
   void _paintWarning(Canvas canvas, List<_Slice> slices, double at) {
     final p = _roadAt(slices, at);
-    const x = RouteScenePainter._roadHalf + 1.5;
+    final x = _roadHalf(p.at) + 1.5;
     Offset on(double dx, double h) => Offset(_x(p, x + dx), _y(p, h));
     // Red and white rings around the post.
     for (var k = 0; k < 6; k++) {

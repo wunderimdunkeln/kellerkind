@@ -168,6 +168,7 @@ class _Builder {
     final lines = <EnvironmentLine>[];
     final buildings = <EnvironmentBuilding>[];
     final cities = <_City>[];
+    final roads = <_Road>[];
     for (final MapEntry(key: id, value: bytes) in map.entries) {
       if (bytes.isEmpty) continue;
       if (id.z == placeZoom) {
@@ -187,6 +188,13 @@ class _Builder {
               areas.add(_Area(land, [for (final r in f.parts) _local(id, r)]));
             }
           } else if (f.type == TileGeometry.line) {
+            if (layer == 'transportation') {
+              if (_roadOf(f) case (final half, final unlikely)?) {
+                for (final part in f.parts) {
+                  _addRoad(roads, _local(id, part), half, unlikely);
+                }
+              }
+            }
             if (_lineOf(layer, f) case final kind?) {
               for (final part in f.parts) {
                 _addLine(lines, kind, _local(id, part));
@@ -233,6 +241,7 @@ class _Builder {
       land: land,
       rise: rise,
       overWater: overWater,
+      roadHalf: _roadWidths(roads),
       lines: lines,
       buildings: _markCity(_thinOut(buildings), cities),
       nearSkyline: nearSky,
@@ -490,6 +499,110 @@ class _Builder {
     finish();
   }
 
+  // ---- The width of the ridden road ----
+
+  /// Half the usual width in metres of a road that can be ridden, and how
+  /// many metres closer than others it has to be to count as the ridden one:
+  /// the track runs beside the road more often than on the cycle path.
+  static (double, double)? _roadOf(TileFeature f) {
+    final oneWay = f.tags['oneway'] == 1;
+    return switch (f.text('class')) {
+      'motorway' || 'trunk' => (4.0, 0),
+      'primary' => (3.7, 0),
+      'secondary' => (3.3, 0),
+      'tertiary' => (2.9, 0),
+      'minor' => (oneWay ? 2.0 : 2.4, 0),
+      'service' => (1.9, 4),
+      'track' => (1.5, 4),
+      'path' => f.text('subclass') == 'platform' ? null : (1.4, 6),
+      _ => null,
+    };
+  }
+
+  void _addRoad(
+    List<_Road> out,
+    Float64List points,
+    double half,
+    double unlikely,
+  ) {
+    for (var i = 0; i + 3 < points.length; i += 2) {
+      final x0 = points[i], y0 = points[i + 1];
+      final dx = points[i + 2] - x0, dy = points[i + 3] - y0;
+      final length = math.sqrt(dx * dx + dy * dy);
+      if (length < 0.1 ||
+          math.max(x0, x0 + dx) < _left ||
+          math.min(x0, x0 + dx) > _right ||
+          math.max(y0, y0 + dy) < _bottom ||
+          math.min(y0, y0 + dy) > _top) {
+        continue;
+      }
+      out.add((
+        x: x0,
+        y: y0,
+        east: dx / length,
+        north: dy / length,
+        length: length,
+        half: half,
+        unlikely: unlikely,
+      ));
+    }
+  }
+
+  /// Half the width of the road at every point of the section, in decimetres.
+  Uint8List _roadWidths(List<_Road> roads) {
+    // Null where no road runs along the track.
+    final found = [for (var i = 0; i < x.length; i++) _roadHalfAt(roads, i)];
+    // Crossings and short gaps must not make the road jump.
+    const calm = 4, soft = 2;
+    final steady = [
+      for (var i = 0; i < found.length; i++)
+        () {
+          final around = [
+            for (
+              var k = math.max(0, i - calm);
+              k <= math.min(found.length - 1, i + calm);
+              k++
+            )
+              ?found[k],
+          ]..sort();
+          return around.isEmpty
+              ? EnvironmentSection.usualRoadHalf
+              : around[around.length ~/ 2];
+        }(),
+    ];
+    final out = Uint8List(last - first);
+    for (var p = 0; p < out.length; p++) {
+      final i = first - from + p;
+      final a = math.max(0, i - soft);
+      final b = math.min(steady.length, i + soft + 1);
+      final sum = steady.sublist(a, b).reduce((v, w) => v + w);
+      out[p] = (sum / (b - a) * 10).round();
+    }
+    return out;
+  }
+
+  double? _roadHalfAt(List<_Road> roads, int i) {
+    // GPS and map differ by a few metres.
+    const reach = 18.0, turned = 25.0;
+    final (east, north) = _direction(i);
+    var best = reach;
+    double? half;
+    for (final r in roads) {
+      final ex = x[i] - r.x, ey = y[i] - r.y;
+      final along = (ex * r.east + ey * r.north).clamp(0.0, r.length);
+      final ox = ex - along * r.east, oy = ey - along * r.north;
+      final off =
+          math.sqrt(ox * ox + oy * oy) +
+          turned * (east * r.north - north * r.east).abs() +
+          r.unlikely;
+      if (off < best) {
+        best = off;
+        half = r.half;
+      }
+    }
+    return half;
+  }
+
   // ---- Buildings ----
 
   EnvironmentBuilding? _building(TileId id, Float64List ring, Object? height) {
@@ -657,5 +770,16 @@ class _Builder {
     ];
   }
 }
+
+/// A straight piece of road: where it starts, its direction and its width.
+typedef _Road = ({
+  double x,
+  double y,
+  double east,
+  double north,
+  double length,
+  double half,
+  double unlikely,
+});
 
 typedef _City = ({double x, double y, double reach});

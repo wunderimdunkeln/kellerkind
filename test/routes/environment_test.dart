@@ -194,6 +194,53 @@ void main() {
     expect(crossing.lateral.last, closeTo(150, 2));
   });
 
+  test('the road is as wide as the real one', () {
+    double half(List<MapFeature> features, double at) {
+      final made = _section(route, features: features);
+      final back = EnvironmentSection.decode(
+        made.encode(route.stepM),
+        route.stepM,
+      )!;
+      return back.roadHalf[(at / route.stepM).round()] / 10;
+    }
+
+    MapFeature road(String kind, double x, double from, double to) => mapLine(
+      'transportation',
+      {'class': kind},
+      [spot(x, from), spot(x, to)],
+    );
+    // A main road that becomes a lane; a cycle path runs beside it, closer
+    // to the track, and a motorway crosses.
+    final features = [
+      road('primary', 5, -100, 500),
+      road('path', 1, -100, 500),
+      road('service', 2, 500, 950),
+      mapLine(
+        'transportation',
+        {'class': 'motorway'},
+        [spot(-150, 300), spot(150, 300)],
+      ),
+    ];
+    expect(half(features, 200), 3.7);
+    expect(half(features, 300), 3.7);
+    expect(half(features, 800), 1.9);
+    // No step where one becomes the other.
+    final made = _section(route, features: features).roadHalf;
+    for (var i = 1; i < 90; i++) {
+      expect((made[i] - made[i - 1]).abs(), lessThan(6));
+    }
+    // Unknown to the map.
+    expect(half(const [], 400), EnvironmentSection.usualRoadHalf);
+
+    final scenery = RouteScenery(
+      route,
+      RouteEnvironment(route)..add([_section(route, features: features)]),
+    );
+    expect(scenery.roadHalfAt(200), closeTo(3.7, 0.001));
+    expect(scenery.roadHalfAt(800), closeTo(1.9, 0.001));
+    expect(RouteScenery(route).roadHalfAt(200), 3);
+  });
+
   test('buildings stand beside the road, not on it', () {
     final [a, b] = section.buildings;
     expect(a.at, closeTo(510, 1));
