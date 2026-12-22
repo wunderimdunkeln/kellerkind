@@ -206,17 +206,15 @@ class RouteScenePainter extends CustomPainter {
   static const _cameraHeight = 2.4;
 
   /// In third person: how far the camera is behind the rider and above the
-  /// road, and where the two are across the road. The rider keeps right, so
-  /// the road ahead stays in view.
+  /// road, and how far to the left of the rider, so the road ahead stays
+  /// in view.
   static const _behind = 5.2;
   static const _behindHeight = 2.0;
 
   /// Height of the horizon in the picture, from the top. Higher in third
   /// person, so the tiles at the bottom do not cover the rider's legs.
   static const _level = 0.44, _behindLevel = 0.36;
-  static const _behindSide = -0.4;
-  static const _riderSide = 0.95;
-  static const _roadHalf = 3.0;
+  static const _behindSide = -1.35;
   static const _verge = EnvironmentSection.verge;
   static const _view = 900.0;
 
@@ -284,7 +282,9 @@ class RouteScenePainter extends CustomPainter {
     }
     // The place of the camera on the route.
     final d = distance.value - (third ? _behind : 0);
-    _eyeSide = third ? _behindSide : (m?.eyeSide ?? 0);
+    _eyeSide = third
+        ? _riderSide(distance.value) + _behindSide
+        : (m?.eyeSide ?? 0);
     _eyeHeight = third ? _behindHeight : _cameraHeight + (m?.eyeUp ?? 0);
     _eyeTurn = third ? 0 : (m?.eyeTurn ?? 0);
     _focal = picture.height * 0.95;
@@ -341,7 +341,7 @@ class RouteScenePainter extends CustomPainter {
       RiderView(
         focal: _focal,
         center: Offset(_centerX, _horizon),
-        x: p.x + _riderSide,
+        x: p.x + _riderSide(at),
         height: p.height,
         z: p.z,
         turn: scenery.headingAt(at) - scenery.headingAt(at - _behind),
@@ -626,24 +626,47 @@ class RouteScenePainter extends CustomPainter {
     final alt = _alternate(near, far);
     final mid = (near.at + far.at) / 2;
     final end = _route.lengthM;
-    _quad(
+    final a = _roadHalf(near.at), b = _roadHalf(far.at);
+    // From [left] to [right], measured from the edges of the road.
+    void along(double side, double left, double right, Color color) => _patch(
       canvas,
       near,
       far,
-      -_roadHalf,
-      _roadHalf,
+      (side * a + left, 0),
+      (side * a + right, 0),
+      (side * b + left, 0),
+      (side * b + right, 0),
+      color,
+    );
+    _patch(
+      canvas,
+      near,
+      far,
+      (-a, 0),
+      (a, 0),
+      (-b, 0),
+      (b, 0),
       _fog(alt ? _look.road : _look.roadAlt, far.s),
     );
     if (far.s < 300) {
       final line = _fog(_look.line, far.s);
-      _quad(canvas, near, far, -_roadHalf + 0.2, -_roadHalf + 0.35, line);
-      _quad(canvas, near, far, _roadHalf - 0.35, _roadHalf - 0.2, line);
-      if ((mid / 5).floor() % 3 == 0) {
+      // Lanes and paths have no lines, narrow roads none in the middle.
+      if (a > 2.1) {
+        along(-1, 0.2, 0.35, line);
+        along(1, -0.35, -0.2, line);
+      }
+      if (a > 2.6 && (mid / 5).floor() % 3 == 0) {
         _quad(canvas, near, far, -0.08, 0.08, line);
       }
     }
     if (near.at < end && far.at >= end) _paintFinish(canvas, near, far, end);
   }
+
+  double _roadHalf(double at) => scenery.roadHalfAt(at);
+
+  /// Where the rider is across the road: keeps right, but on a narrow lane
+  /// away from its broken edge.
+  double _riderSide(double at) => math.min(0.95, (_roadHalf(at) - 0.55) * 0.4);
 
   void _paintObjects(
     Canvas canvas,
@@ -689,7 +712,7 @@ class RouteScenePainter extends CustomPainter {
       final p = _pointAt(n * _postEvery);
       if (p.s < 4 || p.s > 200) continue;
       for (final side in const [-1, 1]) {
-        final lateral = side * (_roadHalf + 0.8);
+        final lateral = side * (_roadHalf(p.at) + 0.8);
         _box(canvas, p, lateral, 0.07, 0, 1, _fog(_look.post, p.s));
         _box(
           canvas,
@@ -965,8 +988,8 @@ class RouteScenePainter extends CustomPainter {
   }
 
   void _paintRailing(Canvas canvas, _Slice near, _Slice far) {
-    const x = _roadHalf + 0.7;
-    for (final side in const [-x, x]) {
+    final a = _roadHalf(near.at) + 0.7, b = _roadHalf(far.at) + 0.7;
+    for (final side in const [-1, 1]) {
       for (final (low, high, color) in [
         (0.0, 0.35, _look.railing.$1),
         (0.85, 1.0, _look.railing.$2),
@@ -975,10 +998,10 @@ class RouteScenePainter extends CustomPainter {
           canvas,
           near,
           far,
-          (side, low),
-          (side, high),
-          (side, low),
-          (side, high),
+          (side * a, low),
+          (side * a, high),
+          (side * b, low),
+          (side * b, high),
           _fog(color, far.s),
         );
       }
@@ -1055,9 +1078,15 @@ class RouteScenePainter extends CustomPainter {
       (math.max((a1 - a0).abs(), (l1 - l0).abs()) / piece).ceil(),
     );
     final cuts = [for (var k = 0; k <= steps; k++) k / steps];
-    // Only roads join the ridden one; the others go under it.
-    if (!l.kind.paved && l0 != l1) {
-      for (final edge in const [-_roadHalf, _roadHalf]) {
+    // Everything ends at the ridden road. Other roads reach a little into it
+    // where its edge is broken.
+    final inset = _look.drawn && l.kind.paved ? 0.6 : 0.0;
+    if (l0 != l1) {
+      final half = math.max(
+        0.0,
+        _roadHalf((a0 + a1) / 2) - inset - l.kind.halfWidth,
+      );
+      for (final edge in [-half, half]) {
         final t = (edge - l0) / (l1 - l0);
         if (t > 0 && t < 1) cuts.add(t);
       }
@@ -1068,7 +1097,13 @@ class RouteScenePainter extends CustomPainter {
       double mix(double p, double q, double t) => p + (q - p) * t;
       final s0 = mix(a0, a1, t0), s1 = mix(a0, a1, t1);
       final x0 = mix(l0, l1, t0), x1 = mix(l0, l1, t1);
-      if (!l.kind.paved && ((x0 + x1) / 2).abs() < _roadHalf) continue;
+      final middle = (x0 + x1) / 2;
+      final edge = _roadHalf((s0 + s1) / 2) - inset;
+      // What joins at an angle needs its full width up to the edge, so it goes
+      // on for a bit, with its corners moved back to the edge.
+      if (middle.abs() < edge - l.kind.halfWidth) continue;
+      double beside(double x) =>
+          middle < 0 ? math.min(x, -edge) : math.max(x, edge);
       final ds0 = mix(as0, as1, t0), dl0 = mix(al0, al1, t0);
       final ds1 = mix(as0, as1, t1), dl1 = mix(al0, al1, t1);
       final nearest = math.min(
@@ -1081,10 +1116,10 @@ class RouteScenePainter extends CustomPainter {
       );
       if (furthest < from || nearest > to) continue;
       final corners = [
-        _place(slices, s0 - ds0, x0 - dl0),
-        _place(slices, s1 - ds1, x1 - dl1),
-        _place(slices, s1 + ds1, x1 + dl1),
-        _place(slices, s0 + ds0, x0 + dl0),
+        _place(slices, s0 - ds0, beside(x0 - dl0)),
+        _place(slices, s1 - ds1, beside(x1 - dl1)),
+        _place(slices, s1 + ds1, beside(x1 + dl1)),
+        _place(slices, s0 + ds0, beside(x0 + dl0)),
       ];
       if (corners.every((c) => c.dx < 0) ||
           corners.every((c) => c.dx > size.width)) {
@@ -1481,8 +1516,8 @@ class RouteScenePainter extends CustomPainter {
   void _paintFinish(Canvas canvas, _Slice near, _Slice far, double end) {
     final p = _pointAt(end);
     if (p.s < 3) return;
-    const half = _roadHalf + 1;
-    for (final x in const [-half, half]) {
+    final half = _roadHalf(end) + 1;
+    for (final x in [-half, half]) {
       _box(canvas, p, x, 0.15, 0, 5.2, _fog(KkColors.ink, p.s));
     }
     _box(canvas, p, 0, half, 4.2, 5.2, _fog(KkColors.accent, p.s));

@@ -196,9 +196,7 @@ extension _SceneStyles on RouteScenePainter {
       return 0.2 * v + (gone ? 0.45 : 0);
     }
 
-    return RouteScenePainter._roadHalf +
-        0.1 -
-        (broken(i) * (1 - f) + broken(i + 1) * f);
+    return _roadHalf(at) + 0.1 - (broken(i) * (1 - f) + broken(i + 1) * f);
   }
 
   void _paintBrokenRoad(
@@ -207,6 +205,7 @@ extension _SceneStyles on RouteScenePainter {
     _Slice far,
     List<_Slice> slices,
   ) {
+    final half = _roadHalf(near.at);
     // The broken edge is finer than the slices.
     final fine = near.s < 30 ? 0.4 : (near.s < 90 ? 1.25 : 1000.0);
     final steps = math.max(1, ((far.at - near.at) / fine).round());
@@ -251,7 +250,11 @@ extension _SceneStyles on RouteScenePainter {
       for (var n = (far.at / every).ceil() - 1; n * every >= from; n--) {
         final seed = n * 11 + purpose * 1000;
         if (scenery.random(seed, 280) > share) continue;
-        draw(n * every, (scenery.random(seed, 281) - 0.5) * 5, seed);
+        draw(
+          n * every,
+          (scenery.random(seed, 281) - 0.5) * (2 * half - 1),
+          seed,
+        );
       }
     }
 
@@ -270,9 +273,11 @@ extension _SceneStyles on RouteScenePainter {
             }(),
         ];
 
+    // Patches and holes stay on the road, also on a narrow one.
+    double inside(double x) => x.clamp(1.1 - half, half - 1.1);
     // Mended places, a little darker or lighter than the rest.
     places(9, 0.5, 1, (at, x, seed) {
-      final patch = ragged(at, x, 1.6 + some(seed, 20), 0.9, seed);
+      final patch = ragged(at, inside(x), 1.6 + some(seed, 20), 0.9, seed);
       _path
         ..reset()
         ..addPolygon(patch, true);
@@ -304,7 +309,7 @@ extension _SceneStyles on RouteScenePainter {
     // Potholes: dark, with a lit rim on the far side.
     places(6, 0.55, 3, (at, x, seed) {
       final wide = 0.45 + 0.35 * scenery.random(seed, 283);
-      final hole = ragged(at, x, wide * 0.9, wide, seed);
+      final hole = ragged(at, inside(x), wide * 0.9, wide, seed);
       _path
         ..reset()
         ..addPolygon(hole, true);
@@ -312,7 +317,7 @@ extension _SceneStyles on RouteScenePainter {
         _path,
         _paint..color = _fog(Color.lerp(_look.road, _look.ink, 0.55)!, s),
       );
-      final center = on(at + wide * 0.75, x);
+      final center = on(at + wide * 0.75, inside(x));
       _path
         ..reset()
         ..addPolygon([
@@ -335,7 +340,7 @@ extension _SceneStyles on RouteScenePainter {
       for (var k = 0; k < 6; k++) {
         a += across ? 0.55 * some(seed, k) + 0.12 : 0.6 + 0.4 * some(seed, k);
         y += across ? dir * (0.3 + 0.2 * some(seed, k + 9)) : some(seed, k + 9);
-        if (y.abs() > 2.7) break;
+        if (y.abs() > half - 0.3) break;
         final q = on(a, y);
         cracks.lineTo(q.dx, q.dy);
         if (k == 2 || k == 4) {
@@ -459,7 +464,9 @@ extension _SceneStyles on RouteScenePainter {
       // of the letters.
       final start = n * every + 0.9;
       final text = _cheers[(scenery.random(n, 290) * 3.99).floor()];
-      final wide = 4.4 / text.length;
+      // As wide as the road allows.
+      final half = _roadHalf(n * every) - 0.8;
+      final wide = 2 * half / text.length;
       final path = Path();
       for (var i = 0; i < text.length; i++) {
         final slip = 0.5 * (scenery.random(n * 9 + i, 291) - 0.5);
@@ -467,7 +474,7 @@ extension _SceneStyles on RouteScenePainter {
             in _letters[text[i]] ?? const <List<(double, double)>>[]) {
           path.addPolygon([
             for (final (x, y) in line)
-              on(start + slip + y * long, -2.2 + (i + x * 0.72) * wide),
+              on(start + slip + y * long, -half + (i + x * 0.72) * wide),
           ], false);
         }
       }
@@ -716,20 +723,22 @@ extension _SceneStyles on RouteScenePainter {
     _Slice far,
     List<_Slice> slices,
   ) {
-    const every = 40.0, x = -RouteScenePainter._roadHalf - 2.2, height = 7.5;
+    const every = 40.0, height = 7.5;
     for (var n = (far.at / every).ceil() - 1; n * every >= near.at; n--) {
       final p = _pointAt(n * every);
       if (p.s < 5) continue;
+      final x = -_roadHalf(p.at) - 2.2;
       // Poles never stand quite straight.
       final lean = (scenery.random(n, 230) - 0.5) * 0.7;
       final next = (n + 1) * every;
       if (next < slices.last.at) {
         final q = _pointAt(next);
+        final nextX = -_roadHalf(next) - 2.2;
         final nextLean = (scenery.random(n + 1, 230) - 0.5) * 0.7;
         final wires = Path();
         for (final arm in const [-0.7, 0.0, 0.7]) {
           final a = Offset(_x(p, x + lean + arm), _y(p, height - 0.5));
-          final b = Offset(_x(q, x + nextLean + arm), _y(q, height - 0.5));
+          final b = Offset(_x(q, nextX + nextLean + arm), _y(q, height - 0.5));
           final sag = 0.9 * _focal * 2 / (p.z + q.z);
           wires
             ..moveTo(a.dx, a.dy)
@@ -768,7 +777,7 @@ extension _SceneStyles on RouteScenePainter {
     for (var km = (far.at / 1000).ceil() - 1; km * 1000 >= near.at; km--) {
       final p = _pointAt(km * 1000);
       if (km == 0 || p.s < 3 || p.s > 200) continue;
-      const lateral = RouteScenePainter._roadHalf + 1.2;
+      final lateral = _roadHalf(p.at) + 1.2;
       final stone = RRect.fromRectAndCorners(
         Rect.fromLTRB(
           _x(p, lateral - 0.3),
@@ -980,7 +989,7 @@ extension _SceneStyles on RouteScenePainter {
       final side = n.isEven ? 1 : -1;
       final p = _pointAt(n * every);
       if (p.s < 6 || !town(side)) continue;
-      final x = side * (RouteScenePainter._roadHalf + 1.6);
+      final x = side * (_roadHalf(p.at) + 1.6);
       final lamp = Offset(_x(p, x - side * 1.4), _y(p, height - 0.1));
       final m = _focal / p.z;
       // Light on the ground, the pole with its arm, then the lamp.

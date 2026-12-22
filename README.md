@@ -99,6 +99,8 @@ Speichern. Beim Trennen von Strava verschwinden sie sofort.
   (OpenStreetMap, höchstens 3.000 Kacheln und 50 MB je Fahrt). Gelände:
   Terrain Tiles auf AWS. Beide ohne Konto; die Server sehen, welche Kacheln
   entlang der Strecke geladen werden.
+  Die Breite der gefahrenen Straße folgt ihrer Art in der Karte (`_roadOf` in
+  `environment_builder.dart`), denn echte Breiten stehen nicht in den Kacheln.
 - **Themes** (`lib/ui/routes/scene_theme.dart`): „Klar“, „Belleville“ und
   „Nachtfahrt“ ändern nur, wie gezeichnet wird, nicht, was wo steht. Ein
   Wechsel lädt deshalb nichts neu. Auswahl auf der Seite der Strecke und auf
