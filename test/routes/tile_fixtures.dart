@@ -25,6 +25,12 @@ MapFeature mapArea(
   List<(double, double)> points,
 ) => (layer: layer, type: 3, tags: tags, points: points);
 
+MapFeature mapPoint(
+  String layer,
+  Map<String, Object> tags,
+  (double, double) point,
+) => (layer: layer, type: 1, tags: tags, points: [point]);
+
 /// Writes a Mapbox vector tile. Nothing is clipped at the tile's edges;
 /// lines are only in the tile they start in.
 Uint8List writeTile(TileId id, List<MapFeature> all) {

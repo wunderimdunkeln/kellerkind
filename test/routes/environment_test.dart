@@ -83,18 +83,40 @@ ElevationGrid _grid(int zoom, Set<TileId> ids) => ElevationGrid(zoom, {
     ]),
 });
 
-EnvironmentSection _section(RouteProfile route, [int index = 0]) {
+/// A street of closed rows for 300 m, and a single house further on.
+final _street = [
+  for (var y = 300.0; y < 600; y += 20)
+    for (final x in const [-20.0, 10.0])
+      mapArea(
+        'building',
+        {'render_height': 15},
+        [spot(x, y), spot(x + 12, y), spot(x + 12, y + 19), spot(x, y + 19)],
+      ),
+  mapArea(
+    'building',
+    {'render_height': 6},
+    [spot(12, 930), spot(22, 930), spot(22, 942), spot(12, 942)],
+  ),
+];
+
+EnvironmentSection _section(
+  RouteProfile route, {
+  int index = 0,
+  List<MapFeature>? features,
+}) {
   final need = tilesForSection(route.track!, index);
   return buildSection(
     track: route.track!,
     stepM: route.stepM,
     index: index,
-    map: {for (final id in need.map) id: writeTile(id, _features)},
+    map: {for (final id in need.map) id: writeTile(id, features ?? _features)},
     ground: _grid(groundZoom, need.ground),
     nearHills: _grid(nearHillZoom, need.near),
     farHills: _grid(farHillZoom, need.far),
   );
 }
+
+final _inCity = isA<EnvironmentBuilding>().having((b) => b.city, 'city', true);
 
 void main() {
   final route = hillRoute();
@@ -177,6 +199,29 @@ void main() {
     expect(b.lateral + b.halfWidth, lessThan(-5));
   });
 
+  test('houses in a city: dense and near its middle', () {
+    List<EnvironmentBuilding> near(Map<String, Object> place, double km) {
+      final made = _section(
+        route,
+        features: [..._street, mapPoint('place', place, spot(km * 1000, 450))],
+      );
+      return EnvironmentSection.decode(
+        made.encode(route.stepM),
+        route.stepM,
+      )!.buildings;
+    }
+
+    final city = near({'class': 'city', 'rank': 7}, 2);
+    expect(city, hasLength(31));
+    expect(city.where((b) => b.at < 610), everyElement(_inCity));
+    expect(city.last.at, closeTo(936, 2));
+    expect(city.last.city, isFalse);
+    // Only large ones reach further out.
+    expect(near({'class': 'city', 'rank': 7}, 6).any((b) => b.city), isFalse);
+    expect(near({'class': 'city', 'rank': 1}, 6).any((b) => b.city), isTrue);
+    expect(near({'class': 'town', 'rank': 11}, 0).any((b) => b.city), isFalse);
+  });
+
   test('mountains stand where they are', () {
     double sky(Float32List s, double degrees) =>
         s[(degrees / 3).round() % EnvironmentSection.skylineDirections];
@@ -224,10 +269,31 @@ void main() {
   });
 
   testWidgets('draws known and unknown stretches', (tester) async {
-    final environment = RouteEnvironment(route)..add([section]);
-    final scenery = RouteScenery(route, environment);
-    for (final theme in RouteTheme.values) {
-      for (final at in [0.0, 250.0, 480.0, 595.0, 790.0, 1950.0, 9990.0]) {
+    final city = _section(
+      route,
+      features: [
+        ..._street,
+        mapPoint('place', {'class': 'city', 'rank': 1}, spot(0, 0)),
+      ],
+    );
+    for (final (theme, stretch) in [
+      for (final theme in RouteTheme.values) ...[
+        (theme, section),
+        (theme, city),
+      ],
+    ]) {
+      final environment = RouteEnvironment(route)..add([stretch]);
+      final scenery = RouteScenery(route, environment);
+      for (final at in [
+        0.0,
+        250.0,
+        310.0,
+        480.0,
+        595.0,
+        790.0,
+        1950.0,
+        9990.0,
+      ]) {
         await tester.pumpWidget(
           CustomPaint(
             painter: RouteScenePainter(

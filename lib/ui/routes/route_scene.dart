@@ -25,6 +25,7 @@ import 'scene_theme.dart';
 export 'route_scenery.dart' show RouteScenery;
 export 'scene_theme.dart' show RouteTheme;
 
+part 'scene_houses.dart';
 part 'scene_styles.dart';
 
 /// Shows the road at the position of [player] and moves along with it.
@@ -413,7 +414,7 @@ class RouteScenePainter extends CustomPainter {
     }
     _paintRoad(canvas, near, far, slices);
     if (near.s < _objectView) {
-      _paintObjects(canvas, near, far);
+      _paintObjects(canvas, near, far, slices);
       _paintRoadside(
         canvas,
         near,
@@ -466,7 +467,12 @@ class RouteScenePainter extends CustomPainter {
     );
   }
 
-  void _paintObjects(Canvas canvas, _Slice near, _Slice far) {
+  void _paintObjects(
+    Canvas canvas,
+    _Slice near,
+    _Slice far,
+    List<_Slice> slices,
+  ) {
     for (
       var n = (far.at / _objectEvery).ceil() - 1;
       n * _objectEvery >= near.at;
@@ -475,7 +481,7 @@ class RouteScenePainter extends CustomPainter {
       final p = _between(near, far, n * _objectEvery);
       if (p.s < 5 || p.s > _objectView) continue;
       for (final side in const [-1, 1]) {
-        _paintObject(canvas, p, n, side);
+        _paintObject(canvas, p, n, side, slices);
       }
     }
   }
@@ -521,7 +527,13 @@ class RouteScenePainter extends CustomPainter {
     }
   }
 
-  void _paintObject(Canvas canvas, _Slice p, int n, int side) {
+  void _paintObject(
+    Canvas canvas,
+    _Slice p,
+    int n,
+    int side,
+    List<_Slice> slices,
+  ) {
     final land = scenery.inventedLandAt(p.at, side);
     final chance = scenery.random(n, 50 + side);
     final density = switch (land) {
@@ -538,7 +550,9 @@ class RouteScenePainter extends CustomPainter {
     final lateral = side * (_verge + 2.5 + place * spread);
     final rise = scenery.inventedRise(p.at, side, lateral.abs());
     if (land == InventedLand.village && size > 0.35) {
-      _house(canvas, p, lateral + side * 5, rise, n, size);
+      _look.drawn
+          ? _inventedVillageHouse(canvas, p, lateral, rise, n, size, slices)
+          : _house(canvas, p, lateral + side * 5, rise, n, size);
     } else if (land == InventedLand.alpine) {
       _rock(canvas, p, lateral, rise, 0.8 + size * 2);
     } else if (land == InventedLand.forest ? place < 0.7 : size > 0.7) {
@@ -934,38 +948,26 @@ class RouteScenePainter extends CustomPainter {
   }
 
   void _paintBuilding(Canvas canvas, SceneBuilding b, List<_Slice> slices) {
+    if (_look.drawn) return _drawnBuilding(canvas, b, slices);
     final d = b.data;
     final s = math.max(0.0, b.from - slices.first.at);
     // On a slope the walls reach down to the lowest corner.
     final heights = [for (final c in b.corners) scenery.groundAt(c.$1, c.$2)];
     final low = heights.reduce(math.min) - 0.5;
     final ground = heights.reduce((a, h) => a + h) / 4;
-    final drawn = _look.drawn;
-    // Drawn houses are narrow, much too tall and lean away from the road.
-    final wallHeight = d.height * (drawn ? 1.8 + b.look * 1.4 : 1);
-    final lean = drawn
-        ? (b.look * 13 % 1) * 0.09 * (d.lateral < 0 ? -1 : 1)
-        : 0.0;
-    final eaves = ground + wallHeight;
+    final eaves = ground + d.height;
     final seed = (d.at * 3).round() + (d.lateral * 17).round();
     Offset at((double, double) c, double height) {
       final a = c.$1.clamp(slices.first.at, slices.last.at);
       final i = _sliceAt(slices, a);
       final p = _between(slices[i], slices[i + 1], a);
-      return Offset(
-        _x(p, c.$2 + lean * math.max(0, height - ground)),
-        _y(p, height),
-      );
+      return Offset(_x(p, c.$2), _y(p, height));
     }
 
     final bottom = [for (final c in b.corners) at(c, low)];
     final flat = b.flatRoof;
     // The map gives the height of the ridge, not of the walls.
-    final gable = flat
-        ? 0.0
-        : drawn
-        ? math.min(d.halfWidth * 1.5, wallHeight * 0.4)
-        : math.min(d.halfWidth * 0.75, d.height * 0.45);
+    final gable = flat ? 0.0 : math.min(d.halfWidth * 0.75, d.height * 0.45);
     final top = [for (final c in b.corners) at(c, eaves - gable)];
     final (light, dark) =
         _look.walls[(b.look * _look.walls.length).floor() % _look.walls.length];
@@ -982,7 +984,6 @@ class RouteScenePainter extends CustomPainter {
         ..reset()
         ..addPolygon(corners, true);
       canvas.drawPath(_path, _paint..color = _fog(color, s));
-      _ink(canvas, corners, s, seed);
       return true;
     }
 
@@ -995,30 +996,6 @@ class RouteScenePainter extends CustomPainter {
         (b.corners[i].$2 + b.corners[j].$2) / 2,
       );
       final front = at(half(0, 1), eaves), back = at(half(2, 3), eaves);
-      if (drawn && s < _detailView) {
-        // A chimney on the ridge, its foot hidden by the roof.
-        final foot = Offset.lerp(front, back, 0.3)!;
-        final size = (bottom[0] - top[0]).distance / (wallHeight + 0.5 - gable);
-        final chimney = Rect.fromLTRB(
-          foot.dx - 0.4 * size,
-          foot.dy - 1.8 * size,
-          foot.dx + 0.4 * size,
-          foot.dy + size,
-        );
-        canvas.drawRect(chimney, _paint..color = _fog(roof.$2, s));
-        _ink(
-          canvas,
-          [
-            chimney.bottomLeft,
-            chimney.topLeft,
-            chimney.topRight,
-            chimney.bottomRight,
-          ],
-          s,
-          seed + 9,
-          close: false,
-        );
-      }
       face([top[1], top[2], back, front], roof.$1);
       face([top[3], top[0], front, back], roof.$2);
       face([top[0], top[1], front], light);
@@ -1035,7 +1012,7 @@ class RouteScenePainter extends CustomPainter {
           canvas,
           [bottom[i], bottom[j], top[j], top[i]],
           (long ? d.halfLength : d.halfWidth) * 2,
-          wallHeight - gable,
+          d.height - gable,
           s,
           seed + i * 50,
         );
@@ -1052,10 +1029,8 @@ class RouteScenePainter extends CustomPainter {
     double s,
     int seed,
   ) {
-    final drawn = _look.drawn;
-    final floors = (height / 3).floor().clamp(1, drawn ? 9 : 5);
-    final columns = (width / (drawn ? 2.7 : 3.4)).floor().clamp(1, 8);
-    final slim = drawn ? 0.05 : 0.0;
+    final floors = (height / 3).floor().clamp(1, 5);
+    final columns = (width / 3.4).floor().clamp(1, 8);
     final lit = Path();
     Offset on(double u, double v) => Offset.lerp(
       Offset.lerp(wall[0], wall[1], u),
@@ -1064,10 +1039,10 @@ class RouteScenePainter extends CustomPainter {
     )!;
     _path.reset();
     for (var f = 0; f < floors; f++) {
-      final v0 = (f + 0.4 - 3 * slim) / floors, v1 = (f + 0.8) / floors;
+      final v0 = (f + 0.4) / floors, v1 = (f + 0.8) / floors;
       for (var c = 0; c < columns; c++) {
-        final u0 = (c + 0.32 + slim) / columns;
-        final u1 = (c + 0.68 - slim) / columns;
+        final u0 = (c + 0.32) / columns;
+        final u1 = (c + 0.68) / columns;
         final light =
             _look.night && scenery.random(seed + f * 8 + c, 250) < 0.4;
         (light ? lit : _path).addPolygon([
@@ -1079,25 +1054,12 @@ class RouteScenePainter extends CustomPainter {
       }
     }
     canvas.drawPath(_path, _paint..color = _fog(_look.window, s));
-    if (drawn) _paintFacade(canvas, on, floors, columns, s, seed);
     if (_look.night) {
       // Light carries further than what it falls on.
       canvas.drawPath(
         lit,
         _paint..color = _fog(const Color(0xFFFFC765), s * 0.5),
       );
-    }
-    if (drawn && s < 70) {
-      for (var f = 1; f < floors; f++) {
-        _ink(
-          canvas,
-          [on(0, f / floors), on(1, f / floors)],
-          s,
-          seed + 30 + f,
-          close: false,
-          width: 0.5,
-        );
-      }
     }
   }
 
@@ -1263,10 +1225,8 @@ class RouteScenePainter extends CustomPainter {
     int n,
     double size,
   ) {
-    final drawn = _look.drawn, night = _look.night;
-    final w = (3.5 + size * 2) * (drawn ? 0.75 : 1);
-    final h = (4 + size * 2) * (drawn ? 2.1 : 1);
-    final ridge = drawn ? 1.35 : 1.55;
+    final night = _look.night;
+    final w = 3.5 + size * 2, h = 4 + size * 2;
     final roof = scenery.random(n, 80) < 0.7
         ? _look.tiledRoof.$1
         : _look.slateRoof.$1;
@@ -1278,44 +1238,19 @@ class RouteScenePainter extends CustomPainter {
     ], _look.walls.first.$1);
     _shape(canvas, p, x, base, [
       (-w * 1.12, h),
-      (-w * 0.55, h * ridge),
-      (w * 0.55, h * ridge),
+      (-w * 0.55, h * 1.55),
+      (w * 0.55, h * 1.55),
       (w * 1.12, h),
     ], roof);
     for (final dx in [-w * 0.5, w * 0.5]) {
       final lit = night && scenery.random(n, dx < 0 ? 251 : 252) < 0.6;
-      for (final (low, high) in [
-        if (drawn) ...[(0.12, 0.28), (0.7, 0.86)],
-        (0.4, drawn ? 0.56 : 0.7),
-      ]) {
-        _shape(canvas, p, x + dx, base, [
-          (-0.6, h * low),
-          (-0.6, h * high),
-          (0.6, h * high),
-          (0.6, h * low),
-        ], lit ? const Color(0xFFFFC765) : _look.window);
-      }
+      _shape(canvas, p, x + dx, base, [
+        (-0.6, h * 0.4),
+        (-0.6, h * 0.7),
+        (0.6, h * 0.7),
+        (0.6, h * 0.4),
+      ], lit ? const Color(0xFFFFC765) : _look.window);
     }
-    if (!drawn) return;
-    Offset at(double dx, double dy) => Offset(_x(p, x + dx), _y(p, base + dy));
-    _ink(
-      canvas,
-      [at(-w, -1.5), at(-w, h), at(w, h), at(w, -1.5)],
-      p.s,
-      n * 9,
-      close: false,
-    );
-    _ink(
-      canvas,
-      [
-        at(-w * 1.12, h),
-        at(-w * 0.55, h * ridge),
-        at(w * 0.55, h * ridge),
-        at(w * 1.12, h),
-      ],
-      p.s,
-      n * 9 + 4,
-    );
   }
 
   void _paintFinish(Canvas canvas, _Slice near, _Slice far, double end) {

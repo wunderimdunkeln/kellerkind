@@ -104,6 +104,9 @@ Speichern. Beim Trennen von Strava verschwinden sie sofort.
   Wechsel lädt deshalb nichts neu. Auswahl auf der Seite der Strecke und auf
   der Startkarte, gespeichert in `settings.json`. Farben stehen in
   `SceneLook`, die Zeichnungen der beiden neuen Themes in `scene_styles.dart`.
+  Die Häuser von „Belleville“ (`scene_houses.dart`) sind Dorfhäuser, in dicht
+  bebauten Teilen großer Städte Pariser Häuser. Was eine große Stadt ist,
+  sagen die Ortsnamen der Karte (`EnvironmentBuilding.city`).
 - **Ohne Kartendaten** (kein Netz, kein GPS-Verlauf) wird die Landschaft aus
   Strecke und Position erfunden. Gezeichnet wird mit 30 Bildern pro Sekunde
   und nur, solange das Rad rollt.

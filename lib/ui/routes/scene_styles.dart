@@ -368,8 +368,19 @@ extension _SceneStyles on RouteScenePainter {
       [(0, 0), (0.5, 1), (1, 0)],
       [(0.2, 0.4), (0.8, 0.4)],
     ],
+    'B': [
+      [(0, 0), (0, 1), (0.8, 0.9), (0.8, 0.6), (0, 0.5)],
+      [(0, 0.5), (1, 0.4), (0.9, 0.05), (0, 0)],
+    ],
+    'C': [
+      [(1, 0.9), (0.3, 1), (0, 0.6), (0.2, 0.05), (1, 0.1)],
+    ],
     'E': [
       [(1, 1), (0, 1), (0, 0), (1, 0)],
+      [(0, 0.5), (0.8, 0.5)],
+    ],
+    'F': [
+      [(1, 1), (0, 1), (0, 0)],
       [(0, 0.5), (0.8, 0.5)],
     ],
     'H': [
@@ -377,8 +388,14 @@ extension _SceneStyles on RouteScenePainter {
       [(1, 0), (1, 1)],
       [(0, 0.5), (1, 0.5)],
     ],
+    'I': [
+      [(0.5, 0), (0.5, 1)],
+    ],
     'L': [
       [(0, 1), (0, 0), (0.9, 0)],
+    ],
+    'N': [
+      [(0, 0), (0, 1), (1, 0), (1, 1)],
     ],
     'O': [
       [(0.5, 0), (0, 0.3), (0, 0.7), (0.5, 1), (1, 0.7), (1, 0.3), (0.5, 0)],
@@ -386,8 +403,15 @@ extension _SceneStyles on RouteScenePainter {
     'P': [
       [(0, 0), (0, 1), (0.9, 0.9), (0.9, 0.55), (0, 0.45)],
     ],
+    'R': [
+      [(0, 0), (0, 1), (0.9, 0.9), (0.9, 0.55), (0, 0.45), (1, 0)],
+    ],
     'S': [
       [(1, 0.9), (0.3, 1), (0, 0.75), (1, 0.3), (0.7, 0), (0, 0.1)],
+    ],
+    'T': [
+      [(0, 1), (1, 1)],
+      [(0.5, 1), (0.5, 0)],
     ],
     'V': [
       [(0, 1), (0.5, 0), (1, 1)],
@@ -463,66 +487,6 @@ extension _SceneStyles on RouteScenePainter {
         ..color = _fog(_look.leaves.$2, near.s)
         ..strokeWidth = _inkWidth(near.s) * 0.8,
     );
-  }
-
-  /// Shutters, cornices and places where the plaster has come off.
-  void _paintFacade(
-    Canvas canvas,
-    Offset Function(double u, double v) on,
-    int floors,
-    int columns,
-    double s,
-    int seed,
-  ) {
-    canvas.drawPath(
-      _path,
-      _stroke
-        ..color = _inkColor(s)
-        ..strokeWidth = _inkWidth(s) * 0.6,
-    );
-    final shutters = Path();
-    for (var f = 0; f < floors; f++) {
-      final v0 = (f + 0.25) / floors, v1 = (f + 0.8) / floors;
-      for (var c = 0; c < columns; c++) {
-        for (final (a, b) in const [(0.23, 0.36), (0.64, 0.77)]) {
-          if (scenery.random(seed + f * 31 + c * 7 + (a * 9).round(), 310) <
-              0.2) {
-            continue;
-          }
-          shutters.addPolygon([
-            on((c + a) / columns, v0),
-            on((c + b) / columns, v0),
-            on((c + b) / columns, v1),
-            on((c + a) / columns, v1),
-          ], true);
-        }
-      }
-    }
-    canvas.drawPath(shutters, _paint..color = _fog(_look.slateRoof.$1, s));
-    // Dirt rising from the ground.
-    _path
-      ..reset()
-      ..addPolygon([
-        on(0, 0),
-        on(1, 0),
-        for (var k = 6; k >= 0; k--)
-          on(k / 6, (0.25 + 0.35 * scenery.random(seed + k, 311)) / floors),
-      ], true);
-    canvas.drawPath(
-      _path,
-      _paint..color = _look.ink!.withValues(alpha: s > 60 ? 0.1 : 0.17),
-    );
-    for (var k = 0; k < 3; k++) {
-      final u = 0.08 + 0.84 * scenery.random(seed + k, 312);
-      final v = 0.1 + 0.85 * scenery.random(seed + k, 313);
-      final crack = [
-        on(u, v),
-        on(u + 0.02, v - 0.25 / floors),
-        on(u - 0.01, v - 0.45 / floors),
-        on(u + 0.02, v - 0.7 / floors),
-      ];
-      _ink(canvas, crack, s, seed + 70 + k * 5, close: false, width: 0.5);
-    }
   }
 
   /// Darker towards the corners, like an old print.
