@@ -23,8 +23,8 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
   in der „Nachtfahrt“ fährst du unter Mond und Sternen im Licht deines
   Scheinwerfers. „Belleville“ zeichnet türkisen Himmel, ockerfarbenes Land
   und rissige Straßen voller Schlaglöcher. Orte sehen aus wie französische
-  Dörfer, große Städte wie das verrußte Paris von damals, mit parkenden
-  Autos, alten Ladenschildern, Wandreklame und Fernsehantennen. Du wählst das Theme auf der Seite der Strecke oder
+  Dörfer, große Städte wie das Paris von damals, mit bröckelndem
+  Putz in Ocker und Rostrot, alten Ladenschildern, Wandreklame und Fernsehantennen. Du wählst das Theme auf der Seite der Strecke oder
   direkt vor dem Start; Kellerkind merkt sich deine Wahl.
 - Strecken in 3rd Person fahren: Du siehst deinen Fahrer von hinten, eine
   gezeichnete Figur mit langer Nase und mächtigen Waden. Sie tritt in deiner
