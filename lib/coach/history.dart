@@ -30,6 +30,7 @@ class CompletedRide {
     this.level,
     this.feeling,
     this.rpe,
+    this.liked,
     this.ftp,
     this.testFtp,
     this.testFtpAccepted = false,
@@ -49,6 +50,9 @@ class CompletedRide {
   /// Ist sie angegeben, rechnet der Fortschritt damit statt mit [feeling];
   /// nur [RideFeeling.failed] (abgebrochen) gilt weiter.
   final int? rpe;
+
+  /// Bewertung des Workouts: true = gut, false = schlecht, null = keine.
+  final bool? liked;
 
   /// FTP in Watt, mit der gefahren wurde, falls bekannt.
   final int? ftp;
@@ -72,9 +76,26 @@ class CompletedRide {
     level: level,
     feeling: feeling ?? this.feeling,
     rpe: rpe ?? this.rpe,
+    liked: liked,
     ftp: ftp,
     testFtp: testFtp,
     testFtpAccepted: testFtpAccepted ?? this.testFtpAccepted,
+  );
+
+  /// Dieselbe Einheit mit neuer Bewertung; null nimmt sie zurück.
+  CompletedRide rated(bool? liked) => CompletedRide(
+    date: date,
+    workoutId: workoutId,
+    category: category,
+    durationSec: durationSec,
+    tss: tss,
+    level: level,
+    feeling: feeling,
+    rpe: rpe,
+    liked: liked,
+    ftp: ftp,
+    testFtp: testFtp,
+    testFtpAccepted: testFtpAccepted,
   );
 
   bool get isHard =>
@@ -89,6 +110,7 @@ class CompletedRide {
     if (level != null) 'level': level,
     if (feeling != null) 'feeling': feeling!.name,
     if (rpe != null) 'rpe': rpe,
+    if (liked != null) 'liked': liked,
     if (ftp != null) 'ftp': ftp,
     if (testFtp != null) 'testFtp': testFtp,
     if (testFtpAccepted) 'testFtpAccepted': true,
@@ -105,6 +127,7 @@ class CompletedRide {
         ? null
         : RideFeeling.values.byName(j['feeling'] as String),
     rpe: (j['rpe'] as num?)?.toInt().clamp(1, 10),
+    liked: j['liked'] as bool?,
     ftp: (j['ftp'] as num?)?.toInt(),
     testFtp: (j['testFtp'] as num?)?.toInt(),
     testFtpAccepted: j['testFtpAccepted'] == true,
@@ -208,6 +231,12 @@ class TrainingHistory {
   /// Workout-IDs der letzten [days] Tage, um Wiederholungen zu vermeiden.
   Set<String> recentWorkoutIds(DateTime today, int days) =>
       within(today, days).map((r) => r.workoutId).whereType<String>().toSet();
+
+  /// Letzte Bewertung je Workout-ID: true = gut, false = schlecht.
+  Map<String, bool> get ratings => {
+    for (final r in rides)
+      if ((r.workoutId, r.liked) case (final id?, final liked?)) id: liked,
+  };
 
   /// Fortschrittsstufen je Kategorie, aus dem ganzen Verlauf nachgerechnet.
   ProgressionLevels levels(DateTime today) {

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kellerkind/builder/workout_draft.dart';
 import 'package:kellerkind/coach/coach.dart';
 import 'package:kellerkind/coach/generator.dart';
 import 'package:kellerkind/coach/goals.dart';
@@ -199,13 +200,14 @@ void main() {
           level: 3.2,
           feeling: RideFeeling.easy,
           id: 'x',
-        ),
+        ).rated(false),
       ]);
       final back = TrainingHistory.fromJson(
         jsonDecode(jsonEncode(h.toJson())) as Map<String, dynamic>,
       );
       expect(back.rides.single.feeling, RideFeeling.easy);
       expect(back.rides.single.level, 3.2);
+      expect(back.rides.single.liked, isFalse);
       expect(back.rides.single.category, WorkoutCategory.tempo);
     });
   });
@@ -329,6 +331,116 @@ void main() {
       expect(plan.readiness, Readiness.recover);
       expect(hardCategories.contains(plan.primary.workout.category), isFalse);
       expect(plan.primary.reasons.join(' '), contains('geschlafen'));
+    });
+
+    test('immer genau ein erzeugtes Workout, das in die Zeit passt', () {
+      var slowest = 0;
+      for (final m in [15, 30, 45, 60, 90, 120]) {
+        for (final r in RecoveryState.values) {
+          for (final c in [
+            null,
+            ...WorkoutCategory.values.where((c) => c != WorkoutCategory.test),
+          ]) {
+            final clock = Stopwatch()..start();
+            final plan = coach.suggest(
+              req(m, r, TrainingGoal.ftp, c: c),
+              TrainingHistory([]),
+            );
+            if (clock.elapsedMilliseconds > slowest) {
+              slowest = clock.elapsedMilliseconds;
+            }
+            final gen = [
+              plan.primary,
+              ...plan.alternatives,
+            ].where((s) => s.generated).toList();
+            expect(gen, hasLength(1), reason: '$m ${r.name} ${c?.name}');
+            final w = gen.single.workout;
+            expect(w.durationSec, m * 60);
+            expect(isGenerated(w), isTrue);
+            _checkCues(w);
+          }
+        }
+      }
+      // ignore: avoid_print
+      print('langsamster Vorschlag: $slowest ms');
+    });
+
+    group('Bewertung und erzeugte Workouts', () {
+      final request = req(
+        60,
+        RecoveryState.normal,
+        TrainingGoal.ftp,
+        c: WorkoutCategory.sweetspot,
+      );
+      Suggestion generatedIn(CoachPlan p) =>
+          [p.primary, ...p.alternatives].singleWhere((s) => s.generated);
+      CompletedRide rated(String id, {bool? liked, int daysAgo = 30}) =>
+          _ride(daysAgo, WorkoutCategory.sweetspot, 60, id: id).rated(liked);
+
+      test('am selben Tag derselbe Vorschlag, mit fester ID', () {
+        final a = generatedIn(coach.suggest(request, TrainingHistory([])));
+        final b = generatedIn(
+          Coach(library).suggest(request, TrainingHistory([])),
+        );
+        expect(a.workout.id, b.workout.id);
+        expect(a.workout.id, matches(r'^gen-sweetspot-60-[0-9a-f]{16}$'));
+      });
+
+      test('schlecht bewertete kommen nicht wieder', () {
+        final plan = coach.suggest(request, TrainingHistory([]));
+        final lib = plan.primary.workout;
+        final gen = generatedIn(plan).workout;
+        expect(lib.id, isNot(gen.id));
+        final next = coach.suggest(
+          request,
+          TrainingHistory([
+            rated(lib.id, liked: false),
+            rated(gen.id, liked: false),
+          ]),
+        );
+        final ids = [
+          next.primary,
+          ...next.alternatives,
+        ].map((s) => s.workout.id);
+        expect(ids, isNot(contains(lib.id)));
+        expect(ids, isNot(contains(gen.id)));
+        // Die letzte Bewertung zählt, eine Fahrt ohne ändert nichts.
+        final h = TrainingHistory([
+          rated('x', liked: false),
+          rated('x', liked: true, daysAgo: 20),
+          rated('x', daysAgo: 10),
+        ]);
+        expect(h.ratings, {'x': true});
+      });
+
+      test('gespeicherte: nicht als neu, aber aus der Bibliothek', () {
+        final gen = generatedIn(coach.suggest(request, TrainingHistory([])))
+            .workout;
+        final saved = WorkoutDraft.ofGenerated(gen).build();
+        final plan = coach.suggest(
+          request,
+          TrainingHistory([rated(gen.id, liked: true)]),
+          saved: [saved],
+        );
+        expect(generatedIn(plan).workout.id, isNot(gen.id));
+        final all = [plan.primary, ...plan.alternatives];
+        final again = all.where((s) => s.workout.id == gen.id);
+        expect(again.every((s) => !s.generated), isTrue);
+      });
+
+      test('auch nach vielen Fahrten gibt es noch einen Vorschlag', () {
+        for (final c in [WorkoutCategory.recovery, WorkoutCategory.sweetspot]) {
+          final r = req(45, RecoveryState.normal, TrainingGoal.ftp, c: c);
+          final saved = <Workout>[];
+          for (var i = 0; i < 25; i++) {
+            final g = generatedIn(
+              coach.suggest(r, TrainingHistory([]), saved: saved),
+            ).workout;
+            if (saved.every((w) => w.id != g.id)) saved.add(g);
+          }
+          expect(saved.length, greaterThan(5), reason: c.name);
+        }
+      });
     });
 
     test('Beispielausgabe', () {

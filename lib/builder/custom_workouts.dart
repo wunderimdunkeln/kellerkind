@@ -3,10 +3,12 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../coach/generator.dart';
 import '../workouts/workout.dart';
 import 'workout_draft.dart';
 
-/// The rider's self-built workouts, newest first, kept as
+/// The rider's self-built workouts and the generated ones they completed,
+/// newest first, kept as
 /// `custom_workouts.json` in the app-support folder.
 class CustomWorkouts extends ChangeNotifier {
   CustomWorkouts({this.file, DateTime Function()? clock})
@@ -30,6 +32,12 @@ class CustomWorkouts extends ChangeNotifier {
   bool _locked = false;
 
   List<Workout> get workouts => _workouts;
+
+  /// Built by the rider in the workout builder.
+  Iterable<Workout> get selfBuilt => _workouts.where((w) => !isGenerated(w));
+
+  /// Made by the generator and completed at least once.
+  Iterable<Workout> get generated => _workouts.where(isGenerated);
 
   Workout? byId(String id) {
     for (final w in _workouts) {
@@ -93,6 +101,14 @@ class CustomWorkouts extends ChangeNotifier {
     final i = all.indexWhere((d) => d.id == draft.id);
     return i < 0 ? [draft, ...all] : ([...all]..[i] = draft);
   });
+
+  /// Puts a completed generated workout into the library. One that is already
+  /// there stays as it is: the rider may have edited it.
+  Future<void> keepGenerated(Workout w) => _change(
+    (all) => all.any((d) => d.id == w.id)
+        ? all
+        : [WorkoutDraft.ofGenerated(w), ...all],
+  );
 
   Future<void> delete(String id) => _change(
     (all) => [

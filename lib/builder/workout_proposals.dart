@@ -48,6 +48,15 @@ class ProposalRequest {
     required this.ownLevel,
   });
 
+  /// Für eine feste Ziel-Stufe statt eines Abstands zur eigenen.
+  ProposalRequest.forLevel({
+    required this.category,
+    required this.minutes,
+    required this.hardness,
+    required double targetLevel,
+  }) : style = ProposalStyle.any,
+       ownLevel = targetLevel - hardness.offset;
+
   static const minMinutes = 20;
   static const maxMinutes = 240;
 
@@ -99,6 +108,34 @@ class WorkoutProposal {
 
   /// Name des Bibliotheks-Workouts, falls eines Vorlage war.
   final String? basedOn;
+
+  /// Bleibt für denselben Aufbau immer gleich. So erkennt der Coach
+  /// gefahrene und bewertete Vorschläge wieder.
+  String get id {
+    // FNV-1a, 64 Bit: hashCode ist nicht über Programmstarts hinweg stabil.
+    var h = 0xcbf29ce484222325;
+    for (final c in key.codeUnits) {
+      h = (h ^ c) * 0x100000001b3;
+    }
+    final hex = [
+      h >>> 32,
+      h & 0xffffffff,
+    ].map((x) => x.toRadixString(16).padLeft(8, '0')).join();
+    return 'gen-${workout.category.name}-${workout.durationSec ~/ 60}-$hex';
+  }
+
+  /// Der Vorschlag als fahrbares Workout mit eigener [id].
+  Workout toGenerated() => Workout(
+    id: id,
+    name: workout.name,
+    category: workout.category,
+    description: workout.description,
+    segments: workout.segments,
+    cues: workout.cues,
+    source: generatorSource,
+    tss: workout.tss,
+    intensityFactor: workout.intensityFactor,
+  );
 }
 
 // -------------------------------------------------------------- Fahrbarkeit

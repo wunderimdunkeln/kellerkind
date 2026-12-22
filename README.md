@@ -22,6 +22,8 @@ Getestete Zielgeräte: Wahoo Kickr (aktuelle Firmware mit FTMS) und Garmin HRM P
 vorhandenen Workout auf „Kopie bearbeiten“. Selbst gebaute Workouts liegen in
 `custom_workouts.json` im Datenordner der App, nur auf diesem Computer. Der
 Tagesvorschlag schlägt sie nicht vor, gefahrene zählen aber im Verlauf mit.
+Dort landen auch die generierten Workouts aus dem Tagesvorschlag, sobald sie
+einmal abgeschlossen sind (Quelle „Generiert“); diese schlägt er wieder vor.
 „Vorschlag erstellen“ baut aus Kategorie, Dauer, Härte und Aufbau neue
 Workouts: aus Mustern der Trainingslehre und aus angepassten Hauptteilen der
 Bibliothek. Die Härte ist an den Stufen des Coaches gemessen, ein W'-Modell

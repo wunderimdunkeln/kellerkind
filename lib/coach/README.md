@@ -1,7 +1,7 @@
 # Trainingsberater (`lib/coach/`)
 
-Schlägt für heute eine Einheit vor: ein fertiges Workout aus der Bibliothek
-oder ein individuell erzeugtes. Reines Dart, ohne Flutter-Abhängigkeit, damit
+Schlägt für heute eine Einheit vor. Unter den Vorschlägen ist immer genau ein
+individuell erzeugtes Workout, die übrigen kommen aus der Bibliothek. Reines Dart, ohne Flutter-Abhängigkeit, damit
 Player, Profil und Oberfläche es unabhängig nutzen können.
 
 ```dart
@@ -14,6 +14,7 @@ final plan = coach.suggest(
     date: DateTime.now(),
   ),
   history, // TrainingHistory aus dem Profil
+  saved: app.customWorkouts.generated, // abgeschlossene erzeugte Workouts
 );
 plan.primary.workout;     // Workout, direkt abspielbar
 plan.primary.reasons;     // deutsche Begründungen für die Anzeige
@@ -49,7 +50,20 @@ plan.alternatives;        // andere Quelle, zweite Kategorie, ggf. FTP-Test
    +1,2 (herausfordernd).
 4. **Auswahl**: bestes Bibliotheks-Workout nach Stufe, Dauer und Abwechslung
    (in den letzten 14 Tagen gefahrene werden abgewertet). Liegt es mehr als
-   0,8 Stufen daneben, erzeugt der Generator ein passendes.
+   0,8 Stufen daneben, wird das erzeugte Workout zum Hauptvorschlag, sonst
+   steht es als Alternative daneben.
+5. **Erzeugtes Workout**: kommt aus dem Workout Builder
+   (`lib/builder/workout_proposals.dart`). Von den passenden Vorschlägen ist
+   jeden Tag ein anderer dran; gespeicherte und kürzlich gefahrene kommen nur,
+   wenn es nichts Neues gibt. Unter 20 Minuten springt `generator.dart` ein.
+
+## Bewertung
+
+Nach einem Workout fragt die App, ob es gut oder schlecht war
+(`CompletedRide.liked`). Es zählt die letzte Bewertung je Workout
+(`TrainingHistory.ratings`): Gute bekommen bei der Auswahl einen Bonus von
+0,5 Stufen, schlechte werden nicht mehr vorgeschlagen (FTP-Tests nur, wenn
+kein anderer passt).
 
 ## Schwierigkeitsstufen (`difficulty.dart`)
 

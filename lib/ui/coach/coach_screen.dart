@@ -74,6 +74,7 @@ class _CoachScreenState extends State<CoachScreen> {
     super.initState();
     widget.history?.addListener(_changed);
     widget.app.ftp.addListener(_changed);
+    widget.app.customWorkouts.addListener(_changed);
     _init();
   }
 
@@ -81,6 +82,7 @@ class _CoachScreenState extends State<CoachScreen> {
   void dispose() {
     widget.history?.removeListener(_changed);
     widget.app.ftp.removeListener(_changed);
+    widget.app.customWorkouts.removeListener(_changed);
     _strava?.removeListener(_changed);
     super.dispose();
   }
@@ -173,6 +175,7 @@ class _CoachScreenState extends State<CoachScreen> {
         category: _category,
       ),
       combineWithStrava(own, strava),
+      saved: widget.app.customWorkouts.generated,
     );
   }
 
@@ -542,15 +545,19 @@ class _PlanView extends StatelessWidget {
         ),
         const SizedBox(height: KkSpace.l),
         _SuggestionCard(s: plan.primary, app: app, primary: true),
-        if (plan.alternatives.isNotEmpty) ...[
-          const SizedBox(height: KkSpace.xl),
-          Text('Alternativen', style: t.titleMedium),
-          const SizedBox(height: KkSpace.s),
-          for (final a in plan.alternatives) ...[
-            _SuggestionCard(s: a, app: app, primary: false),
+        for (final (title, list) in [
+          ('Für dich generiert', plan.alternatives.where((a) => a.generated)),
+          ('Alternativen', plan.alternatives.where((a) => !a.generated)),
+        ])
+          if (list.isNotEmpty) ...[
+            const SizedBox(height: KkSpace.xl),
+            Text(title, style: t.titleMedium),
             const SizedBox(height: KkSpace.s),
+            for (final a in list) ...[
+              _SuggestionCard(s: a, app: app, primary: false),
+              const SizedBox(height: KkSpace.s),
+            ],
           ],
-        ],
       ],
     );
   }
@@ -613,7 +620,7 @@ class _SuggestionCard extends StatelessWidget {
                   if (w.tss != null) Chip(label: Text('TSS ${w.tss}')),
                   Chip(
                     label: Text(
-                      s.generated ? 'Für dich erstellt' : 'Aus der Bibliothek',
+                      s.generated ? 'Neu generiert' : 'Aus der Bibliothek',
                     ),
                   ),
                 ],

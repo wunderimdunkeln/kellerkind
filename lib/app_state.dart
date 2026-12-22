@@ -132,8 +132,9 @@ class AppState {
   /// ("Null check operator used on a null value").
   late final Future<WorkoutLibrary> library = WorkoutLibrary.load(_bundle);
 
-  /// Workouts built by the rider, kept on this computer. Not part of
-  /// [library], so the coach neither suggests nor calibrates with them.
+  /// Workouts built by the rider and generated ones they completed, kept on
+  /// this computer. Not part of [library]: the coach suggests only the
+  /// generated ones again and calibrates with none of them.
   final CustomWorkouts customWorkouts;
 
   /// Functional Threshold Power in watts. Saved locally and, when signed

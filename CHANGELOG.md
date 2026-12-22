@@ -10,6 +10,17 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 
 ## Unveröffentlicht
 
+### Neu
+- Generiertes Workout im Trainingsvorschlag: Neben den Workouts aus der
+  Bibliothek bietet dir der Vorschlag immer auch genau ein neu generiertes
+  an, gebaut wie die Vorschläge im Workout Builder und passend zu Zeit,
+  Tagesform und Stufe. Fährst du es zu Ende, landet es in der
+  Workoutbibliothek (Quelle „Generiert“) und lässt sich dort wieder fahren,
+  bearbeiten und löschen.
+- Workouts bewerten: Am Ende einer Einheit gibst du an, ob das Workout gut
+  oder schlecht war. Gute schlägt Kellerkind eher wieder vor, schlechte
+  nicht mehr. Die Bibliothek zeigt deine Bewertung am Workout.
+
 ## 1.0.25 – 22.12.2026
 
 ### Neu
