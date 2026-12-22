@@ -87,27 +87,42 @@ extension _SceneHouses on RouteScenePainter {
     Color(0xFF8A9C93),
   ];
   static const _stone = (Color(0xFFCDB98C), Color(0xFFA48E62));
+
+  /// Paris was black with soot until its fronts were cleaned in the 1960s.
   static const _cityWalls = [
-    (Color(0xFFE6D5A8), Color(0xFFC4AE7C)),
-    (Color(0xFFDDC698), Color(0xFFB79C6B)),
-    (Color(0xFFE2CDB0), Color(0xFFBB9F80)),
-    (Color(0xFFD6BE86), Color(0xFFAE935C)),
+    (Color(0xFFD6C8A4), Color(0xFFA59878)),
+    (Color(0xFFCFBC92), Color(0xFF9C895F)),
+    (Color(0xFFCDB596), Color(0xFF9B866B)),
+    (Color(0xFFB3A584), Color(0xFF85785B)),
   ];
   static const _shops = [
+    Color(0xFF5FA39B),
+    Color(0xFFD2A23C),
+    Color(0xFFC4604A),
     Color(0xFF7E2F28),
+    Color(0xFF86A9B5),
     Color(0xFF2F5A50),
     Color(0xFF34455F),
-    Color(0xFFB07A2C),
-    Color(0xFF4B3A2C),
   ];
   static const _awnings = [
     Color(0xFFB5472E),
     Color(0xFF3F7F74),
-    Color(0xFFC98F34),
+    Color(0xFFD6A233),
   ];
   static const _cream = Color(0xFFF0E4C2);
   static const _iron = Color(0xFF2B2A26);
-  static const _signs = ['CAFE', 'TABAC', 'BISTRO', 'PAIN', 'BAR', 'VINS'];
+  static const _signs = [
+    'CAFE',
+    'TABAC',
+    'BAR',
+    'EPICERIE',
+    'CREMERIE',
+    'RADIO',
+    'COIFFEUR',
+    'CINEMA',
+    'VINS',
+    'PAIN',
+  ];
 
   /// Details appear little by little: nothing at [far], all of it at [near].
   static double _fade(double s, double near, double far) =>
@@ -353,7 +368,17 @@ extension _SceneHouses on RouteScenePainter {
     final roof = h.look * 7 % 1 < 0.8 ? _look.tiledRoof : _look.slateRoof;
     // First of all, as walls and roof hide its foot.
     if (storeys > 1) {
-      _chimney(canvas, h, l * 0.22, w / 2, 0.45, 0.45, top + rise, 1.5);
+      _chimney(
+        canvas,
+        h,
+        l * 0.22,
+        w / 2,
+        0.45,
+        0.45,
+        top + rise,
+        1.5,
+        aerial: true,
+      );
       if (l > 13) {
         _chimney(canvas, h, l * 0.8, w / 2, 0.45, 0.45, top + rise, 1.2);
       }
@@ -446,6 +471,10 @@ extension _SceneHouses on RouteScenePainter {
     final shapes = _fade(h.s, 150, 260), details = _fade(h.s, 70, 130);
     if (shapes == 0 || wall.narrow) return;
     final front = h.facesRoad(i);
+    if (i == 0 && !front && storeys > 1 && h.look * 31 % 1 < 0.3) {
+      _paintWear(canvas, wall, h, h.seed, details);
+      return _paintAdvert(canvas, wall, h, storeys * 3.0 + 0.3);
+    }
     final columns = (wall.length / 3.1).floor().clamp(1, 12);
     final every = wall.length / columns;
     final seed = h.seed + i * 50;
@@ -625,6 +654,7 @@ extension _SceneHouses on RouteScenePainter {
     double roof,
     double height, {
     int pots = 1,
+    bool aerial = false,
   }) {
     final alpha = _fade(h.s, 260, 330);
     if (alpha == 0) return;
@@ -648,6 +678,10 @@ extension _SceneHouses on RouteScenePainter {
       side: h.side,
       lean: h.lean,
     );
+    if (aerial && h.look * 43 % 1 < 0.7) {
+      final (foot, z) = _project(h, p.at(u, v - halfV * 0.5), roof + height);
+      _paintAerial(canvas, foot, _focal / z, h);
+    }
     for (var k = 0; k < pots; k++) {
       final (foot, z) = _project(
         h,
@@ -705,6 +739,7 @@ extension _SceneHouses on RouteScenePainter {
         top + steep,
         1.7,
         pots: 4,
+        aerial: u == 0.8,
       );
     }
     for (var i = 0; i < 4; i++) {
@@ -799,6 +834,7 @@ extension _SceneHouses on RouteScenePainter {
     final every = wall.length / columns;
     final frames = Path(), glass = Path(), rails = Path(), bars = Path();
     final seed = h.seed + i * 50;
+    _paintSoot(canvas, wall, h, storeys, shop, storey);
     for (var f = 1; f < storeys; f++) {
       final low = shop + (f - 1) * storey + 0.25;
       final high = low + (f == storeys - 1 ? 2.0 : 2.4);
@@ -837,6 +873,9 @@ extension _SceneHouses on RouteScenePainter {
         _paintBalcony(canvas, h, i, shop + (f - 1) * storey);
       }
     } else {
+      if (i == 0 && h.look * 31 % 1 < 0.25) {
+        return _paintAdvert(canvas, wall, h, shop + storey * 2.6);
+      }
       final arch = Path();
       wall.add(arch, wall.length * 0.42, wall.length * 0.58, wall.bottom, 3);
       _draw(canvas, arch, _look.window, h, shapes * 0.7);
@@ -899,10 +938,9 @@ extension _SceneHouses on RouteScenePainter {
       _draw(canvas, glass, _look.window, h, shapes * 0.75);
       front.addPath(glass, Offset.zero);
       _outline(canvas, front, h, details, 0.5);
-      if (h.s < 90) {
-        final text = _signs[(r * 97 % 1 * _signs.length).floor()];
-        _paintSign(canvas, wall, h, text, (a + b) / 2, top - 0.68);
-      }
+      final text = _signs[(r * 97 % 1 * _signs.length).floor()];
+      if (h.s < 90) _paintSign(canvas, wall, h, text, (a + b) / 2, top - 0.68);
+      if (text == 'TABAC') _paintCarotte(canvas, h, i, b, top + 0.1);
       if (hem == null || r * 31 % 1 < 0.4) continue;
       final cloth = _awnings[(r * 53 % 1 * _awnings.length).floor()];
       if (a < math.max(wall.from, hem.from) || b > math.min(wall.to, hem.to)) {
@@ -946,7 +984,7 @@ extension _SceneHouses on RouteScenePainter {
     double middle,
     double y,
   ) {
-    const wide = 0.55, tall = 0.42;
+    const wide = 0.52, tall = 0.42;
     final start = middle - text.length * wide / 2;
     if (start < wall.from || start + text.length * wide > wall.to) return;
     // Not readable any more when seen from the side.
@@ -955,16 +993,7 @@ extension _SceneHouses on RouteScenePainter {
       return;
     }
     final path = Path();
-    for (var i = 0; i < text.length; i++) {
-      for (final line
-          in _SceneStyles._letters[text[i]] ??
-              const <List<(double, double)>>[]) {
-        path.addPolygon([
-          for (final (x, up) in line)
-            wall.on(start + (i + x * 0.7) * wide, y + up * tall),
-        ], false);
-      }
-    }
+    _addText(path, text, (x, up) => wall.on(start + x * wide, y + up * tall));
     canvas.drawPath(
       path,
       _SceneStyles._stroke

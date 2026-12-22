@@ -26,6 +26,7 @@ export 'route_scenery.dart' show RouteScenery;
 export 'scene_theme.dart' show RouteTheme;
 
 part 'scene_houses.dart';
+part 'scene_sixties.dart';
 part 'scene_styles.dart';
 
 /// Shows the road at the position of [player] and moves along with it.
@@ -194,6 +195,7 @@ class RouteScenePainter extends CustomPainter {
     // Far to near, so hills hide what lies behind them.
     final lines = _linesBySlice(slices, size);
     final objects = _objectsBySlice(slices);
+    final street = _look.drawn ? _streetBySlice(slices, objects) : null;
     for (var i = slices.length - 1; i > 0; i--) {
       final near = slices[i - 1], far = slices[i];
       final section = scenery.sectionAt((near.at + far.at) / 2);
@@ -209,6 +211,7 @@ class RouteScenePainter extends CustomPainter {
               objects: objects[i - 1],
               slices: slices,
             );
+      street?[i - 1]?.forEach((paint) => paint(canvas));
     }
     if (_look.night) _paintHeadlight(canvas, size, slices);
     if (_look.drawn) _paintVignette(canvas, size);

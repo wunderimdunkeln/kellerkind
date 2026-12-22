@@ -375,6 +375,9 @@ extension _SceneStyles on RouteScenePainter {
     'C': [
       [(1, 0.9), (0.3, 1), (0, 0.6), (0.2, 0.05), (1, 0.1)],
     ],
+    'D': [
+      [(0, 0), (0, 1), (0.7, 0.9), (1, 0.5), (0.7, 0.1), (0, 0)],
+    ],
     'E': [
       [(1, 1), (0, 1), (0, 0), (1, 0)],
       [(0, 0.5), (0.8, 0.5)],
@@ -382,6 +385,17 @@ extension _SceneStyles on RouteScenePainter {
     'F': [
       [(1, 1), (0, 1), (0, 0)],
       [(0, 0.5), (0.8, 0.5)],
+    ],
+    'G': [
+      [
+        (1, 0.9),
+        (0.3, 1),
+        (0, 0.6),
+        (0.2, 0.05),
+        (1, 0.1),
+        (1, 0.45),
+        (0.6, 0.45),
+      ],
     ],
     'H': [
       [(0, 0), (0, 1)],
@@ -393,6 +407,9 @@ extension _SceneStyles on RouteScenePainter {
     ],
     'L': [
       [(0, 1), (0, 0), (0.9, 0)],
+    ],
+    'M': [
+      [(0, 0), (0, 1), (0.5, 0.4), (1, 1), (1, 0)],
     ],
     'N': [
       [(0, 0), (0, 1), (1, 0), (1, 1)],
@@ -412,6 +429,9 @@ extension _SceneStyles on RouteScenePainter {
     'T': [
       [(0, 1), (1, 1)],
       [(0.5, 1), (0.5, 0)],
+    ],
+    'U': [
+      [(0, 1), (0, 0.25), (0.5, 0), (1, 0.25), (1, 1)],
     ],
     'V': [
       [(0, 1), (0.5, 0), (1, 1)],
@@ -551,6 +571,18 @@ extension _SceneStyles on RouteScenePainter {
         ..reset()
         ..addPolygon(trunk, true);
       canvas.drawPath(_path, _paint..color = _fog(_look.leafTrunk, p.s));
+      if (x.abs() < 14) {
+        // Trees beside the road were painted white against accidents.
+        _path
+          ..reset()
+          ..addPolygon([
+            at(-w * 1.75 - lean * 0.1, 0.5),
+            at(-w * 1.3 - lean * 0.22, 1.4),
+            at(w * 1.3 - lean * 0.22, 1.4),
+            at(w * 1.75 - lean * 0.1, 0.5),
+          ], true);
+        canvas.drawPath(_path, _paint..color = _fog(_look.line, p.s));
+      }
       _ink(canvas, trunk, p.s, seed);
     }
     // Many small tufts of leaves instead of one smooth crown.

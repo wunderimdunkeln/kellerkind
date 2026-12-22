@@ -19,12 +19,12 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
   Internet, bis sie nach sieben Tagen abläuft. Ohne Kartendaten bleibt es
   bei der erfundenen Landschaft.
 - Drei Themes für die Strecken: „Klar“ ist die bisherige Ansicht,
-  „Belleville“ ist ein Zeichentrickfilm mit türkisem Himmel, ockerfarbenem
-  Land und rissigen Straßen voller Schlaglöcher, und in der „Nachtfahrt“
-  fährst du unter Mond und Sternen im Licht deines Scheinwerfers. In
-  „Belleville“ sehen Orte aus wie französische Dörfer mit Ziegeldächern und
-  Fensterläden, große Städte wie Paris mit hohen Steinfassaden, Balkonen,
-  Zinkdächern und Läden. Du wählst das Theme auf der Seite der Strecke oder
+  „Belleville“ führt als Zeichentrickfilm ins Frankreich der 60er Jahre, und
+  in der „Nachtfahrt“ fährst du unter Mond und Sternen im Licht deines
+  Scheinwerfers. „Belleville“ zeichnet türkisen Himmel, ockerfarbenes Land
+  und rissige Straßen voller Schlaglöcher. Orte sehen aus wie französische
+  Dörfer, große Städte wie das verrußte Paris von damals, mit parkenden
+  Autos, alten Ladenschildern, Wandreklame und Fernsehantennen. Du wählst das Theme auf der Seite der Strecke oder
   direkt vor dem Start; Kellerkind merkt sich deine Wahl.
 
 ### Verbessert
