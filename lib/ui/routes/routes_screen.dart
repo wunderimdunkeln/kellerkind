@@ -11,8 +11,11 @@ import '../../routes/route_player.dart';
 import '../../routes/route_profile.dart';
 import '../../routes/route_store.dart';
 import '../../routes/strava_routes.dart';
+import '../../routes/workout_route.dart';
 import '../../theme/tokens.dart';
+import '../../workouts/workout.dart';
 import '../main_actions.dart';
+import '../ride_screen.dart';
 import 'rider/route_camera.dart';
 import 'route_elevation.dart';
 import 'route_ride_screen.dart';
@@ -32,10 +35,12 @@ String _hours(double seconds) {
       : '${min ~/ 60}:${(min % 60).toString().padLeft(2, '0')} h';
 }
 
-/// Strecken: own rides and saved routes from Strava, to ride indoors.
+/// Strecken: own rides and saved routes from Strava, to ride indoors. With a
+/// [workout] the rider picks the route for it.
 class RoutesScreen extends StatefulWidget {
-  const RoutesScreen({super.key, required this.app});
+  const RoutesScreen({super.key, required this.app, this.workout});
   final AppState app;
+  final Workout? workout;
 
   @override
   State<RoutesScreen> createState() => _RoutesScreenState();
@@ -134,8 +139,12 @@ class _RoutesScreenState extends State<RoutesScreen> {
   Future<void> _open(RouteSummary s) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            RouteDetailScreen(app: widget.app, summary: s, source: _source),
+        builder: (_) => RouteDetailScreen(
+          app: widget.app,
+          summary: s,
+          source: _source,
+          workout: widget.workout,
+        ),
       ),
     );
     if (mounted) await _loadRecent();
@@ -154,7 +163,11 @@ class _RoutesScreenState extends State<RoutesScreen> {
     final strava = widget.app.strava;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Strecken'),
+        title: Text(
+          widget.workout == null
+              ? 'Strecken'
+              : 'Strecke für „${widget.workout!.name}“',
+        ),
         actions: [
           FtpChip(app: widget.app),
           const SizedBox(width: KkSpace.l),
@@ -177,8 +190,8 @@ class _RoutesScreenState extends State<RoutesScreen> {
             Text(
               strava.isAvailable
                   ? 'Verbinde Strava, dann kannst du deine gefahrenen Touren '
-                        'und gespeicherten Routen hier nachfahren. Der '
-                        'Trainer stellt dabei die Steigung ein.'
+                        'und gespeicherten Routen hier nachfahren. '
+                        '${widget.workout == null ? 'Der Trainer stellt dabei die Steigung ein.' : 'Der Trainer hält dabei die Watt des Workouts.'}'
                   : 'Strava ist in diesem Build nicht eingerichtet.',
               textAlign: TextAlign.center,
             ),
@@ -338,11 +351,13 @@ class RouteDetailScreen extends StatefulWidget {
     required this.app,
     required this.summary,
     required this.source,
+    this.workout,
   });
 
   final AppState app;
   final RouteSummary summary;
   final StravaRoutes source;
+  final Workout? workout;
 
   @override
   State<RouteDetailScreen> createState() => _RouteDetailScreenState();
@@ -398,7 +413,7 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
         ],
       ),
       body: route != null
-          ? RouteDetails(app: widget.app, route: route)
+          ? RouteDetails(app: widget.app, route: route, workout: widget.workout)
           : Center(
               child: _error == null
                   ? const CircularProgressIndicator()
@@ -420,9 +435,17 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
 
 /// What the detail screen shows once the route is loaded.
 class RouteDetails extends StatefulWidget {
-  const RouteDetails({super.key, required this.app, required this.route});
+  const RouteDetails({
+    super.key,
+    required this.app,
+    required this.route,
+    this.workout,
+  });
   final AppState app;
   final RouteProfile route;
+
+  /// The workout to ride here; null rides the route by its grade.
+  final Workout? workout;
 
   @override
   State<RouteDetails> createState() => _RouteDetailsState();
@@ -450,6 +473,14 @@ class _RouteDetailsState extends State<RouteDetails> {
     _watts,
   );
 
+  /// How far the workout gets here.
+  late final double _workoutM = estimateWorkoutDistance(
+    widget.workout!,
+    widget.route,
+    widget.app.speedProfile.value,
+    widget.app.ftp.value,
+  );
+
   @override
   void initState() {
     super.initState();
@@ -459,7 +490,15 @@ class _RouteDetailsState extends State<RouteDetails> {
   Future<void> _ride() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => RouteRideScreen(app: widget.app, route: widget.route),
+        builder: (_) => switch (widget.workout) {
+          final w? => RideScreen(
+            app: widget.app,
+            workout: w,
+            ftp: widget.app.ftp.value,
+            route: widget.route,
+          ),
+          null => RouteRideScreen(app: widget.app, route: widget.route),
+        },
       ),
     );
     if (mounted) await _surroundings.loadStored();
@@ -526,14 +565,33 @@ class _RouteDetailsState extends State<RouteDetails> {
             _Fact('Distanz', formatDistance(r.lengthM)),
             _Fact('Höhenmeter', '${r.gainM.round()} m'),
             _Fact('Steilste Stelle', formatGrade(r.steepest)),
-            _Fact('Dauer bei $_watts W', 'ca. ${_hours(_seconds)}'),
+            if (widget.workout case final w?)
+              _Fact(
+                'Dein Workout, ${_hours(w.durationSec.toDouble())}',
+                'ca. ${formatDistance(_workoutM)}',
+              )
+            else
+              _Fact('Dauer bei $_watts W', 'ca. ${_hours(_seconds)}'),
             FilledButton.icon(
               onPressed: _ride,
               icon: const Icon(Icons.play_arrow),
-              label: const Text('Strecke fahren'),
+              label: Text(
+                widget.workout == null
+                    ? 'Strecke fahren'
+                    : 'Workout hier fahren',
+              ),
             ),
           ],
         ),
+        if (widget.workout != null) ...[
+          const SizedBox(height: KkSpace.m),
+          Text(
+            'Der Trainer hält die Watt des Workouts, die Steigung ändert nur '
+            'dein Tempo.'
+            '${_workoutM > r.lengthM ? ' Ist die Strecke zu Ende, beginnt sie von vorn.' : ''}',
+            style: muted,
+          ),
+        ],
         const SizedBox(height: KkSpace.l),
         Wrap(
           spacing: KkSpace.xxl,

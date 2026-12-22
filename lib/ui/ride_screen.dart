@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,9 +13,17 @@ import '../player/hud_mapping.dart';
 import '../player/ramp_test_guard.dart';
 import '../player/workout_player.dart';
 import '../recovery/ride_checkpoint.dart';
+import '../routes/environment/environment_loader.dart';
+import '../routes/route_cues.dart' show formatDistance;
+import '../routes/route_profile.dart';
+import '../routes/workout_route.dart';
 import '../theme/tokens.dart';
 import 'devices_screen.dart';
 import '../workouts/workout.dart';
+import 'routes/rider/route_camera.dart';
+import 'routes/route_hud.dart';
+import 'routes/route_scene.dart';
+import 'routes/theme_picker.dart';
 import 'training/compact_hud.dart';
 import 'training/hud_data.dart';
 import 'training/hud_layout.dart';
@@ -22,19 +32,22 @@ import 'training/training_hud.dart';
 
 /// The ride: the training overlay tiles on the screen edges, a slim control
 /// bar at the top centre, and a summary with export when the ride ends.
+/// With a [route] its road fills the background and rolls by at the speed
+/// the pedalled power gives; the trainer still holds the workout's watts.
 /// The rider can drag the tiles around and scale them; that is saved.
 ///
 /// Keys: Space = Pause/Weiter, ↑/↓ = Intensität ±1 %, → = Intervall
 /// überspringen, O = Overlay-Modus (ganzer Bildschirm, immer im
 /// Vordergrund), K = kleines Overlay-Fenster mit allem in einer Kachel,
 /// T = durchsichtiger Hintergrund im Overlay-Modus,
-/// M = Ansicht Kacheln/Minimal.
+/// M = Ansicht Kacheln/Minimal, C = Kamera auf der Strecke.
 class RideScreen extends StatefulWidget {
   const RideScreen({
     super.key,
     required this.app,
     required this.workout,
     required this.ftp,
+    this.route,
     this.resume,
     this.saveOnly = false,
   });
@@ -42,6 +55,9 @@ class RideScreen extends StatefulWidget {
   final AppState app;
   final Workout workout;
   final int ftp;
+
+  /// The route to ride the workout on, or null.
+  final RouteProfile? route;
 
   /// An interrupted ride to continue (crash recovery).
   final RideCheckpoint? resume;
@@ -59,6 +75,10 @@ class _RideScreenState extends State<RideScreen> {
   late final List<HudSegment> segments;
   RideCheckpointer? _checkpointer;
 
+  /// The road and its real surroundings, only with a route.
+  WorkoutRouteRide? _road;
+  EnvironmentLoader? _surroundings;
+
   @override
   void initState() {
     super.initState();
@@ -70,17 +90,26 @@ class _RideScreenState extends State<RideScreen> {
       heartRate: devices.metrics.heartRate,
       speed: devices.metrics.speed,
     );
+    final physics = widget.app.speedProfile.value;
+    final route = widget.route;
     player =
-        widget.resume?.toPlayer(trainer: devices, readMetrics: metrics) ??
+        widget.resume?.toPlayer(
+          trainer: devices,
+          readMetrics: metrics,
+          physics: physics,
+        ) ??
         WorkoutPlayer(
           workout: widget.workout,
           ftp: widget.ftp,
           trainer: devices,
           readMetrics: metrics,
+          route: route == null
+              ? null
+              : WorkoutRoute(route: route, physics: physics),
         );
     // Speed and distance as on a flat road at the pedalled power, from the
     // rider's Strava profile (Markus 2026-12-21), not the trainer's value.
-    player.recorder.speedProfile = widget.app.speedProfile.value;
+    player.recorder.speedProfile = physics;
     rampGuard = RampTestGuard(player);
     final store = widget.app.rides;
     if (store != null) _checkpointer = RideCheckpointer(player, store);
@@ -88,6 +117,15 @@ class _RideScreenState extends State<RideScreen> {
       player.finish();
     } else {
       player.armAutoStart();
+      if (player.route case final r?) {
+        _road = WorkoutRouteRide(player);
+        final loader = _surroundings = EnvironmentLoader(
+          route: r.route,
+          store: widget.app.routes,
+          source: widget.app.environmentSource,
+        );
+        unawaited(loader.run(() => r.position));
+      }
     }
     widget.app.closeGuard.activate(_confirmClose);
   }
@@ -99,6 +137,7 @@ class _RideScreenState extends State<RideScreen> {
     if (player.state != PlayerState.finished) player.finish();
     _checkpointer?.dispose();
     rampGuard.dispose();
+    _surroundings?.dispose();
     player.dispose();
     super.dispose();
   }
@@ -192,6 +231,9 @@ class _RideScreenState extends State<RideScreen> {
         player.adjustIntensity(-1);
       case LogicalKeyboardKey.arrowRight:
         if (player.state != PlayerState.ready) player.skipSegment();
+      case LogicalKeyboardKey.keyC when _road != null:
+        final camera = widget.app.settings.routeCamera;
+        camera.value = camera.value.other;
       case LogicalKeyboardKey.keyO:
         widget.app.overlay.toggle();
       case LogicalKeyboardKey.keyK:
@@ -210,6 +252,21 @@ class _RideScreenState extends State<RideScreen> {
         return KeyEventResult.ignored;
     }
     return KeyEventResult.handled;
+  }
+
+  Widget? _scene() {
+    final road = _road;
+    if (road == null) return null;
+    final settings = widget.app.settings;
+    return ListenableBuilder(
+      listenable: Listenable.merge([settings.routeTheme, settings.routeCamera]),
+      builder: (context, _) => RouteScene(
+        player: road,
+        environment: _surroundings?.environment,
+        theme: settings.routeTheme.value,
+        camera: settings.routeCamera.value,
+      ),
+    );
   }
 
   @override
@@ -254,6 +311,10 @@ class _RideScreenState extends State<RideScreen> {
                   window: overlay.window,
                   child: CompactHud(
                     data: hud,
+                    note: switch (player.route) {
+                      final r? => workoutRouteNote(r),
+                      null => null,
+                    },
                     controls: CompactControls(
                       state: player.state,
                       onTogglePause: player.togglePause,
@@ -274,6 +335,13 @@ class _RideScreenState extends State<RideScreen> {
               child: TrainingHud(
                 data: hud,
                 layout: layout,
+                background: overlay.seeThrough ? null : _scene(),
+                tiles: switch (player.route) {
+                  final r? => (style, opacity) => {
+                    HudTile.route: workoutRouteTile(r, style, opacity),
+                  },
+                  null => null,
+                },
                 onTileRects: overlay.active ? overlay.updateTiles : null,
                 // The bar only comes up at the top edge (or where the
                 // rider moved it); before the start it stays visible.
@@ -311,6 +379,8 @@ class _RideScreenState extends State<RideScreen> {
                       onPressed: () => player.adjustIntensity(1),
                       icon: const Icon(Icons.add),
                     ),
+                    if (_road != null && !overlay.seeThrough)
+                      CameraButton(camera: widget.app.settings.routeCamera),
                   ],
                   overlay: overlay,
                   layout: layout,
@@ -318,7 +388,7 @@ class _RideScreenState extends State<RideScreen> {
                   onDevices: _openDevices,
                 ),
                 center: player.state == PlayerState.ready
-                    ? _StartCard(player: player)
+                    ? _StartCard(app: widget.app, player: player)
                     : player.connectionLost
                     ? ConnectionCard(
                         what: 'Das Workout',
@@ -339,13 +409,15 @@ class _RideScreenState extends State<RideScreen> {
 }
 
 class _StartCard extends StatelessWidget {
-  const _StartCard({required this.player});
+  const _StartCard({required this.app, required this.player});
+  final AppState app;
   final WorkoutPlayer player;
 
   @override
   Widget build(BuildContext context) {
     final noTrainer = !player.trainer.trainerReady;
-    return HudPanel(
+    final route = player.route?.route;
+    final card = HudPanel(
       child: Padding(
         padding: const EdgeInsets.all(KkSpace.l),
         child: Column(
@@ -359,6 +431,24 @@ class _StartCard extends StatelessWidget {
               Text(
                 'Kein Trainer verbunden: die Leistung wird nicht gesteuert.',
                 style: KkType.body.copyWith(color: KkColors.inkMuted),
+              ),
+            ],
+            if (route != null) ...[
+              const SizedBox(height: KkSpace.xs),
+              Text(
+                'Strecke: ${route.name}',
+                style: KkType.body,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: KkSpace.l),
+              ThemePicker(
+                theme: app.settings.routeTheme,
+                alignment: CrossAxisAlignment.center,
+              ),
+              const SizedBox(height: KkSpace.m),
+              CameraPicker(
+                camera: app.settings.routeCamera,
+                alignment: CrossAxisAlignment.center,
               ),
             ],
             const SizedBox(height: KkSpace.l),
@@ -377,6 +467,15 @@ class _StartCard extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+    if (route == null) return card;
+    // Shrinks in a low window, so the start button stays in view.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: card,
       ),
     );
   }
@@ -437,6 +536,11 @@ class _Summary extends StatelessWidget {
     final summary = player.summary;
     String v(int? x, String unit) => x == null ? '–' : '$x $unit'.trim();
     final rows = [
+      if (player.route case final r?) ...[
+        ('Strecke', r.route.name),
+        ('Distanz', formatDistance(r.ridden)),
+        ('Höhenmeter', '${r.climbed.round()} m'),
+      ],
       ('Dauer', formatClock(Duration(seconds: summary.durationSec))),
       ('Ø Leistung', v(summary.avgPower, 'W')),
       ('Normalized Power', v(summary.normalizedPower, 'W')),

@@ -25,6 +25,23 @@ enum RouteCamera {
   }
 }
 
+/// Switches the camera during a ride.
+class CameraButton extends StatelessWidget {
+  const CameraButton({super.key, required this.camera});
+
+  final ValueNotifier<RouteCamera> camera;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: camera,
+    builder: (context, now, _) => IconButton(
+      tooltip: 'Kamera: ${now.other.label} (C)',
+      onPressed: () => camera.value = now.other,
+      icon: Icon(now.other.icon),
+    ),
+  );
+}
+
 /// Chooses the camera. The choice is kept for the next ride.
 class CameraPicker extends StatelessWidget {
   const CameraPicker({

@@ -7,6 +7,7 @@ import '../workouts/workout.dart';
 import 'builder/workout_builder_screen.dart';
 import 'devices_screen.dart';
 import 'ride_screen.dart';
+import 'routes/routes_screen.dart';
 import '../player/hud_mapping.dart';
 import '../theme/tokens.dart';
 import 'training/workout_profile.dart';
@@ -164,6 +165,17 @@ class WorkoutDetailScreen extends StatelessWidget {
                           builder: (_) =>
                               RideScreen(app: app, workout: w, ftp: ftp),
                         ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.terrain),
+                    label: const Text('Auf einer Strecke fahren'),
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => RoutesScreen(app: app, workout: w),
                       ),
                     ),
                   ),

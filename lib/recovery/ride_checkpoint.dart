@@ -16,9 +16,12 @@ import 'package:flutter/foundation.dart';
 
 import '../export/fit_encoder.dart';
 import '../export/ride_recording.dart';
+import '../export/speed_profile.dart';
 import '../player/trainer_target.dart';
 import '../player/workout_player.dart';
 import '../routes/route_checkpoint.dart';
+import '../routes/route_profile.dart';
+import '../routes/workout_route.dart';
 import '../workouts/workout.dart';
 
 /// A running ride, frozen for recovery.
@@ -31,6 +34,9 @@ class RideCheckpoint {
     required this.intensity,
     required this.samples,
     required this.recorder,
+    this.route,
+    this.ridden = 0,
+    this.climbed = 0,
   });
 
   static const formatVersion = 1;
@@ -49,6 +55,12 @@ class RideCheckpoint {
   /// [RideRecorder.toJson] of the full recording.
   final Map<String, dynamic> recorder;
 
+  /// The route the workout is ridden on, if any, with the metres ridden and
+  /// climbed on it.
+  final RouteProfile? route;
+  final double ridden;
+  final double climbed;
+
   /// Ridden time in seconds (one sample per second).
   int get riddenSec => samples.length;
 
@@ -60,20 +72,31 @@ class RideCheckpoint {
     intensity: p.intensity,
     samples: List.of(p.samples),
     recorder: p.recorder.toJson(),
+    route: p.route?.route,
+    ridden: p.route?.ridden ?? 0,
+    climbed: p.route?.climbed ?? 0,
   );
 
   /// A paused player at the checkpoint; call `start()` to ride on.
+  /// [physics] sets the speed on the [route].
   WorkoutPlayer toPlayer({
     required TrainerTarget trainer,
     required ({int? power, double? cadence, int? heartRate, double? speed})
     Function()
     readMetrics,
+    SpeedProfile? physics,
     DateTime Function()? clock,
   }) => WorkoutPlayer(
     workout: workout,
     ftp: ftp,
     trainer: trainer,
     readMetrics: readMetrics,
+    route: route == null
+        ? null
+        : (WorkoutRoute(
+            route: route!,
+            physics: physics ?? SpeedProfile.standard(),
+          )..restore(ridden: ridden, climbed: climbed)),
     recorder: RideRecorder.fromJson(recorder, pausedAt: savedAt, clock: clock),
   )..restore(elapsed: elapsed, intensity: intensity, samples: samples);
 
@@ -89,6 +112,11 @@ class RideCheckpoint {
       for (final s in samples) [s.t, s.target, s.power, s.cadence, s.heartRate],
     ],
     'recorder': recorder,
+    if (route != null) ...{
+      'route': route!.toJson(),
+      'ridden': ridden,
+      'climbed': climbed,
+    },
   };
 
   factory RideCheckpoint.fromJson(Map<String, dynamic> j) {
@@ -116,6 +144,12 @@ class RideCheckpoint {
           ),
       ],
       recorder: j['recorder'] as Map<String, dynamic>,
+      route: switch (j['route']) {
+        final Map<String, dynamic> r => RouteProfile.fromJson(r),
+        _ => null,
+      },
+      ridden: (j['ridden'] as num?)?.toDouble() ?? 0,
+      climbed: (j['climbed'] as num?)?.toDouble() ?? 0,
     );
   }
 }

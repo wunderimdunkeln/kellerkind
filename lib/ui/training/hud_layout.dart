@@ -9,6 +9,9 @@ enum HudTile {
   cadence('Trittfrequenz'),
   profile('Profil'),
   cue('Hinweise'),
+
+  /// Where a workout is on its route; only when it is ridden on one.
+  route('Strecke'),
   controls('Steuerung'),
 
   /// The start card before the ride begins. Fixed in the middle.

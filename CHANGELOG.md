@@ -32,6 +32,11 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
   und an langen Anstiegen aus dem Sattel, macht sich in der Abfahrt klein und
   setzt beim Anhalten einen Fuß ab. Du wählst die Kamera auf der Seite der
   Strecke oder vor dem Start und wechselst während der Fahrt mit der Taste C.
+- Workouts auf einer Strecke fahren: Auf der Seite eines Workouts wählst du
+  über „Auf einer Strecke fahren“ eine deiner Strecken als Kulisse. Der
+  Trainer hält weiter die Watt des Workouts, die Steigung ändert nur dein
+  Tempo auf der Strecke. Eine eigene Kachel zeigt Tempo, Steigung und
+  gefahrene Distanz. Ist die Strecke zu Ende, beginnt sie von vorn.
 
 ### Verbessert
 - Bäume, Häuser und Masten gleiten auf den Strecken ruhig vorbei, statt in

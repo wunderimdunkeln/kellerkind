@@ -43,6 +43,7 @@ class _RideRecoveryPromptState extends State<RideRecoveryPrompt> {
           app: widget.app,
           workout: c.workout,
           ftp: c.ftp,
+          route: c.route,
           resume: c,
           saveOnly: saveOnly,
         ),

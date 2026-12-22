@@ -17,8 +17,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../player/workout_player.dart' show PlayerState;
 import '../../routes/environment/route_environment.dart';
-import '../../routes/route_player.dart';
 import '../../routes/route_profile.dart';
+import '../../routes/route_ride.dart';
 import '../../theme/tokens.dart';
 import 'rider/rider_motion.dart';
 import 'rider/rider_painter.dart';
@@ -43,7 +43,7 @@ class RouteScene extends StatefulWidget {
     this.theme = RouteTheme.clear,
     this.camera = RouteCamera.firstPerson,
   });
-  final RoutePlayer player;
+  final RouteRide player;
   final RouteTheme theme;
   final RouteCamera camera;
 

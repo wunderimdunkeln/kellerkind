@@ -40,7 +40,8 @@ class TrainingHud extends StatefulWidget {
 
   final TrainingHudData data;
 
-  /// Replaces some of the tiles, for rides that are no workout.
+  /// Replaces some of the tiles, for rides that are no workout, or adds
+  /// [HudTile.route].
   final Map<HudTile, Widget> Function(HudStyle style, double opacity)? tiles;
   final Widget? background;
 
@@ -437,6 +438,7 @@ class _HudLayoutDelegate extends MultiChildLayoutDelegate {
       HudTile.heartRate,
       HudTile.cadence,
       HudTile.cue,
+      HudTile.route,
       HudTile.controls,
       HudTile.start,
     ]) {
@@ -447,6 +449,12 @@ class _HudLayoutDelegate extends MultiChildLayoutDelegate {
     final defaults = layout.style == HudStyle.minimal
         ? _minimalDefaults(size, sizes, measure, s)
         : _panelDefaults(size, sizes, measure, s);
+    if (sizes.containsKey(HudTile.route)) {
+      // Under the interval; the right edge has the credit of the map.
+      final above = defaults[HudTile.interval]!;
+      defaults[HudTile.route] =
+          above + Offset(0, sizes[HudTile.interval]!.height + KkSpace.s * s);
+    }
     if (sizes[HudTile.controls] case final c?) {
       defaults[HudTile.controls] = Offset(
         (size.width - c.width) / 2,
