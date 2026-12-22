@@ -42,125 +42,129 @@ class RideControlBar extends StatelessWidget {
   Widget _bar() {
     final running = state == PlayerState.running;
     final started = state != PlayerState.ready;
-    return HudPanel(
-      padding: const EdgeInsets.symmetric(
-        horizontal: KkSpace.xs,
-        vertical: KkSpace.xs,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          HudDragArea(
-            layout: layout,
-            tile: HudTile.controls,
-            child: const Tooltip(
-              message: 'Steuerung verschieben',
-              child: Padding(
-                padding: EdgeInsets.all(KkSpace.s),
-                child: Icon(Icons.drag_indicator, color: KkColors.inkFaint),
+    // Shrinks in a window that is too narrow, so no button is cut off.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: HudPanel(
+        padding: const EdgeInsets.symmetric(
+          horizontal: KkSpace.xs,
+          vertical: KkSpace.xs,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            HudDragArea(
+              layout: layout,
+              tile: HudTile.controls,
+              child: const Tooltip(
+                message: 'Steuerung verschieben',
+                child: Padding(
+                  padding: EdgeInsets.all(KkSpace.s),
+                  child: Icon(Icons.drag_indicator, color: KkColors.inkFaint),
+                ),
               ),
             ),
-          ),
-          IconButton(
-            tooltip: running ? 'Pause (Leertaste)' : 'Weiter (Leertaste)',
-            onPressed: started ? onTogglePause : null,
-            icon: Icon(running ? Icons.pause : Icons.play_arrow),
-          ),
-          ...rideButtons,
-          const _Divider(),
-          Tooltip(
-            message: 'Größe der Anzeigen',
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.format_size,
-                  size: 18,
-                  color: KkColors.inkMuted,
-                ),
-                SizedBox(
-                  width: 120,
-                  height: 40,
-                  child: Slider(
-                    value: layout.scale,
-                    min: HudLayout.minScale,
-                    max: HudLayout.maxScale,
-                    divisions: 20,
-                    label: '${(layout.scale * 100).round()} %',
-                    onChanged: (v) => layout.scale = v,
+            IconButton(
+              tooltip: running ? 'Pause (Leertaste)' : 'Weiter (Leertaste)',
+              onPressed: started ? onTogglePause : null,
+              icon: Icon(running ? Icons.pause : Icons.play_arrow),
+            ),
+            ...rideButtons,
+            const _Divider(),
+            Tooltip(
+              message: 'Größe der Anzeigen',
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.format_size,
+                    size: 18,
+                    color: KkColors.inkMuted,
                   ),
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            tooltip: 'Kacheln durchsichtiger',
-            onPressed: () => layout.adjustOpacity(-5),
-            icon: const Icon(Icons.opacity, size: 18),
-          ),
-          Text('${(layout.opacity * 100).round()} %', style: KkType.label),
-          IconButton(
-            tooltip: 'Kacheln deckender',
-            onPressed: () => layout.adjustOpacity(5),
-            icon: const Icon(Icons.add, size: 18),
-          ),
-          if (layout.style == HudStyle.tiles)
-            IconButton(
-              tooltip: 'Ansicht Minimal: nur Zahlen, Mitte frei (M)',
-              onPressed: () => layout.style = HudStyle.minimal,
-              icon: const Icon(Icons.crop_free),
-            )
-          else
-            IconButton(
-              tooltip: 'Ansicht Kacheln (M)',
-              onPressed: () => layout.style = HudStyle.tiles,
-              icon: const Icon(Icons.dashboard_outlined),
-            ),
-          IconButton(
-            tooltip: 'Kacheln, Größe und Deckkraft zurücksetzen',
-            onPressed: layout.isDefault ? null : layout.reset,
-            icon: const Icon(Icons.restart_alt),
-          ),
-          const _Divider(),
-          if (overlay.supported && !overlay.active)
-            IconButton(
-              tooltip: 'Overlay-Modus: Anzeigen über deinem Video (O)',
-              onPressed: overlay.enter,
-              icon: const Icon(Icons.picture_in_picture_alt),
-            ),
-          if (overlay.supported)
-            IconButton(
-              tooltip: 'Kleines Fenster: alles in einer Kachel (K)',
-              onPressed: overlay.enterCompact,
-              icon: const Icon(Icons.branding_watermark_outlined),
-            ),
-          if (overlay.active) ...[
-            IconButton(
-              tooltip: overlay.transparent.value
-                  ? 'Hintergrund anzeigen, Klicks bleiben in der App (T)'
-                  : 'Hintergrund durchsichtig, Klicks gehen zum Video (T)',
-              isSelected: overlay.transparent.value,
-              onPressed: () =>
-                  overlay.setTransparent(!overlay.transparent.value),
-              icon: const Icon(Icons.layers_clear),
-              selectedIcon: const Icon(
-                Icons.layers_clear,
-                color: KkColors.accent,
+                  SizedBox(
+                    width: 120,
+                    height: 40,
+                    child: Slider(
+                      value: layout.scale,
+                      min: HudLayout.minScale,
+                      max: HudLayout.maxScale,
+                      divisions: 20,
+                      label: '${(layout.scale * 100).round()} %',
+                      onChanged: (v) => layout.scale = v,
+                    ),
+                  ),
+                ],
               ),
             ),
             IconButton(
-              tooltip: 'Großes Fenster (O)',
-              onPressed: overlay.exit,
-              icon: const Icon(Icons.open_in_full),
+              tooltip: 'Kacheln durchsichtiger',
+              onPressed: () => layout.adjustOpacity(-5),
+              icon: const Icon(Icons.opacity, size: 18),
+            ),
+            Text('${(layout.opacity * 100).round()} %', style: KkType.label),
+            IconButton(
+              tooltip: 'Kacheln deckender',
+              onPressed: () => layout.adjustOpacity(5),
+              icon: const Icon(Icons.add, size: 18),
+            ),
+            if (layout.style == HudStyle.tiles)
+              IconButton(
+                tooltip: 'Ansicht Minimal: nur Zahlen, Mitte frei (M)',
+                onPressed: () => layout.style = HudStyle.minimal,
+                icon: const Icon(Icons.crop_free),
+              )
+            else
+              IconButton(
+                tooltip: 'Ansicht Kacheln (M)',
+                onPressed: () => layout.style = HudStyle.tiles,
+                icon: const Icon(Icons.dashboard_outlined),
+              ),
+            IconButton(
+              tooltip: 'Kacheln, Größe und Deckkraft zurücksetzen',
+              onPressed: layout.isDefault ? null : layout.reset,
+              icon: const Icon(Icons.restart_alt),
+            ),
+            const _Divider(),
+            if (overlay.supported && !overlay.active)
+              IconButton(
+                tooltip: 'Overlay-Modus: Anzeigen über deinem Video (O)',
+                onPressed: overlay.enter,
+                icon: const Icon(Icons.picture_in_picture_alt),
+              ),
+            if (overlay.supported)
+              IconButton(
+                tooltip: 'Kleines Fenster: alles in einer Kachel (K)',
+                onPressed: overlay.enterCompact,
+                icon: const Icon(Icons.branding_watermark_outlined),
+              ),
+            if (overlay.active) ...[
+              IconButton(
+                tooltip: overlay.transparent.value
+                    ? 'Hintergrund anzeigen, Klicks bleiben in der App (T)'
+                    : 'Hintergrund durchsichtig, Klicks gehen zum Video (T)',
+                isSelected: overlay.transparent.value,
+                onPressed: () =>
+                    overlay.setTransparent(!overlay.transparent.value),
+                icon: const Icon(Icons.layers_clear),
+                selectedIcon: const Icon(
+                  Icons.layers_clear,
+                  color: KkColors.accent,
+                ),
+              ),
+              IconButton(
+                tooltip: 'Großes Fenster (O)',
+                onPressed: overlay.exit,
+                icon: const Icon(Icons.open_in_full),
+              ),
+            ],
+            _DevicesButton(devices: trainer, onPressed: onDevices),
+            IconButton(
+              tooltip: finishTooltip,
+              onPressed: onFinish,
+              icon: const Icon(Icons.stop),
             ),
           ],
-          _DevicesButton(devices: trainer, onPressed: onDevices),
-          IconButton(
-            tooltip: finishTooltip,
-            onPressed: onFinish,
-            icon: const Icon(Icons.stop),
-          ),
-        ],
+        ),
       ),
     );
   }
