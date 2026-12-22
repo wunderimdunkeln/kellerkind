@@ -10,6 +10,8 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 
 ## Unveröffentlicht
 
+## 1.0.26 – 22.12.2026
+
 ### Neu
 - Generiertes Workout im Trainingsvorschlag: Neben den Workouts aus der
   Bibliothek bietet dir der Vorschlag immer auch genau ein neu generiertes
