@@ -100,13 +100,26 @@ class FtmsCommands {
 
   /// Leaves ERG mode: flat road simulation, so resistance follows speed and
   /// gear like riding outside. Used for free-ride segments.
-  static Uint8List flatRoad() {
+  static Uint8List flatRoad() =>
+      simulation(gradePercent: 0, crr: 0.004, windKgM: 0.51);
+
+  /// Simulates a road of [gradePercent] with rolling resistance [crr] and
+  /// wind resistance [windKgM] (½·air density·CdA).
+  static Uint8List simulation({
+    required double gradePercent,
+    required double crr,
+    required double windKgM,
+  }) {
     final data = ByteData(7)
       ..setUint8(0, FtmsOpCode.setIndoorBikeSimulation)
       ..setInt16(1, 0, Endian.little) // wind speed, 0.001 m/s
-      ..setInt16(3, 0, Endian.little) // grade, 0.01 %
-      ..setUint8(5, 40) // rolling resistance 0.0040
-      ..setUint8(6, 51); // wind resistance 0.51 kg/m
+      ..setInt16(
+        3,
+        (gradePercent * 100).round().clamp(-4000, 4000),
+        Endian.little,
+      ) // grade, 0.01 %
+      ..setUint8(5, (crr * 10000).round().clamp(0, 254)) // 0.0001
+      ..setUint8(6, (windKgM * 100).round().clamp(0, 254)); // 0.01 kg/m
     return data.buffer.asUint8List();
   }
 }

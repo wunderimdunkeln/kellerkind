@@ -86,7 +86,8 @@ final Map<WorkoutCategory, _Template> _templates = {
   ),
 };
 
-const Map<WorkoutCategory, List<String>> _tips = {
+/// Motivation und Technik je Kategorie, auch für Vorschläge im Builder.
+const Map<WorkoutCategory, List<String>> workoutTips = {
   WorkoutCategory.recovery: [
     'Ganz locker. Heute geht es nur um Durchblutung.',
     'Wenn du reden könntest, ohne Luft zu holen, passt das Tempo.',
@@ -245,7 +246,7 @@ class WorkoutGenerator {
         kind: SegmentKind.cooldown,
       ),
     ];
-    final tips = _tips[category]!;
+    final tips = workoutTips[category]!;
     final cues = <WorkoutCue>[
       WorkoutCue(
         atSec: 0,
@@ -398,7 +399,7 @@ class _Plan {
       : '$reps×${_shortDuration(work)}';
 
   Workout toWorkout(DifficultyScale scale) {
-    final tips = _tips[category]!;
+    final tips = workoutTips[category]!;
     final cues = <WorkoutCue>[];
     final effort = category == WorkoutCategory.overunder
         ? 'je 2 Minuten bei ${_pct(_under)} und 1 Minute bei ${_pct(power)}'

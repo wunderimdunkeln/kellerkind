@@ -19,6 +19,16 @@ Schritt 2 von 4: Workout-Player.
 4. Nach der Fahrt gibt es eine Zusammenfassung (Ø Leistung, NP, TSS, Puls)
    und den Export als FIT-Datei oder zu Strava.
 
+**Workout Builder**: In der Bibliothek auf „Workout bauen“, oder bei einem
+vorhandenen Workout auf „Kopie bearbeiten“. Selbst gebaute Workouts liegen in
+`custom_workouts.json` im Datenordner der App, nur auf diesem Computer. Der
+Tagesvorschlag schlägt sie nicht vor, gefahrene zählen aber im Verlauf mit.
+„Vorschlag erstellen“ baut aus Kategorie, Dauer, Härte und Aufbau neue
+Workouts: aus Mustern der Trainingslehre und aus angepassten Hauptteilen der
+Bibliothek. Die Härte ist an den Stufen des Coaches gemessen, ein W'-Modell
+sortiert nicht fahrbare Kombinationen aus (`workout_proposals.dart`).
+Code: `lib/builder/` (Modell, Speicher, Vorschläge), `lib/ui/builder/` (Oberfläche).
+
 Tastatur während der Fahrt: Leertaste = Pause/Weiter, ↑/↓ = Intensität
 ±1 %, → = Intervall überspringen, O = Overlay-Modus, K = kleines Overlay-Fenster, T = durchsichtiger
 Hintergrund im Overlay-Modus, M = Ansicht Kacheln/Minimal.
@@ -29,6 +39,13 @@ Puls und Trittfrequenz unten links) und ein flacher Trainingsverlauf am
 unteren Rand. Die Mitte bleibt frei, im Overlay-Modus also ganz durchsichtig.
 Auch hier lässt sich alles verschieben und skalieren; jede Ansicht merkt sich
 ihre eigenen Plätze.
+
+**Trainingsverlauf**: Was noch kommt, ist vollfarbig, Gefahrenes nur noch
+leicht in seiner Zone eingefärbt. Rampen wechseln die Farbe an jeder
+Zonengrenze. Darüber laufen die gemessene Leistung (in der Farbe ihrer Zone)
+und der Puls (pink) live mit, in allen drei Ansichten. Die Leistung hat
+denselben Maßstab wie die Blöcke, der Puls reicht von 40 (unten) bis 200 bpm
+(oben).
 
 **Steuerleiste**: Während der Fahrt ist sie ausgeblendet und erscheint, wenn
 die Maus an den oberen Bildschirmrand oder an den Platz der Leiste kommt.
@@ -58,6 +75,25 @@ Vergrößern-Symbol zurück ins normale Fenster.
 
 Tests unter Linux brauchen für window_manager die Pakete
 `libgtk-3-dev libx11-dev libxi-dev`.
+
+## Strecken aus Strava
+
+„Strecken“ auf der Startseite listet gefahrene Touren und gespeicherte Routen.
+Beim Öffnen lädt die App Distanz, Höhe und Verlauf und behält davon nur
+Höhen und Kurven in festem Abstand (20 m, ab 80 km Länge mehr): höchstens
+4.000 Punkte, rund 16 KB je Strecke. Die Dateien liegen in `routes/` und werden
+nach sieben Tagen gelöscht, so lange erlaubt Stravas API-Richtlinie das
+Speichern. Beim Trennen von Strava verschwinden sie sofort.
+
+- **Trainer**: FTMS-Simulation mit der geglätteten Steigung, höchstens eine
+  Änderung pro Sekunde. ↑/↓ regelt den Anteil der Steigung (0–100 %).
+- **Tempo**: Leistung, Gewicht, Luft- und Rollwiderstand (`SpeedProfile`) und
+  Steigung. Bergab ist bei 65 km/h Schluss.
+- **Landschaft**: wird aus Strecke und Position berechnet, ohne Bilder oder
+  Kartendaten, mit 30 Bildern pro Sekunde und nur, solange das Rad rollt.
+
+Private Routen brauchen die Strava-Berechtigung `read_all`. Wer Strava vorher
+verbunden hat, muss es dafür einmal trennen und neu verbinden.
 
 ## Installieren und Updates
 
@@ -146,6 +182,7 @@ mit den aktuellen Werten aufrufen, am Ende `finish(...)` und
 
 - `lib/ble/` Bluetooth: FTMS-Protokoll, Herzfrequenz, Geräteverwaltung
 - `lib/player/` Workout-Player: Zeit, ERG-Steuerung, Aufzeichnung, HUD-Daten
+- `lib/routes/` Strecken: Höhenprofil, Laden von Strava, Fahrt mit Steigung
 - `lib/ui/` Bildschirme
 - `lib/workouts/` Workout-Modell und Bibliothek
 - `assets/workouts/` mitgelieferte Workouts (über 1.500, Quellen und Format im dortigen README)

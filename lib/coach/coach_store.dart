@@ -15,7 +15,13 @@ class CoachStore {
     this.minutes = 60,
     List<StravaActivity>? activities,
     this.lastStravaSync,
+    this.dataVersion = currentDataVersion,
   }) : activities = activities ?? [];
+
+  /// 2: Aktivitäten enthalten Strecke, Höhenmeter und Geschwindigkeit
+  /// (für das Fahrprofil). Ältere Daten werden einmal komplett neu geladen.
+  static const currentDataVersion = 2;
+  int dataVersion;
 
   TrainingGoal goal;
   int minutes;
@@ -29,6 +35,9 @@ class CoachStore {
   DateTime syncFrom(DateTime now) {
     final oldest = now.subtract(const Duration(days: keepDays));
     if (activities.isEmpty) return oldest;
+    // Gespeichert, bevor Strecke und Geschwindigkeit mitkamen: einmal alles
+    // neu laden, damit das Fahrprofil seine Daten hat.
+    if (dataVersion < currentDataVersion) return oldest;
     final newest = activities
         .map((a) => a.start)
         .reduce((a, b) => a.isAfter(b) ? a : b);
@@ -48,9 +57,11 @@ class CoachStore {
     activities = byId.values.where((a) => a.start.isAfter(oldest)).toList()
       ..sort((a, b) => a.start.compareTo(b.start));
     lastStravaSync = now;
+    dataVersion = currentDataVersion;
   }
 
   Map<String, dynamic> toJson() => {
+    'version': dataVersion,
     'goal': goal.name,
     'minutes': minutes,
     if (lastStravaSync != null)
@@ -62,6 +73,7 @@ class CoachStore {
     goal: TrainingGoal.values.asNameMap()[j['goal']] ?? TrainingGoal.ftp,
     minutes: (j['minutes'] as num?)?.toInt() ?? 60,
     lastStravaSync: DateTime.tryParse('${j['lastStravaSync']}'),
+    dataVersion: (j['version'] as num?)?.toInt() ?? 1,
     activities: [
       for (final a in (j['stravaActivities'] as List?) ?? const [])
         StravaActivity.fromApi(a as Map<String, dynamic>),

@@ -5,10 +5,24 @@ import 'design_preview.dart';
 
 /// Test screen for step 1: connect trainer and strap, see live values and
 /// set an ERG target power by hand.
-class DevicesScreen extends StatelessWidget {
+class DevicesScreen extends StatefulWidget {
   const DevicesScreen({super.key, required this.manager});
 
   final DeviceManager manager;
+
+  @override
+  State<DevicesScreen> createState() => _DevicesScreenState();
+}
+
+class _DevicesScreenState extends State<DevicesScreen> {
+  DeviceManager get manager => widget.manager;
+
+  @override
+  void initState() {
+    super.initState();
+    // Whoever opens this page is waiting for a device.
+    manager.connectNow();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -193,8 +207,42 @@ class _ConnectedCard extends StatelessWidget {
     LinkState.connecting => 'Verbinde mit ${name ?? '…'}',
     LinkState.reconnecting =>
       'Suche ${name ?? 'Gerät'} und verbinde automatisch …',
-    LinkState.disconnected => 'Nicht verbunden',
+    LinkState.disconnected =>
+      name == null ? 'Noch nicht gekoppelt' : 'Getrennt: $name',
   };
+
+  Widget _row(DeviceRole role, IconData icon, String title, String? name) {
+    final state = manager.stateOf(role);
+    final trainer = role == DeviceRole.trainer;
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(title),
+      subtitle: Text(_label(state, name)),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (state == LinkState.connected || state == LinkState.connecting)
+            TextButton(
+              onPressed: trainer
+                  ? manager.disconnectTrainer
+                  : manager.disconnectHeartRate,
+              child: const Text('Trennen'),
+            )
+          else if (state == LinkState.disconnected &&
+              manager.remembered(role) != null)
+            TextButton(
+              onPressed: () => manager.connectRemembered(role),
+              child: const Text('Verbinden'),
+            ),
+          if (manager.remembered(role) != null)
+            TextButton(
+              onPressed: () => manager.forget(role),
+              child: const Text('Vergessen'),
+            ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -204,40 +252,22 @@ class _ConnectedCard extends StatelessWidget {
           const ListTile(
             dense: true,
             title: Text(
-              'Verbundene Geräte merkt sich die App und verbindet sie beim '
-              'Start und nach einem Abbruch von selbst. „Trennen“ vergisst '
-              'ein Gerät.',
+              'Gekoppelte Geräte verbindet die App beim Start und nach einem '
+              'Abbruch von selbst. „Trennen“ gilt bis zum nächsten Start, '
+              '„Vergessen“ hebt die Kopplung auf.',
             ),
           ),
-          ListTile(
-            leading: const Icon(Icons.pedal_bike),
-            title: const Text('Smarttrainer'),
-            subtitle: Text(_label(manager.trainerState, manager.trainerName)),
-            trailing: manager.trainerState == LinkState.disconnected
-                ? null
-                : TextButton(
-                    onPressed: manager.disconnectTrainer,
-                    child: Text(
-                      manager.trainerState == LinkState.reconnecting
-                          ? 'Vergessen'
-                          : 'Trennen',
-                    ),
-                  ),
+          _row(
+            DeviceRole.trainer,
+            Icons.pedal_bike,
+            'Smarttrainer',
+            manager.trainerName,
           ),
-          ListTile(
-            leading: const Icon(Icons.favorite),
-            title: const Text('Pulsgurt'),
-            subtitle: Text(_label(manager.hrState, manager.hrName)),
-            trailing: manager.hrState == LinkState.disconnected
-                ? null
-                : TextButton(
-                    onPressed: manager.disconnectHeartRate,
-                    child: Text(
-                      manager.hrState == LinkState.reconnecting
-                          ? 'Vergessen'
-                          : 'Trennen',
-                    ),
-                  ),
+          _row(
+            DeviceRole.heartRate,
+            Icons.favorite,
+            'Pulsgurt',
+            manager.hrName,
           ),
         ],
       ),
@@ -257,9 +287,10 @@ class _ScanCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ListTile(
-            title: const Text('Geräte suchen'),
+            title: const Text('Neue Geräte suchen'),
             subtitle: const Text(
-              'Trainer und Pulsgurt einschalten, Gurt kurz anfeuchten.',
+              'Trainer und Pulsgurt einschalten, Gurt kurz anfeuchten. '
+              'Gekoppelte Geräte stehen oben, nicht in dieser Liste.',
             ),
             trailing: FilledButton.icon(
               onPressed: manager.scanning

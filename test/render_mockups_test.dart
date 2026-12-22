@@ -4,13 +4,23 @@
 //
 // Skipped in normal test runs.
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kellerkind/app_state.dart';
+import 'package:kellerkind/ble/device_manager.dart';
+import 'package:kellerkind/export/speed_profile.dart';
+import 'package:kellerkind/routes/route_player.dart';
+import 'package:kellerkind/routes/route_profile.dart';
 import 'package:kellerkind/theme/kellerkind_theme.dart';
 import 'package:kellerkind/ui/design_preview.dart';
+import 'package:kellerkind/ui/routes/route_hud.dart';
+import 'package:kellerkind/ui/routes/route_scene.dart';
+import 'package:kellerkind/ui/routes/routes_screen.dart';
+import 'package:kellerkind/ui/training/compact_hud.dart';
 import 'package:kellerkind/ui/training/hud_data.dart';
 import 'package:kellerkind/ui/training/hud_layout.dart';
 import 'package:kellerkind/ui/training/training_hud.dart';
@@ -76,19 +86,19 @@ void main() {
     await _shoot(
       tester,
       'training-overlay',
-      const TrainingHud(data: sampleHudData, background: VideoStandIn()),
+      TrainingHud(data: sampleHudData, background: const VideoStandIn()),
     );
     await _shoot(
       tester,
       'training-overlay-ohne-hinweis',
-      const TrainingHud(
+      TrainingHud(
         data: TrainingHudData(
           workoutName: 'Schwelle 3×5',
           ftp: 250,
           segments: sampleSegments,
-          elapsed: Duration(minutes: 33, seconds: 10),
+          elapsed: const Duration(minutes: 33, seconds: 10),
           intervalName: 'Sprint 1 von 2',
-          intervalRemaining: Duration(seconds: 12),
+          intervalRemaining: const Duration(seconds: 12),
           targetPower: 325,
           nextIntervalName: 'Erholung',
           nextTargetPower: 125,
@@ -96,15 +106,16 @@ void main() {
           heartRate: 171,
           cadence: 108,
           paused: true,
+          trace: sampleTrace(250, const Duration(minutes: 33, seconds: 10)),
         ),
-        background: VideoStandIn(),
+        background: const VideoStandIn(),
         panelOpacity: 0.85,
       ),
     );
     await _shoot(
       tester,
       'training-overlay-1280',
-      const TrainingHud(data: sampleHudData, background: VideoStandIn()),
+      TrainingHud(data: sampleHudData, background: const VideoStandIn()),
       size: const Size(1280, 720),
     );
     // Tiles moved by the rider and scaled up (overlay mode).
@@ -139,9 +150,109 @@ void main() {
     );
     await _shoot(
       tester,
+      'training-overlay-klein',
+      Scaffold(body: CompactHud(data: sampleHudData)),
+      size: const Size(480, 270),
+    );
+    await _shoot(
+      tester,
       'komponenten',
       const Scaffold(body: ComponentSheet()),
       size: const Size(1280, 980),
     );
   });
+
+  testWidgets('render route mockups', skip: !_enabled, (tester) async {
+    await tester.runAsync(_loadFonts);
+    addTearDown(tester.view.reset);
+    final route = sampleRoute();
+
+    Widget ride(double at, HudStyle style) {
+      final player =
+          RoutePlayer(
+              route: route,
+              ftp: 250,
+              trainer: DeviceManager(),
+              readMetrics: () =>
+                  (power: 238, cadence: 84, heartRate: 151, speed: null),
+              physics: SpeedProfile.standard(),
+            )
+            ..distance = at
+            ..elapsed = at / 6.4
+            ..climbed = at * 0.021
+            ..speedMs = 4.6;
+      final data = routeHudData(
+        player,
+        power: 238,
+        cadence: 84,
+        heartRate: 151,
+      );
+      return TrainingHud(
+        data: data,
+        layout: HudLayout()..style = style,
+        background: RouteScene(player: player),
+        tiles: (style, opacity) => routeTiles(player, data, style, opacity),
+      );
+    }
+
+    final climb = route.climbs.first;
+    await _shoot(
+      tester,
+      'strecke-anstieg',
+      ride(climb.startM + 40, HudStyle.tiles),
+    );
+    await _shoot(tester, 'strecke-minimal', ride(3000, HudStyle.minimal));
+    await _shoot(
+      tester,
+      'strecke-abfahrt',
+      ride(climb.endM + 400, HudStyle.tiles),
+      size: const Size(1280, 720),
+    );
+    await _shoot(
+      tester,
+      'strecke-ziel',
+      ride(route.lengthM - 45, HudStyle.minimal),
+      size: const Size(1280, 720),
+    );
+    final app = AppState();
+    await _shoot(
+      tester,
+      'strecke-details',
+      Scaffold(
+        appBar: AppBar(title: Text(route.name)),
+        body: RouteDetails(app: app, route: route),
+      ),
+      size: const Size(1280, 1000),
+    );
+  });
+}
+
+/// 42 km with two climbs, bends and small ups and downs.
+RouteProfile sampleRoute() {
+  final distance = <double>[], altitude = <double>[], track = <List<double>>[];
+  var lat = 47.6, lng = 11.3, heading = 0.0, height = 640.0;
+  for (var d = 0.0; d <= 42000; d += 10) {
+    distance.add(d);
+    altitude.add(height);
+    track.add([lat, lng]);
+    final km = d / 1000;
+    final grade = switch (km) {
+      > 6 && < 11 => 6.5 + 2.5 * math.sin(km * 5),
+      > 12 && < 17 => -5.5 + 2 * math.sin(km * 4),
+      > 24 && < 26.5 => 8.0 + 2 * math.sin(km * 6),
+      > 28 && < 31 => -6.0,
+      _ => 1.6 * math.sin(km * 2.3),
+    };
+    height += grade / 10;
+    heading += 0.02 * math.sin(d / 90) * (1 + math.sin(d / 700));
+    lat += 10 * math.cos(heading) / 111320;
+    lng += 10 * math.sin(heading) / 75000;
+  }
+  return RouteProfile.fromStreams(
+    id: 'a42',
+    name: 'Kesselberg-Runde',
+    distance: distance,
+    altitude: altitude,
+    track: track,
+  );
 }

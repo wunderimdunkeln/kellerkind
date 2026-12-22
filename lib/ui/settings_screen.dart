@@ -5,6 +5,7 @@ import '../account/account_service.dart';
 import '../account/firebase_auth_client.dart';
 import '../app_state.dart';
 import '../ble/device_manager.dart';
+import '../export/speed_profile.dart';
 import '../export/strava/strava_client.dart';
 import '../theme/tokens.dart';
 import '../update/release_notes_view.dart';
@@ -429,6 +430,24 @@ class _TrainingSection extends StatelessWidget {
 
 // ------------------------------------------------------------------ Strava
 
+String _kmh(double v) => v.toStringAsFixed(1).replaceAll('.', ',');
+
+/// Woher Geschwindigkeit und Strecke der Aufzeichnung kommen.
+String speedSourceText(SpeedProfile p) {
+  if (p.isFitted) {
+    final cdA = p.cdA.toStringAsFixed(2).replaceAll('.', ',');
+    return 'Geschwindigkeit und Strecke einer Fahrt werden aus deiner '
+        'Leistung berechnet, so schnell wie du damit auf ebener Strecke '
+        'fährst. Errechnet aus ${p.ridesUsed} flachen Außenfahrten mit '
+        'Leistungsmesser in Strava (Luftwiderstand CdA $cdA m²).';
+  }
+  return 'Geschwindigkeit und Strecke einer Fahrt werden aus deiner '
+      'Leistung berechnet, so schnell wie auf ebener Strecke. Noch mit '
+      'Standardwerten (Rennrad, Oberlenker): Strava hat noch keine drei '
+      'flachen Außenfahrten mit Leistungsmesser geliefert. Der '
+      'Tagesvorschlag lädt sie beim Strava-Abgleich.';
+}
+
 class _StravaSection extends StatelessWidget {
   const _StravaSection({required this.app});
   final AppState app;
@@ -486,6 +505,17 @@ class _StravaSection extends StatelessWidget {
                         'hochladen.'
                   : 'Beim Verbinden öffnet sich Strava im Browser. Dort das '
                         'Hochladen von Aktivitäten erlauben.',
+            ),
+            ValueListenableBuilder(
+              valueListenable: app.speedProfile,
+              builder: (context, p, _) => _Row(
+                label: 'Geschwindigkeit',
+                value: '200 W ≈ ${_kmh(p.steadyKmh(200))} km/h',
+              ),
+            ),
+            ValueListenableBuilder(
+              valueListenable: app.speedProfile,
+              builder: (context, p, _) => _Hint(speedSourceText(p)),
             ),
             _Buttons([
               if (strava.isConnected)

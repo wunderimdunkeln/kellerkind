@@ -17,6 +17,7 @@ import '../../theme/tokens.dart';
 import '../../workouts/workout.dart';
 import '../library_screen.dart';
 import '../main_actions.dart';
+import '../routes/routes_screen.dart';
 import '../training/workout_profile.dart';
 import '../workout_detail_screen.dart';
 
@@ -147,6 +148,7 @@ class _CoachScreenState extends State<CoachScreen> {
       );
       _store.mergeActivities(raw.map(StravaActivity.fromApi), now);
       await _save();
+      await widget.app.refreshSpeedProfile();
     } on StravaException catch (e) {
       _stravaError = e.message;
     } on Object catch (e) {
@@ -191,6 +193,16 @@ class _CoachScreenState extends State<CoachScreen> {
                     context,
                     MaterialPageRoute<void>(
                       builder: (_) => LibraryScreen(app: widget.app),
+                    ),
+                  ),
+                ),
+                TextButton.icon(
+                  icon: const Icon(Icons.terrain),
+                  label: const Text('Strecken'),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => RoutesScreen(app: widget.app),
                     ),
                   ),
                 ),

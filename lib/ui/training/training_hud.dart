@@ -35,9 +35,13 @@ class TrainingHud extends StatefulWidget {
     this.center,
     this.onTileRects,
     this.autoHideControls = false,
+    this.tiles,
   });
 
   final TrainingHudData data;
+
+  /// Replaces some of the tiles, for rides that are no workout.
+  final Map<HudTile, Widget> Function(HudStyle style, double opacity)? tiles;
   final Widget? background;
 
   /// Opacity of the white panels, 0..1, when there is no [layout].
@@ -158,11 +162,12 @@ class _TrainingHudState extends State<TrainingHud> {
           CustomMultiChildLayout(
             delegate: _HudLayoutDelegate(layout),
             children: [
-              for (final MapEntry(:key, :value)
-                  in (minimal
-                          ? _minimalTiles(data, opacity)
-                          : _panelTiles(data, opacity))
-                      .entries)
+              for (final MapEntry(:key, :value) in {
+                ...minimal
+                    ? _minimalTiles(data, opacity)
+                    : _panelTiles(data, opacity),
+                ...?widget.tiles?.call(layout.style, opacity),
+              }.entries)
                 tile(key, value),
               if (widget.controls != null)
                 tile(
@@ -223,6 +228,7 @@ Map<HudTile, Widget> _panelTiles(TrainingHudData data, double opacity) => {
       height: _bandHeight,
       child: _MetricTile(
         label: 'Puls',
+        trace: const TraceKey.heartRate(),
         value: data.heartRate?.toString(),
         unit: 'bpm',
       ),
@@ -245,7 +251,12 @@ Map<HudTile, Widget> _panelTiles(TrainingHudData data, double opacity) => {
     padding: const EdgeInsets.fromLTRB(KkSpace.m, KkSpace.m, KkSpace.m, 0),
     child: SizedBox(
       height: _bandHeight - KkSpace.m,
-      child: WorkoutProfile(segments: data.segments, progress: data.progress),
+      child: WorkoutProfile(
+        segments: data.segments,
+        progress: data.progress,
+        trace: data.trace,
+        ftp: data.ftp,
+      ),
     ),
   ),
   HudTile.cue: AnimatedSwitcher(
@@ -271,21 +282,25 @@ Map<HudTile, Widget> _minimalTiles(TrainingHudData data, double opacity) {
     ),
     child: child,
   );
-  Widget number(String value, String unit, {Color? color, IconData? icon}) =>
-      Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 14, color: KkColors.inkMuted),
-            const SizedBox(width: KkSpace.xs),
-          ],
-          Text(value, style: KkType.metricM.copyWith(color: color)),
-          const SizedBox(width: 2),
-          Text(unit, style: KkType.unit),
-        ],
-      );
+  Widget number(
+    String value,
+    String unit, {
+    IconData? icon,
+    Color? iconColor,
+  }) => Row(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.baseline,
+    textBaseline: TextBaseline.alphabetic,
+    children: [
+      if (icon != null) ...[
+        Icon(icon, size: 14, color: iconColor ?? KkColors.inkMuted),
+        const SizedBox(width: KkSpace.xs),
+      ],
+      Text(value, style: KkType.metricM),
+      const SizedBox(width: 2),
+      Text(unit, style: KkType.unit),
+    ],
+  );
   return {
     HudTile.interval: pill(
       marker: zone.color,
@@ -339,7 +354,13 @@ Map<HudTile, Widget> _minimalTiles(TrainingHudData data, double opacity) {
       ),
     ),
     HudTile.heartRate: pill(
-      number(data.heartRate?.toString() ?? '–', 'bpm', icon: Icons.favorite),
+      number(
+        data.heartRate?.toString() ?? '–',
+        'bpm',
+        icon: Icons.favorite,
+        // Same colour as the heart rate line in the profile strip.
+        iconColor: KkColors.heartRateTrace,
+      ),
     ),
     HudTile.cadence: pill(
       number(
@@ -357,6 +378,8 @@ Map<HudTile, Widget> _minimalTiles(TrainingHudData data, double opacity) {
           segments: data.segments,
           progress: data.progress,
           showFtpLine: false,
+          trace: data.trace,
+          ftp: data.ftp,
         ),
       ),
     ),
@@ -386,9 +409,11 @@ Map<HudTile, Widget> _minimalTiles(TrainingHudData data, double opacity) {
 
 /// Height of the flat profile strip in [HudStyle.minimal].
 const double _stripHeight = 32;
+const double hudStripHeight = _stripHeight;
 
 /// Inner height of the bottom-row tiles (without their border).
 const double _bandHeight = 118;
+const double hudBandHeight = _bandHeight;
 
 /// Puts the tiles at their saved places, or the default ones, keeps them on
 /// screen and records where they ended up in [HudLayout.rects].
@@ -815,7 +840,7 @@ class _PowerTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const _Label('Leistung'),
+                  const _TraceLabel('Leistung', TraceKey.power()),
                   _FitRow(
                     children: [
                       Text(
@@ -854,10 +879,14 @@ class _MetricTile extends StatelessWidget {
     required this.label,
     required this.value,
     required this.unit,
+    this.trace,
   });
   final String label;
   final String? value;
   final String unit;
+
+  /// Key of this value's line in the profile.
+  final Widget? trace;
 
   @override
   Widget build(BuildContext context) {
@@ -874,7 +903,7 @@ class _MetricTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _Label(label),
+            trace == null ? _Label(label) : _TraceLabel(label, trace!),
             _FitRow(
               children: [
                 Text(value ?? '–', style: KkType.metricL),
@@ -887,6 +916,22 @@ class _MetricTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A label with the key of its line in the workout profile.
+class _TraceLabel extends StatelessWidget {
+  const _TraceLabel(this.text, this.traceKey);
+  final String text;
+  final Widget traceKey;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      _Label(text),
+      const SizedBox(width: KkSpace.s),
+      traceKey,
+    ],
+  );
 }
 
 /// Coach text. Orange marker on the left edge so it reads as "new

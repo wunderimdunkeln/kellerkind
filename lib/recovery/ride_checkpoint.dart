@@ -18,6 +18,7 @@ import '../export/fit_encoder.dart';
 import '../export/ride_recording.dart';
 import '../player/trainer_target.dart';
 import '../player/workout_player.dart';
+import '../routes/route_checkpoint.dart';
 import '../workouts/workout.dart';
 
 /// A running ride, frozen for recovery.
@@ -158,36 +159,53 @@ class RideStore {
   final Directory dir;
 
   File get _checkpoint => File('${dir.path}/inprogress.json');
+  File get _routeCheckpoint => File('${dir.path}/inprogress-route.json');
 
   /// Writes to a temporary file first, so a crash mid-write leaves the
   /// previous checkpoint intact.
-  Future<void> saveCheckpoint(RideCheckpoint c) async {
+  Future<void> saveCheckpoint(RideCheckpoint c) =>
+      _save(_checkpoint, c.toJson());
+
+  Future<void> saveRouteCheckpoint(RouteCheckpoint c) =>
+      _save(_routeCheckpoint, c.toJson());
+
+  Future<void> _save(File f, Map<String, dynamic> json) async {
     await dir.create(recursive: true);
-    final tmp = File('${_checkpoint.path}.tmp');
-    await tmp.writeAsString(jsonEncode(c.toJson()), flush: true);
-    await tmp.rename(_checkpoint.path);
+    final tmp = File('${f.path}.tmp');
+    await tmp.writeAsString(jsonEncode(json), flush: true);
+    await tmp.rename(f.path);
   }
 
   /// The checkpoint of an interrupted ride, or null. An unreadable file is
   /// kept as `inprogress.broken.json` and reported as none.
-  Future<RideCheckpoint?> loadCheckpoint() async {
-    final f = _checkpoint;
+  Future<RideCheckpoint?> loadCheckpoint() =>
+      _load(_checkpoint, RideCheckpoint.fromJson);
+
+  /// The same for an interrupted ride on a route.
+  Future<RouteCheckpoint?> loadRouteCheckpoint() =>
+      _load(_routeCheckpoint, RouteCheckpoint.fromJson);
+
+  Future<T?> _load<T>(File f, T Function(Map<String, dynamic>) parse) async {
     if (!await f.exists()) return null;
     try {
       final j = jsonDecode(await f.readAsString()) as Map<String, dynamic>;
-      return RideCheckpoint.fromJson(j);
+      return parse(j);
     } catch (e) {
       debugPrint('Checkpoint unlesbar: $e');
       try {
-        await f.rename('${dir.path}/inprogress.broken.json');
+        await f.rename(f.path.replaceFirst(RegExp(r'\.json$'), '.broken.json'));
       } catch (_) {}
       return null;
     }
   }
 
-  Future<void> clearCheckpoint() async {
+  Future<void> clearCheckpoint() => _clear(_checkpoint);
+
+  Future<void> clearRouteCheckpoint() => _clear(_routeCheckpoint);
+
+  Future<void> _clear(File f) async {
     try {
-      await _checkpoint.delete();
+      await f.delete();
     } on PathNotFoundException {
       // Nothing to delete.
     }

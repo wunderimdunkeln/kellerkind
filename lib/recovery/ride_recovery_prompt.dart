@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../ui/ride_screen.dart';
+import '../ui/routes/route_ride_screen.dart';
 import '../theme/tokens.dart';
-import 'ride_checkpoint.dart';
 
 /// Rides shorter than this are dropped without asking.
 const minRecoverableSec = 60;
@@ -33,39 +33,68 @@ class _RideRecoveryPromptState extends State<RideRecoveryPrompt> {
     final store = widget.app.rides;
     if (store == null) return;
     final c = await store.loadCheckpoint();
-    if (c == null || !mounted) return;
-    if (c.riddenSec < minRecoverableSec) {
-      await store.clearCheckpoint();
-      return;
+    if (c != null) {
+      await _offer(
+        name: c.workout.name,
+        savedAt: c.savedAt,
+        riddenSec: c.riddenSec,
+        clear: store.clearCheckpoint,
+        screen: (saveOnly) => RideScreen(
+          app: widget.app,
+          workout: c.workout,
+          ftp: c.ftp,
+          resume: c,
+          saveOnly: saveOnly,
+        ),
+      );
     }
-    final choice = await _ask(c);
+    final r = await store.loadRouteCheckpoint();
+    if (r != null) {
+      await _offer(
+        name: r.route.name,
+        savedAt: r.savedAt,
+        riddenSec: r.samples.length,
+        clear: store.clearRouteCheckpoint,
+        screen: (saveOnly) => RouteRideScreen(
+          app: widget.app,
+          route: r.route,
+          resume: r,
+          saveOnly: saveOnly,
+        ),
+      );
+    }
+  }
+
+  Future<void> _offer({
+    required String name,
+    required DateTime savedAt,
+    required int riddenSec,
+    required Future<void> Function() clear,
+    required Widget Function(bool saveOnly) screen,
+  }) async {
+    if (!mounted) return;
+    if (riddenSec < minRecoverableSec) return clear();
+    final choice = await _ask(name, savedAt, riddenSec);
     if (!mounted) return;
     switch (choice) {
       case _Choice.resume || _Choice.save:
         await Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => RideScreen(
-              app: widget.app,
-              workout: c.workout,
-              ftp: c.ftp,
-              resume: c,
-              saveOnly: choice == _Choice.save,
-            ),
+            builder: (_) => screen(choice == _Choice.save),
           ),
         );
       case _Choice.discard:
-        await store.clearCheckpoint();
+        await clear();
       case null:
         break;
     }
   }
 
-  Future<_Choice?> _ask(RideCheckpoint c) async {
-    final t = c.savedAt;
+  Future<_Choice?> _ask(String name, DateTime t, int riddenSec) async {
     String two(int x) => x.toString().padLeft(2, '0');
     final when =
         '${two(t.day)}.${two(t.month)}. um ${two(t.hour)}:${two(t.minute)} Uhr';
-    final ridden = formatClock(Duration(seconds: c.riddenSec));
+    final ridden = formatClock(Duration(seconds: riddenSec));
     while (true) {
       if (!mounted) return null;
       final choice = await showDialog<_Choice>(
@@ -74,7 +103,7 @@ class _RideRecoveryPromptState extends State<RideRecoveryPrompt> {
         builder: (context) => AlertDialog(
           title: const Text('Unterbrochene Fahrt gefunden'),
           content: Text(
-            '„${c.workout.name}“ wurde am $when nach $ridden Fahrzeit '
+            '„$name“ wurde am $when nach $ridden Fahrzeit '
             'unterbrochen. Du kannst an dieser Stelle weiterfahren oder die '
             'Fahrt so speichern, wie sie ist.',
           ),

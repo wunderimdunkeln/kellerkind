@@ -5,7 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import 'account/account_service.dart';
 import 'account/rider_profile.dart';
 import 'ble/device_manager.dart';
+import 'builder/custom_workouts.dart';
+import 'coach/coach_store.dart';
 import 'coach/history.dart';
+import 'coach/speed_from_strava.dart';
+import 'export/speed_profile.dart';
 import 'export/strava/secure_token_store.dart';
 import 'export/strava/strava_client.dart';
 import 'export/strava/strava_config.dart';
@@ -14,6 +18,7 @@ import 'export/strava_exporter.dart';
 import 'overlay/overlay_window.dart';
 import 'recovery/close_guard.dart';
 import 'recovery/ride_checkpoint.dart';
+import 'routes/route_store.dart';
 import 'settings/app_settings.dart';
 import 'update/update_controller.dart';
 import 'workouts/workout_library.dart';
@@ -44,6 +49,11 @@ class AppState {
        rides = dataDir == null
            ? null
            : RideStore(Directory('${dataDir.path}/rides')),
+       customWorkouts = CustomWorkouts(
+         file: dataDir == null
+             ? null
+             : File('${dataDir.path}/custom_workouts.json'),
+       ),
        strava =
            strava ??
            StravaExporter(
@@ -110,12 +120,21 @@ class AppState {
 
   /// Strava connection of the local profile.
   final StravaExporter strava;
+
+  /// Strava routes opened in the last days, for riding them indoors.
+  late final RouteStore routes = RouteStore(
+    dataDir == null ? null : Directory('${dataDir!.path}/routes'),
+  );
   final AssetBundle? _bundle;
 
   /// Loaded on first use, i.e. once the first screen builds. Loading in the
   /// constructor ran before the Flutter binding existed in release builds
   /// ("Null check operator used on a null value").
   late final Future<WorkoutLibrary> library = WorkoutLibrary.load(_bundle);
+
+  /// Workouts built by the rider, kept on this computer. Not part of
+  /// [library], so the coach neither suggests nor calibrates with them.
+  final CustomWorkouts customWorkouts;
 
   /// Functional Threshold Power in watts. Saved locally and, when signed
   /// in, in the shared mybrevet account.
@@ -132,9 +151,31 @@ class AppState {
   /// Login with the mybrevet account and profile sync.
   late final AccountService account;
 
+  /// Speed on a flat road per watt, fitted from the Strava rides (see
+  /// `coach/speed_from_strava.dart`). Standard values until loaded.
+  final ValueNotifier<SpeedProfile> speedProfile = ValueNotifier(
+    SpeedProfile.standard(),
+  );
+
   /// Loads what is saved on disk. Call once before the first frame.
   Future<void> loadLocal() async {
     await settings.load();
+    await customWorkouts.load();
     await strava.refresh();
+    await refreshSpeedProfile();
+    weightKg.addListener(refreshSpeedProfile);
+  }
+
+  /// Recomputes [speedProfile] from the Strava rides cached in coach.json
+  /// (the coach screen keeps them up to date) and the body weight.
+  Future<void> refreshSpeedProfile() async {
+    final dir = dataDir;
+    final store = dir == null
+        ? CoachStore()
+        : await CoachStore.load(File('${dir.path}/coach.json'));
+    speedProfile.value = speedProfileFromStrava(
+      store.activities,
+      riderKg: weightKg.value,
+    );
   }
 }

@@ -286,6 +286,106 @@ class StravaClient {
     return all;
   }
 
+  /// One page of activity summaries, newest first.
+  Future<List<Map<String, dynamic>>> latestActivities({
+    int page = 1,
+    int perPage = 50,
+  }) async => _maps(
+    await _read(
+      '/api/v3/athlete/activities',
+      query: {'page': '$page', 'per_page': '$perPage'},
+      denied: _noActivityAccess,
+    ),
+  );
+
+  // ----------------------------------------------------- Routes and streams
+
+  static const _noActivityAccess =
+      'Kellerkind darf deine Strava-Aktivitäten noch nicht lesen. '
+      'Bitte Strava trennen und neu verbinden, dabei das Lesen erlauben.';
+  static const _noRouteAccess =
+      'Kellerkind darf deine Strava-Routen noch nicht lesen. '
+      'Bitte Strava trennen und neu verbinden, dabei das Lesen erlauben.';
+
+  /// One page of the routes the rider saved on Strava. Private ones only
+  /// come with [StravaConfig.routeScope].
+  Future<List<Map<String, dynamic>>> savedRoutes({
+    int page = 1,
+    int perPage = 50,
+  }) async {
+    var athlete = (await validToken())?.athleteId;
+    if (athlete == null) {
+      final me = await _read('/api/v3/athlete', denied: _noRouteAccess);
+      athlete = ((me as Map)['id'] as num).toInt();
+    }
+    return _maps(
+      await _read(
+        '/api/v3/athletes/$athlete/routes',
+        query: {'page': '$page', 'per_page': '$perPage'},
+        denied: _noRouteAccess,
+      ),
+    );
+  }
+
+  /// Distance, elevation and track of an activity, by stream type.
+  /// Types the activity does not have are missing.
+  Future<Map<String, List<dynamic>>> activityStreams(String id) async =>
+      _streams(
+        await _read(
+          '/api/v3/activities/$id/streams',
+          query: {'keys': 'distance,altitude,latlng', 'key_by_type': 'true'},
+          denied: _noActivityAccess,
+        ),
+      );
+
+  /// The same for a saved route.
+  Future<Map<String, List<dynamic>>> routeStreams(String id) async => _streams(
+    await _read('/api/v3/routes/$id/streams', denied: _noRouteAccess),
+  );
+
+  static List<Map<String, dynamic>> _maps(Object? json) =>
+      (json as List).cast<Map<String, dynamic>>();
+
+  /// Strava answers either with an object keyed by type or, for routes,
+  /// with a list of streams that each name their type.
+  static Map<String, List<dynamic>> _streams(Object? json) => {
+    if (json is Map)
+      for (final MapEntry(:key, :value) in json.entries)
+        if (value is Map && value['data'] is List)
+          '$key': value['data'] as List,
+    if (json is List)
+      for (final s in json)
+        if (s is Map && s['data'] is List) '${s['type']}': s['data'] as List,
+  };
+
+  /// GET [path] as the connected athlete. [denied] is the message when the
+  /// connection lacks the permission.
+  Future<Object?> _read(
+    String path, {
+    Map<String, String>? query,
+    required String denied,
+  }) async {
+    final token = await validToken();
+    if (token == null) {
+      throw const StravaException('Nicht mit Strava verbunden.');
+    }
+    final res = await _http.get(
+      _base.replace(path: path, queryParameters: query),
+      headers: {'Authorization': 'Bearer ${token.accessToken}'},
+    );
+    if (res.statusCode == 401 || res.statusCode == 403) {
+      throw StravaException(denied, statusCode: res.statusCode);
+    }
+    if (res.statusCode == 404) {
+      throw StravaException(
+        'Strava hat dazu keine Streckendaten.',
+        statusCode: res.statusCode,
+      );
+    }
+    _check(res);
+    return jsonDecode(res.body);
+  }
+
   // --------------------------------------------------------------- Upload
 
   /// Uploads a FIT file and waits until Strava has created the activity.

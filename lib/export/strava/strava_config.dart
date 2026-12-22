@@ -33,6 +33,10 @@ class StravaConfig {
   /// to "only me". Optional: uploads work without it.
   static const readScope = 'activity:read_all';
 
+  /// Needed to read the rider's private saved routes. Optional: without it
+  /// Strava only lists the public ones.
+  static const routeScope = 'read_all';
+
   /// What the app asks for when connecting.
-  static const requestedScopes = '$scope,$readScope';
+  static const requestedScopes = '$scope,$readScope,$routeScope';
 }

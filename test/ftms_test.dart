@@ -53,6 +53,18 @@ void main() {
       expect(FtmsCommands.setTargetPower(-10), [0x05, 0x00, 0x00]);
     });
 
+    test('road simulation: grade in 0.01 %, also downhill', () {
+      expect(
+        FtmsCommands.simulation(gradePercent: 6.5, crr: 0.005, windKgM: 0.216),
+        [0x11, 0, 0, 0x8A, 0x02, 50, 22],
+      );
+      expect(
+        FtmsCommands.simulation(gradePercent: -5, crr: 0.005, windKgM: 0.2),
+        [0x11, 0, 0, 0x0C, 0xFE, 50, 20],
+      );
+      expect(FtmsCommands.flatRoad(), [0x11, 0, 0, 0, 0, 40, 51]);
+    });
+
     test('control and start op codes', () {
       expect(FtmsCommands.requestControl(), [0x00]);
       expect(FtmsCommands.startOrResume(), [0x07]);

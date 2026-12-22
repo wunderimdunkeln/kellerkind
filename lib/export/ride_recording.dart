@@ -7,6 +7,8 @@ library;
 
 import 'dart:math' as math;
 
+import 'speed_profile.dart';
+
 /// One data point, normally taken once per second.
 class RideSample {
   const RideSample({
@@ -15,6 +17,7 @@ class RideSample {
     this.cadenceRpm,
     this.speedKmh,
     this.heartRateBpm,
+    this.altitudeMeters,
     required this.distanceMeters,
   });
 
@@ -23,6 +26,9 @@ class RideSample {
   final double? cadenceRpm;
   final double? speedKmh;
   final int? heartRateBpm;
+
+  /// Only when riding a route.
+  final double? altitudeMeters;
 
   /// Cumulative distance since the start of the ride.
   final double distanceMeters;
@@ -182,6 +188,13 @@ class RideRecorder {
   RideRecorder({DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
 
   final DateTime Function() _clock;
+
+  /// When set, speed and distance come from the power through this
+  /// profile ("as fast as on a flat road") instead of the trainer's own
+  /// speed value, which depends on its brand-specific virtual gearing.
+  SpeedProfile? speedProfile;
+  double _virtualSpeedMs = 0;
+
   final List<RideSample> _samples = [];
   final List<RidePause> _pauses = [];
   DateTime? _start;
@@ -208,24 +221,39 @@ class RideRecorder {
     _pauses.add(RidePause(p, _clock()));
     _pausedAt = null;
     _lastSampleTime = null; // no distance across the pause
+    _virtualSpeedMs = 0; // standing start after a pause
   }
 
   /// Records the current sensor values. Ignored while paused or not started.
   ///
   /// Distance is integrated from [speedKmh] over the time since the last
-  /// sample (capped at 5 s so a stalled stream does not invent distance).
+  /// sample (capped at 5 s so a stalled stream does not invent distance),
+  /// unless the caller knows it: [distanceMeters] since the start.
   void addSample({
     int? powerWatts,
     double? cadenceRpm,
     double? speedKmh,
     int? heartRateBpm,
+    double? distanceMeters,
+    double? altitudeMeters,
   }) {
     if (!isRecording) return;
     final now = _clock();
     final last = _lastSampleTime;
-    if (last != null && speedKmh != null) {
-      final dt = now.difference(last).inMilliseconds / 1000.0;
-      _distance += speedKmh / 3.6 * dt.clamp(0, 5);
+    final dt = last == null
+        ? null
+        : (now.difference(last).inMilliseconds / 1000.0).clamp(0.0, 5.0);
+    final profile = speedProfile;
+    if (distanceMeters != null) {
+      _distance = distanceMeters;
+    } else if (profile != null) {
+      // Average of start and end speed over the step for the distance.
+      final before = _virtualSpeedMs;
+      _virtualSpeedMs = profile.step(before, powerWatts ?? 0, dt ?? 1);
+      if (dt != null) _distance += (before + _virtualSpeedMs) / 2 * dt;
+      speedKmh = _virtualSpeedMs * 3.6;
+    } else if (dt != null && speedKmh != null) {
+      _distance += speedKmh / 3.6 * dt;
     }
     _lastSampleTime = now;
     _samples.add(
@@ -235,6 +263,7 @@ class RideRecorder {
         cadenceRpm: cadenceRpm,
         speedKmh: speedKmh,
         heartRateBpm: heartRateBpm,
+        altitudeMeters: altitudeMeters,
         distanceMeters: _distance,
       ),
     );
@@ -242,7 +271,8 @@ class RideRecorder {
 
   /// Everything recorded so far, as JSON, for the crash checkpoint
   /// (see `lib/recovery/`). Samples are compact arrays:
-  /// [epoch ms, power, cadence, speed, heart rate, distance].
+  /// [epoch ms, power, cadence, speed, heart rate, distance],
+  /// plus the altitude when riding a route.
   Map<String, dynamic> toJson() => {
     'start': _start?.millisecondsSinceEpoch,
     'pausedAt': _pausedAt?.millisecondsSinceEpoch,
@@ -260,6 +290,7 @@ class RideRecorder {
           s.speedKmh,
           s.heartRateBpm,
           s.distanceMeters,
+          ?s.altitudeMeters,
         ],
     ],
   };
@@ -291,6 +322,7 @@ class RideRecorder {
           speedKmh: (l[3] as num?)?.toDouble(),
           heartRateBpm: (l[4] as num?)?.toInt(),
           distanceMeters: (l[5] as num).toDouble(),
+          altitudeMeters: l.length > 6 ? (l[6] as num).toDouble() : null,
         ),
       );
     }

@@ -4,13 +4,18 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kellerkind/app_state.dart';
 import 'package:kellerkind/export/ride_recording.dart';
+import 'package:kellerkind/export/speed_profile.dart';
 import 'package:kellerkind/player/trainer_target.dart';
 import 'package:kellerkind/player/workout_player.dart';
 import 'package:kellerkind/recovery/close_guard.dart';
 import 'package:kellerkind/recovery/ride_checkpoint.dart';
 import 'package:kellerkind/recovery/ride_recovery_prompt.dart';
+import 'package:kellerkind/routes/route_checkpoint.dart';
+import 'package:kellerkind/routes/route_player.dart';
 import 'package:kellerkind/workouts/workout.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'routes/route_fixtures.dart';
 
 class FakeTrainer implements TrainerTarget {
   @override
@@ -243,5 +248,38 @@ void main() {
     expect(left.where((f) => f.endsWith('inprogress.json')), isEmpty);
     // Close guard: active on the ride screen, nothing to ask once finished.
     expect(await guard.onClose!(), isTrue);
+  });
+
+  testWidgets('an interrupted route ride is offered and continues', (
+    tester,
+  ) async {
+    final app = (await tester.runAsync(() async {
+      final a = AppState(dataDir: tmp);
+      final player = RoutePlayer(
+        route: hillRoute(),
+        ftp: 250,
+        trainer: a.devices,
+        readMetrics: metrics,
+        physics: SpeedProfile.standard(),
+      )..start();
+      for (var i = 0; i < 100; i++) {
+        player.advance(const Duration(seconds: 1));
+      }
+      await a.rides!.saveRouteCheckpoint(RouteCheckpoint.of(player));
+      player.dispose();
+      return a;
+    }))!;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: RideRecoveryPrompt(app: app, child: const SizedBox()),
+      ),
+    );
+    await settle(tester);
+    expect(find.textContaining('Hausrunde über den Berg'), findsOneWidget);
+    await tester.tap(find.text('Weiterfahren'));
+    await settle(tester);
+    expect(find.textContaining('Unterbrochen bei'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await settle(tester);
   });
 }
