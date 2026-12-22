@@ -21,7 +21,7 @@ Die Mitte des Bildschirms bleibt frei, damit ein Video hinter der App sichtbar i
 | --- | --- |
 | oben links | aktuelles Intervall, Zone, Countdown, was danach kommt |
 | oben rechts | Workout-Name, gefahrene und verbleibende Zeit, Fortschrittsbalken, Pause-Marke |
-| unten, volle Breite | Leistung mit Zielwert, Puls, Trittfrequenz, Workout-Profil mit Positionsmarke |
+| unten, volle Breite | Leistung mit Zielwert, Puls, Trittfrequenz, Workout-Profil mit Positionsmarke und Live-Kurven |
 | unten links, über dem Band | Coach-Hinweis, nur solange einer aktiv ist (oranger Randstreifen) |
 
 Die Panels sind weiß mit einstellbarer Deckkraft (`panelOpacity`, Standard 0,92), damit das Video durchscheinen kann. Ein Test prüft, dass bei 1280×720 und 1920×1080 kein Panel in die mittleren 40 % × 30 % des Bildes ragt.
@@ -42,7 +42,9 @@ Die Panels sind weiß mit einstellbarer Deckkraft (`panelOpacity`, Standard 0,92
 | Z6 | Anaerob | 121 % | Rot |
 | Z7 | Neuromuskulär | 151 % | Violett |
 
-Jede Zone hat eine volle Farbe (Balken, Marker, gefahrener Teil des Profils) und eine helle Tönung (große Flächen, noch kommender Teil des Profils).
+Jede Zone hat eine volle Farbe (Balken, Marker, noch kommender Teil des Profils) und eine helle Tönung (gefahrener Teil des Profils).
+
+Im Workout-Profil ist Kommendes vollfarbig und Gefahrenes nur leicht in seiner Zone getönt. Rampen wechseln die Farbe genau dort, wo sie eine Zonengrenze überschreiten. Darüber liegen während der Fahrt die gemessenen Werte als Linien: Leistung in der Farbe ihrer Zone mit dunkler Kontur (`KkColors.powerTrace`, gleicher Maßstab wie die Blöcke, also direkt mit dem Plan vergleichbar), Puls in Pink (`KkColors.heartRateTrace`, fester Maßstab 40 bis 200 bpm über die volle Höhe). Der kleine Strich neben „Leistung“ und „Puls“ ist die Legende.
 
 ![Komponenten](mockups/komponenten.png)
 

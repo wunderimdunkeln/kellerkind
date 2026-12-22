@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/kellerkind_theme.dart';
@@ -22,13 +24,13 @@ const sampleSegments = [
   HudSegment(Duration(minutes: 6), 0.65, 0.40),
 ];
 
-const sampleHudData = TrainingHudData(
+final sampleHudData = TrainingHudData(
   workoutName: 'Schwelle 3×5',
   ftp: 250,
   segments: sampleSegments,
-  elapsed: Duration(minutes: 20, seconds: 42),
+  elapsed: const Duration(minutes: 20, seconds: 42),
   intervalName: 'Schwelle 2 von 3',
-  intervalRemaining: Duration(minutes: 3, seconds: 18),
+  intervalRemaining: const Duration(minutes: 3, seconds: 18),
   targetPower: 238,
   nextIntervalName: 'Locker rollen',
   nextTargetPower: 138,
@@ -38,7 +40,33 @@ const sampleHudData = TrainingHudData(
   cue:
       'Halbzeit im zweiten Block. Schultern locker lassen und ruhig durch '
       'die Nase atmen – die Beine machen die Arbeit.',
+  trace: sampleTrace(250, const Duration(minutes: 20, seconds: 42)),
 );
+
+/// Made-up measurements for [sampleSegments]: power wobbles around the plan,
+/// heart rate follows it with a delay.
+List<HudSample> sampleTrace(int ftp, Duration ridden) {
+  final out = <HudSample>[];
+  var hr = 95.0;
+  var t = 0;
+  for (final s in sampleSegments) {
+    final len = s.duration.inSeconds;
+    for (var i = 0; i < len; i++, t++) {
+      if (t >= ridden.inSeconds) return out;
+      final plan = s.start + (s.end - s.start) * i / len;
+      final wobble = 0.03 * math.sin(t / 3) + 0.03 * math.sin(t / 7.3);
+      hr += (85 + 80 * plan - hr) / 45;
+      out.add(
+        HudSample(
+          t,
+          power: ((plan + wobble) * ftp).round(),
+          heartRate: hr.round(),
+        ),
+      );
+    }
+  }
+  return out;
+}
 
 /// Shows the design system: the training overlay over a stand-in video, and
 /// a sheet of the basic components. Reachable from the devices screen.
@@ -65,11 +93,11 @@ class DesignPreviewScreen extends StatelessWidget {
             ],
           ),
         ),
-        body: const TabBarView(
+        body: TabBarView(
           physics: NeverScrollableScrollPhysics(),
           children: [
-            TrainingHud(data: sampleHudData, background: VideoStandIn()),
-            ComponentSheet(),
+            TrainingHud(data: sampleHudData, background: const VideoStandIn()),
+            const ComponentSheet(),
           ],
         ),
       ),

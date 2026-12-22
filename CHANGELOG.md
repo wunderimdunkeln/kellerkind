@@ -20,6 +20,18 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
   sie weg, damit dein Video zu sehen ist. Der Coach kündigt Anstiege und
   Kuppen an. Mit ↑/↓ stellst du ein, wie viel der Steigung der Trainer
   nachbildet. Für private Routen Strava einmal trennen und neu verbinden.
+- Live-Kurven im Trainingsverlauf: Deine gemessene Leistung und dein Puls
+  laufen während der Fahrt als Linien mit, in der Kachel-Ansicht, in der
+  Ansicht Minimal und im kleinen Overlay-Fenster. Die Leistung lässt sich
+  direkt mit den geplanten Blöcken vergleichen und hat immer die Farbe der
+  Zone, in der du gerade fährst.
+
+### Verbessert
+- Farben im Trainingsverlauf umgedreht: Was noch kommt, ist vollfarbig, was
+  du schon gefahren bist, nur noch leicht in seiner Zone eingefärbt. Auch die Vorschau in Bibliothek und
+  Tagesvorschlag ist jetzt vollfarbig.
+- Rampen im Trainingsverlauf wechseln die Farbe genau dort, wo sie in eine
+  andere Leistungszone übergehen.
 
 ## 1.0.24 – 19.12.2026
 

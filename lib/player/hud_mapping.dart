@@ -62,5 +62,9 @@ TrainingHudData hudDataOf(
               'die Leistung sanft auf ${p.targetWatts ?? 0} W.'
         : p.cueText,
     paused: p.state == PlayerState.paused,
+    trace: [
+      for (final s in p.samples)
+        HudSample(s.t, power: s.power, heartRate: s.heartRate),
+    ],
   );
 }

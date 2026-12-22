@@ -28,6 +28,11 @@ abstract final class KkColors {
   static const accent = Color(0xFFFF5A1F);
   static const onAccent = Color(0xFFFFFFFF);
 
+  /// Lines of the measured values on top of the workout profile. Power is
+  /// drawn in zone colours, [powerTrace] is its outline.
+  static const powerTrace = ink;
+  static const heartRateTrace = Color(0xFFD81B60);
+
   static const success = Color(0xFF1E9E5A);
   static const warning = Color(0xFFE0A100);
   static const danger = Color(0xFFD7262E);

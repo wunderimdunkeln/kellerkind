@@ -14,6 +14,16 @@ class HudSegment {
   final double end;
 }
 
+/// Measured values at second [t] of the workout; null while no sensor
+/// delivered them.
+class HudSample {
+  const HudSample(this.t, {this.power, this.heartRate});
+
+  final int t;
+  final int? power;
+  final int? heartRate;
+}
+
 class TrainingHudData {
   const TrainingHudData({
     required this.workoutName,
@@ -30,6 +40,7 @@ class TrainingHudData {
     this.cadence,
     this.cue,
     this.paused = false,
+    this.trace = const [],
   });
 
   final String workoutName;
@@ -57,6 +68,9 @@ class TrainingHudData {
   final String? cue;
 
   final bool paused;
+
+  /// What was ridden so far, ordered by time. Skipped parts are missing.
+  final List<HudSample> trace;
 
   Duration get total =>
       segments.fold(Duration.zero, (sum, s) => sum + s.duration);
