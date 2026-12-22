@@ -60,6 +60,11 @@ class SceneBuilding {
   /// The same corners on the map. The house is a true box there, also in a
   /// bend.
   final List<MapPoint> places;
+
+  /// Elevation of the ground along each wall, evenly spaced from its corner to
+  /// the next one, and the state of the surroundings it was measured in.
+  List<List<double>>? _feet;
+  int _feetState = -1;
   final double _reach;
 
   /// Where the building begins.
@@ -183,10 +188,88 @@ class RouteScenery {
   }
 
   /// How much higher the invented land is [lateral] metres beside the road.
-  double inventedRise(double meters, int side, double lateral) =>
-      math.max(0, lateral - EnvironmentSection.verge) *
-      0.11 *
-      wave(meters / 170, 30 + side);
+  /// Straight between the points of the route, like all of the ground, so it
+  /// can be drawn exactly.
+  double inventedRise(double meters, int side, double lateral) {
+    final x = meters / route.stepM, i = x.floor();
+    double at(int point) => wave(point * route.stepM / 170, 30 + side);
+    final a = at(i);
+    return math.max(0, lateral - EnvironmentSection.verge) *
+        0.11 *
+        (a + (at(i + 1) - a) * (x - i));
+  }
+
+  /// The middle between the two points of the route around [meters]. What the
+  /// ground looks like is decided there for the whole piece in between, however
+  /// finely it is cut for drawing.
+  double middleOf(double meters) =>
+      ((meters / route.stepM).floor() + 0.5) * route.stepM;
+
+  /// Elevation of the ground as it is drawn.
+  double surfaceAt(double meters, double lateral) =>
+      route.elevationAt(meters) +
+      (sectionAt(meters) == null
+          ? inventedRise(meters, lateral < 0 ? -1 : 1, lateral.abs())
+          : groundAt(meters, lateral));
+
+  /// Elevation of the ground along the walls of [b]. They stand right on it:
+  /// if they went on below, the ground would seem to slip away under them.
+  List<List<double>> feetOf(SceneBuilding b) {
+    final state = environment?.loadedCount ?? 0;
+    if (b._feet case final known? when b._feetState == state) return known;
+    b._feetState = state;
+    return b._feet = [
+      for (var i = 0; i < 4; i++)
+        () {
+          final j = (i + 1) % 4;
+          final (n0, e0) = b.places[i];
+          final (n1, e1) = b.places[j];
+          final a0 = b.corners[i].$1, a1 = b.corners[j].$1;
+          final length = (i.isEven ? b.data.halfWidth : b.data.halfLength) * 2;
+          final parts = (length / 2).ceil().clamp(1, 24);
+          return [
+            for (var k = 0; k <= parts; k++)
+              () {
+                final t = k / parts;
+                final p = (n0 + (n1 - n0) * t, e0 + (e1 - e0) * t);
+                // In a bend the first guess can be some way off.
+                var at = a0 + (a1 - a0) * t;
+                var lateral = 0.0;
+                for (var q = 0; q < 3; q++) {
+                  (at, lateral) = plan.besideAt(p, at);
+                }
+                return surfaceAt(at, lateral);
+              }(),
+          ];
+        }(),
+    ];
+  }
+
+  final Map<int, SceneBuilding?> _inventedHouses = {};
+
+  /// House number [n] of the invented landscape, with its front [lateral]
+  /// metres beside the road. There is none where it would reach over to the
+  /// ground of another part of the road, as in a hairpin.
+  SceneBuilding? inventedHouse(int n, double at, double lateral, double size) {
+    if (_inventedHouses.length > 500) _inventedHouses.clear();
+    return _inventedHouses.putIfAbsent(n, () {
+      final look = random(n ~/ 2, 80);
+      final halfLength = 3.75 + size * 1.5, halfWidth = 3.25 + look * 1.25;
+      final house = SceneBuilding(
+        EnvironmentBuilding(
+          at: at + halfLength,
+          lateral: lateral + (lateral < 0 ? -halfWidth : halfWidth),
+          halfLength: halfLength,
+          halfWidth: halfWidth,
+          height: 5 + size * 3,
+          angle: 0,
+        ),
+        look,
+        plan,
+      );
+      return house.corners.every((c) => isOwnSide(c.$1, c.$2)) ? house : null;
+    });
+  }
 
   // ---- The real surroundings ----
 
@@ -218,7 +301,7 @@ class RouteScenery {
   }
 
   int _pointAt(double meters) =>
-      (meters / route.stepM).round().clamp(0, _heading.length - 1);
+      (meters / route.stepM + 1e-6).floor().clamp(0, _heading.length - 1);
 
   /// The land in all strips of one side, or null where it is unknown.
   Land landAt(SceneSection s, double meters, int side, int strip) {
@@ -387,8 +470,10 @@ class RouteScenery {
   }
 
   /// Whether no other part of the road comes closer to this place, as in a
-  /// hairpin.
+  /// hairpin, and none is just as close, as in the middle of a bend: the ground
+  /// there comes to a point and has no clear height to stand on.
   bool isOwnSide(double at, double lateral) {
+    if (plan.spreadAt(at, lateral) < 0.35) return false;
     final (n, e) = plan.placeAt(at, lateral);
     final closest = lateral.abs() - 1;
     for (var s = at - _loopM; s < at + _loopM; s += 8) {

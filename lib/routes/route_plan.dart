@@ -116,15 +116,29 @@ class RoutePlan {
     return (n - de * lateral, e + dn * lateral);
   }
 
+  /// Metres on the ground [lateral] beside the road for each metre along the
+  /// road. In the middle of a bend this is 0: the whole bend meets there.
+  double spreadAt(double at, double lateral) {
+    final (n0, e0) = forwardAt(at - 0.5);
+    final (n1, e1) = forwardAt(at + 0.5);
+    return 1 - (n0 * e1 - e0 * n1) * lateral;
+  }
+
   /// The other way round: improves the guess [at] to the place on the road
   /// next to a point, and tells how far to the right of it the point is.
   (double, double) besideAt(MapPoint p, double at) {
+    // Beyond the ends the road goes straight on, beside its last point.
+    at = at.clamp(startM, startM + (north.length - 1) * stepM);
     var s = at;
     for (var k = 0; k < 8; k++) {
       final (n, e) = roadAt(s);
       final (dn, de) = forwardAt(s);
-      final ahead = (p.$1 - n) * dn + (p.$2 - e) * de;
+      final right = (p.$2 - e) * dn - (p.$1 - n) * de;
       // In a bend the road beside the point is shorter or longer.
+      final ahead =
+          ((p.$1 - n) * dn + (p.$2 - e) * de) /
+          math.max(0.1, spreadAt(s, right));
+      if (ahead.abs() < 0.001) break;
       s = (s + ahead.clamp(-stepM / 4, stepM / 4)).clamp(
         math.max(startM, at - stepM / 3),
         math.min(startM + (north.length - 1) * stepM, at + stepM / 3),
