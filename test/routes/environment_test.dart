@@ -226,14 +226,31 @@ void main() {
   testWidgets('draws known and unknown stretches', (tester) async {
     final environment = RouteEnvironment(route)..add([section]);
     final scenery = RouteScenery(route, environment);
-    for (final at in [0.0, 250.0, 480.0, 595.0, 790.0, 1950.0, 9990.0]) {
-      await tester.pumpWidget(
-        CustomPaint(
-          painter: RouteScenePainter(scenery, ValueNotifier(at)),
-          size: Size.infinite,
-        ),
-      );
-      expect(tester.takeException(), isNull, reason: 'at $at m');
+    for (final theme in RouteTheme.values) {
+      for (final at in [0.0, 250.0, 480.0, 595.0, 790.0, 1950.0, 9990.0]) {
+        await tester.pumpWidget(
+          CustomPaint(
+            painter: RouteScenePainter(
+              scenery,
+              ValueNotifier(at),
+              theme: theme,
+            ),
+            size: Size.infinite,
+          ),
+        );
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: '${theme.name} at $at m',
+        );
+      }
+    }
+  });
+
+  test('every theme has a colour for all land and all lines', () {
+    for (final theme in RouteTheme.values) {
+      expect(theme.look.land.keys, unorderedEquals(Land.values));
+      expect(theme.look.lines.keys, unorderedEquals(LineKind.values));
     }
   });
 

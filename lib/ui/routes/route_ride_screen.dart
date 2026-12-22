@@ -23,6 +23,7 @@ import '../training/ride_controls.dart';
 import '../training/training_hud.dart';
 import 'route_hud.dart';
 import 'route_scene.dart';
+import 'theme_picker.dart';
 
 /// Riding a route: the generated road fills the screen, with the same
 /// movable tiles as in a workout on top. In see-through overlay mode the
@@ -308,9 +309,13 @@ class _RouteRideScreenState extends State<RouteRideScreen> {
           layout: layout,
           background: _overlay.seeThrough
               ? null
-              : RouteScene(
-                  player: player,
-                  environment: _surroundings.environment,
+              : ValueListenableBuilder(
+                  valueListenable: _app.settings.routeTheme,
+                  builder: (context, theme, _) => RouteScene(
+                    player: player,
+                    environment: _surroundings.environment,
+                    theme: theme,
+                  ),
                 ),
           tiles: (style, opacity) => routeTiles(player, data, style, opacity),
           onTileRects: _overlay.active ? _overlay.updateTiles : null,
@@ -328,14 +333,20 @@ class _RouteRideScreenState extends State<RouteRideScreen> {
             onDevices: _openDevices,
           ),
           center: switch (player.state) {
-            PlayerState.ready => _StartCard(player: player),
+            PlayerState.ready => _StartCard(
+              player: player,
+              theme: _app.settings.routeTheme,
+            ),
             _ when player.connectionLost => ConnectionCard(
               what: 'Die Fahrt',
               back: player.trainerBack,
               onStart: player.start,
               onDevices: _openDevices,
             ),
-            _ when player.awaitingResume => _StartCard(player: player),
+            _ when player.awaitingResume => _StartCard(
+              player: player,
+              theme: _app.settings.routeTheme,
+            ),
             _ => null,
           },
         ),
@@ -346,8 +357,9 @@ class _RouteRideScreenState extends State<RouteRideScreen> {
 
 /// Before the start, and after crash recovery until the rider goes on.
 class _StartCard extends StatelessWidget {
-  const _StartCard({required this.player});
+  const _StartCard({required this.player, required this.theme});
   final RoutePlayer player;
+  final ValueNotifier<RouteTheme> theme;
 
   @override
   Widget build(BuildContext context) {
@@ -380,6 +392,8 @@ class _StartCard extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
               ],
+              const SizedBox(height: KkSpace.l),
+              ThemePicker(theme: theme, alignment: CrossAxisAlignment.center),
               const SizedBox(height: KkSpace.l),
               FilledButton.icon(
                 autofocus: true,

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 
 import '../ble/device_manager.dart';
+import '../ui/routes/scene_theme.dart';
 import '../ui/training/hud_layout.dart';
 
 /// App preferences of this computer (not synced to the account), kept as
@@ -37,6 +38,9 @@ class AppSettings {
   /// How much of a route's grade the trainer simulates, 0..1.
   final ValueNotifier<double> routeTrainerEffect = ValueNotifier(1);
 
+  /// The look of the drawn road, chosen before a ride.
+  final ValueNotifier<RouteTheme> routeTheme = ValueNotifier(RouteTheme.clear);
+
   /// Positions, size and opacity of the training overlay tiles.
   final HudLayout hud = HudLayout();
 
@@ -46,6 +50,7 @@ class AppSettings {
     trainerDevice,
     hrDevice,
     routeTrainerEffect,
+    routeTheme,
   ];
   bool _loading = false;
 
@@ -55,6 +60,7 @@ class AppSettings {
     'trainerDevice': trainerDevice.value?.toJson(),
     'hrDevice': hrDevice.value?.toJson(),
     'routeTrainerEffect': routeTrainerEffect.value,
+    'routeTheme': routeTheme.value.name,
     'hud': hud.toJson(),
   };
 
@@ -69,6 +75,7 @@ class AppSettings {
     if (effect is num) {
       routeTrainerEffect.value = effect.toDouble().clamp(0.0, 1.0);
     }
+    routeTheme.value = RouteTheme.byName(j['routeTheme']) ?? routeTheme.value;
     hud.applyJson(j['hud']);
   }
 

@@ -18,6 +18,7 @@ import 'package:kellerkind/routes/route_profile.dart';
 import 'package:kellerkind/theme/kellerkind_theme.dart';
 import 'package:kellerkind/ui/design_preview.dart';
 import 'package:kellerkind/ui/routes/route_hud.dart';
+import 'package:kellerkind/ui/routes/route_ride_screen.dart';
 import 'package:kellerkind/ui/routes/route_scene.dart';
 import 'package:kellerkind/ui/routes/routes_screen.dart';
 import 'package:kellerkind/ui/training/compact_hud.dart';
@@ -215,6 +216,17 @@ void main() {
       size: const Size(1280, 720),
     );
     final app = AppState();
+    for (final theme in RouteTheme.values.skip(1)) {
+      app.settings.routeTheme.value = theme;
+      await _shoot(
+        tester,
+        'strecke-start-${theme.name}',
+        RouteRideScreen(app: app, route: route),
+        size: const Size(1280, 720),
+      );
+    }
+    await tester.pumpWidget(const SizedBox());
+    app.settings.routeTheme.value = RouteTheme.clear;
     await _shoot(
       tester,
       'strecke-details',

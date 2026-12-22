@@ -181,6 +181,24 @@ void main() {
     expect(find.text('Start'), findsOneWidget);
   });
 
+  testWidgets('the theme is chosen before the start and kept', (tester) async {
+    final app = appWith(_Strava());
+    RouteTheme shown() =>
+        tester.widget<RouteScene>(find.byType(RouteScene)).theme;
+    await pump(tester, RouteRideScreen(app: app, route: hillRoute()));
+    expect(shown(), RouteTheme.clear);
+    await tester.tap(find.text('Belleville'));
+    await tester.pump();
+    expect(shown(), RouteTheme.belleville);
+    expect(app.settings.routeTheme.value, RouteTheme.belleville);
+    await tester.tap(find.text('Start'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Nachtfahrt'), findsNothing);
+    expect(shown(), RouteTheme.belleville);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('not connected: offers to connect', (tester) async {
     await pump(tester, RoutesScreen(app: appWith(_Strava(), connected: false)));
     expect(find.text('Mit Strava verbinden'), findsOneWidget);

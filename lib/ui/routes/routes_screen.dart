@@ -16,6 +16,7 @@ import '../main_actions.dart';
 import 'route_elevation.dart';
 import 'route_ride_screen.dart';
 import 'route_scene.dart';
+import 'theme_picker.dart';
 
 String _day(DateTime d) {
   String two(int x) => x.toString().padLeft(2, '0');
@@ -499,7 +500,12 @@ class _RouteDetailsState extends State<RouteDetails> {
         SizedBox(
           height: 260,
           child: RepaintBoundary(
-            child: CustomPaint(painter: RouteScenePainter(_scenery, _start)),
+            child: ValueListenableBuilder(
+              valueListenable: widget.app.settings.routeTheme,
+              builder: (context, theme, _) => CustomPaint(
+                painter: RouteScenePainter(_scenery, _start, theme: theme),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: KkSpace.l),
@@ -519,6 +525,8 @@ class _RouteDetailsState extends State<RouteDetails> {
             ),
           ],
         ),
+        const SizedBox(height: KkSpace.l),
+        ThemePicker(theme: widget.app.settings.routeTheme),
         const SizedBox(height: KkSpace.xl),
         SizedBox(height: 150, child: RouteElevation(route: r)),
         const SizedBox(height: KkSpace.xs),

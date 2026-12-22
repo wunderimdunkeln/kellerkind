@@ -18,6 +18,12 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
   gespeichert. Danach brauchst du für diese Strecke weder Strava noch
   Internet, bis sie nach sieben Tagen abläuft. Ohne Kartendaten bleibt es
   bei der erfundenen Landschaft.
+- Drei Themes für die Strecken: „Klar“ ist die bisherige Ansicht,
+  „Belleville“ zeichnet mit Tusche und Sepia, mit schiefen hohen Häusern,
+  Platanen und Telegrafenmasten, und in der „Nachtfahrt“ fährst du unter Mond
+  und Sternen im Licht deines Scheinwerfers. Du wählst das Theme auf der
+  Seite der Strecke oder direkt vor dem Start; Kellerkind merkt sich deine
+  Wahl.
 
 ### Verbessert
 - Die Streckenliste zeigt keine Indoor-Fahrten mehr, auch keine virtuellen
