@@ -3,7 +3,7 @@
 assets/workouts/domestique.json.
 
     git clone --depth 1 https://github.com/platypus45/domestique /tmp/domestique
-    python3 -I tools/import_domestique.py /tmp/domestique/src/workouts
+    python3 -I tool/import_domestique.py /tmp/domestique/src/workouts
 
 Was passiert:
 - .zwo-Dateien einlesen, IntervalsT in Einzelsegmente auflösen
@@ -17,7 +17,7 @@ Was passiert:
 - gleichmäßige Grundlagen- und Regenerationsfahrten werden ausgedünnt: je
   Intensität nur noch eine Fahrt pro Rasterlänge (STEADY_GRID)
 
-Was wegfällt, steht mit Grund in tools/domestique_removed.tsv.
+Was wegfällt, steht mit Grund in tool/domestique_removed.tsv.
 """
 from __future__ import annotations
 

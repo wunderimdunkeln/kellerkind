@@ -1,8 +1,22 @@
 name: CI
 
+# PRs run once per push; main runs again after each merge.
 on:
   push:
+    branches: [main]
   pull_request:
+
+permissions:
+  contents: read
+
+# A new push to a PR cancels the run it replaces. Runs on main all finish.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  # Keep in step with release.yml.
+  FLUTTER_VERSION: 3.50.4
 
 jobs:
   test:
@@ -14,6 +28,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter pub get
       - run: flutter analyze
@@ -27,24 +42,18 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter pub get
-      - name: Build (mit Strava-Zugangsdaten, falls hinterlegt)
-        shell: bash
-        env:
-          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
-          STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
-        run: |
-          # Only reports whether the secrets exist, never their values.
-          if [ -n "$STRAVA_CLIENT_ID" ] && [ -n "$STRAVA_CLIENT_SECRET" ]; then
-            echo "::notice::Strava-Zugangsdaten gefunden, Upload ist in diesem Build aktiv."
-          else
-            echo "::warning::Strava-Secrets STRAVA_CLIENT_ID/STRAVA_CLIENT_SECRET fehlen, Build ohne Strava-Upload."
-          fi
-          flutter build windows --release \
-            --dart-define=STRAVA_CLIENT_ID="$STRAVA_CLIENT_ID" \
-            --dart-define=STRAVA_CLIENT_SECRET="$STRAVA_CLIENT_SECRET"
+      # The overlay controls only exist on Windows, so the Linux run above
+      # does not cover them.
+      - run: flutter test
+      # No Strava credentials here: anyone signed in to GitHub can download
+      # the artifacts of a public repo. Only release.yml passes them in.
+      - name: Build (ohne Strava-Zugangsdaten)
+        run: flutter build windows --release
       - uses: actions/upload-artifact@v4
         with:
           name: kellerkind-windows
           path: build/windows/x64/runner/Release/
+          retention-days: 7

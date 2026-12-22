@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Eigene Klassiker von Kellerkind mit handgeschriebenen Texthinweisen.
 
-    python3 -I tools/kellerkind_workouts.py
+    python3 -I tool/kellerkind_workouts.py
 
 Schreibt assets/workouts/kellerkind.json. Die Intervallstrukturen sind
 bekannte Trainingsprotokolle aus der Sportwissenschaft (Coggan-Zonen,

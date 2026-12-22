@@ -24,6 +24,10 @@ concurrency:
   group: release-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  # Keep in step with ci.yml.
+  FLUTTER_VERSION: 3.50.4
+
 jobs:
   release:
     runs-on: windows-latest
@@ -32,6 +36,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
       - name: Version bestimmen
@@ -64,14 +69,16 @@ jobs:
 
       - run: flutter test
 
+      # The dry run's installer is a public artifact, so it gets no Strava
+      # credentials.
       - name: Windows-Build
         run: >
           flutter build windows --release
           --build-name=${{ steps.version.outputs.version }}
           --build-number=${{ github.run_number }}
           --dart-define=KELLERKIND_VERSION=${{ steps.version.outputs.version }}
-          --dart-define=STRAVA_CLIENT_ID=${{ secrets.STRAVA_CLIENT_ID }}
-          --dart-define=STRAVA_CLIENT_SECRET=${{ secrets.STRAVA_CLIENT_SECRET }}
+          --dart-define=STRAVA_CLIENT_ID=${{ github.event_name != 'pull_request' && secrets.STRAVA_CLIENT_ID || '' }}
+          --dart-define=STRAVA_CLIENT_SECRET=${{ github.event_name != 'pull_request' && secrets.STRAVA_CLIENT_SECRET || '' }}
 
       - name: Visual-C++-Laufzeit beilegen
         shell: pwsh
@@ -97,6 +104,7 @@ jobs:
         with:
           name: kellerkind-setup
           path: build/installer/*.exe
+          retention-days: 7
 
       - name: Release veröffentlichen
         if: github.event_name != 'pull_request'
