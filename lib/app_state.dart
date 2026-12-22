@@ -18,6 +18,7 @@ import 'export/strava_exporter.dart';
 import 'overlay/overlay_window.dart';
 import 'recovery/close_guard.dart';
 import 'recovery/ride_checkpoint.dart';
+import 'routes/environment/environment_loader.dart';
 import 'routes/route_store.dart';
 import 'settings/app_settings.dart';
 import 'update/update_controller.dart';
@@ -36,7 +37,10 @@ class AppState {
     UpdateController? updates,
     StravaExporter? strava,
     CloseGuard? closeGuard,
-  }) : settings =
+    EnvironmentSource? environmentSource,
+  }) : environmentSource =
+           environmentSource ?? (dataDir == null ? null : EnvironmentSource()),
+       settings =
            settings ??
            AppSettings(
              file: dataDir == null
@@ -125,6 +129,9 @@ class AppState {
   late final RouteStore routes = RouteStore(
     dataDir == null ? null : Directory('${dataDir!.path}/routes'),
   );
+
+  /// Map data for the surroundings of a route; null in tests.
+  final EnvironmentSource? environmentSource;
   final AssetBundle? _bundle;
 
   /// Loaded on first use, i.e. once the first screen builds. Loading in the

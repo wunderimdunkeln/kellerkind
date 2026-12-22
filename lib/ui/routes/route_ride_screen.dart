@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +10,7 @@ import '../../export/ride_export_dialog.dart';
 import '../../export/strava_exporter.dart';
 import '../../overlay/overlay_window.dart';
 import '../../player/workout_player.dart' show PlayerState;
+import '../../routes/environment/environment_loader.dart';
 import '../../routes/route_checkpoint.dart';
 import '../../routes/route_cues.dart';
 import '../../routes/route_player.dart';
@@ -53,6 +56,13 @@ class _RouteRideScreenState extends State<RouteRideScreen> {
   late final RoutePlayer player;
   RouteCheckpointer? _checkpointer;
 
+  /// Makes the real surroundings while riding, starting with the first view.
+  late final EnvironmentLoader _surroundings = EnvironmentLoader(
+    route: widget.route,
+    store: _app.routes,
+    source: _app.environmentSource,
+  );
+
   AppState get _app => widget.app;
   OverlayController get _overlay => _app.overlay;
 
@@ -89,7 +99,12 @@ class _RouteRideScreenState extends State<RouteRideScreen> {
         );
     final store = _app.rides;
     if (store != null) _checkpointer = RouteCheckpointer(player, store);
-    widget.saveOnly ? player.finish() : player.armAutoStart();
+    if (widget.saveOnly) {
+      player.finish();
+    } else {
+      player.armAutoStart();
+      unawaited(_surroundings.run(() => player.distance));
+    }
     _app.closeGuard.activate(_confirmClose);
   }
 
@@ -99,6 +114,7 @@ class _RouteRideScreenState extends State<RouteRideScreen> {
     _overlay.exit();
     player.finish();
     _checkpointer?.dispose();
+    _surroundings.dispose();
     player.dispose();
     super.dispose();
   }
@@ -290,7 +306,12 @@ class _RouteRideScreenState extends State<RouteRideScreen> {
         child: TrainingHud(
           data: data,
           layout: layout,
-          background: _overlay.seeThrough ? null : RouteScene(player: player),
+          background: _overlay.seeThrough
+              ? null
+              : RouteScene(
+                  player: player,
+                  environment: _surroundings.environment,
+                ),
           tiles: (style, opacity) => routeTiles(player, data, style, opacity),
           onTileRects: _overlay.active ? _overlay.updateTiles : null,
           autoHideControls:

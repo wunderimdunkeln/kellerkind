@@ -133,6 +133,28 @@ void main() {
       expect(tmp.listSync(), isEmpty);
     });
 
+    test('old files without a track are loaded again', () async {
+      final store = RouteStore(tmp, clock: () => now);
+      await store.save(summary, hillRoute());
+      final f = File('${tmp.path}/a1.json');
+      final j = jsonDecode(f.readAsStringSync()) as Map<String, dynamic>;
+      f.writeAsStringSync(jsonEncode(j..remove('version')));
+      expect(await store.find('a1'), isNull);
+    });
+
+    test('the environment goes with its route', () async {
+      final store = RouteStore(tmp, clock: () => now);
+      await store.save(summary, hillRoute());
+      await store.addEnvironment('a1', 'x');
+      await store.addEnvironment('a99', 'not stored');
+      await store.load();
+      expect(await store.readEnvironment('a1'), contains('x'));
+      expect(await store.readEnvironment('a99'), isEmpty);
+      now = now.add(const Duration(days: 7));
+      expect(await store.load(), isEmpty);
+      expect(tmp.listSync(), isEmpty);
+    });
+
     test('broken files and clear()', () async {
       final store = RouteStore(tmp, clock: () => now);
       File('${tmp.path}/a7.json').writeAsStringSync('{x');

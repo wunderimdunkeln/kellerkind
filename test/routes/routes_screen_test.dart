@@ -33,6 +33,7 @@ Map<String, dynamic> _activity(
   String type = 'Ride',
   double distance = 10000,
   bool trainer = false,
+  bool track = true,
 }) => {
   'id': id,
   'name': name,
@@ -42,6 +43,7 @@ Map<String, dynamic> _activity(
   'distance': distance,
   'total_elevation_gain': 180.0,
   'trainer': trainer,
+  'start_latlng': track ? [48.0, 11.0] : <double>[],
 };
 
 /// Answers like Strava and notes the requested paths.
@@ -58,7 +60,8 @@ class _Strava {
           _activity(1, 'Hausrunde'),
           _activity(2, 'Waldlauf', type: 'Run'),
           _activity(3, 'Rolle', trainer: true, distance: 30000),
-          _activity(4, 'Zwift', type: 'VirtualRide', trainer: true),
+          _activity(4, 'Zwift', type: 'VirtualRide'),
+          _activity(6, 'Kellerkind', track: false),
         ]);
       case '/api/v3/athletes/7/routes':
         return _json([
@@ -106,10 +109,10 @@ StravaClient _client(_Strava strava, {bool connected = true}) => StravaClient(
 );
 
 void main() {
-  test('lists rides without runs and trainer rides', () async {
+  test('lists rides without runs and indoor rides', () async {
     final source = StravaRoutes(_client(_Strava()));
     final page = await source.list(RouteKind.activity);
-    expect(page.routes.map((r) => r.name), ['Hausrunde', 'Zwift']);
+    expect(page.routes.map((r) => r.name), ['Hausrunde']);
     expect(page.hasMore, isFalse);
   });
 

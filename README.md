@@ -80,9 +80,10 @@ Tests unter Linux brauchen für window_manager die Pakete
 ## Strecken aus Strava
 
 „Strecken“ auf der Startseite listet gefahrene Touren und gespeicherte Routen.
-Beim Öffnen lädt die App Distanz, Höhe und Verlauf und behält davon nur
-Höhen und Kurven in festem Abstand (20 m, ab 80 km Länge mehr): höchstens
-4.000 Punkte, rund 16 KB je Strecke. Die Dateien liegen in `routes/` und werden
+Indoor-Fahrten (Rolle, virtuell oder ohne GPS-Verlauf) fehlen in der Liste.
+Beim Öffnen lädt die App Distanz, Höhe und Verlauf und behält davon Höhen,
+Kurven und Positionen in festem Abstand (20 m, ab 80 km Länge mehr):
+höchstens 4.000 Punkte, rund 60 KB je Strecke. Die Dateien liegen in `routes/` und werden
 nach sieben Tagen gelöscht, so lange erlaubt Stravas API-Richtlinie das
 Speichern. Beim Trennen von Strava verschwinden sie sofort.
 
@@ -90,8 +91,17 @@ Speichern. Beim Trennen von Strava verschwinden sie sofort.
   Änderung pro Sekunde. ↑/↓ regelt den Anteil der Steigung (0–100 %).
 - **Tempo**: Leistung, Gewicht, Luft- und Rollwiderstand (`SpeedProfile`) und
   Steigung. Bergab ist bei 65 km/h Schluss.
-- **Landschaft**: wird aus Strecke und Position berechnet, ohne Bilder oder
-  Kartendaten, mit 30 Bildern pro Sekunde und nur, solange das Rad rollt.
+- **Umgebung**: Land, Wasser, Straßen, Gebäude und Bergsilhouetten entstehen
+  beim Fahren abschnittsweise (100 Punkte, etwa 2 km) aus Kartenkacheln und
+  Höhendaten, zuerst das Stück vor dem Rad (`lib/routes/environment/`).
+  Gespeichert wird nur, was die Ansicht zeigt (`routes/<id>.env`, etwa 5 KB je
+  Kilometer); es verschwindet mit der Strecke. Kartendaten: OpenFreeMap
+  (OpenStreetMap, höchstens 3.000 Kacheln und 50 MB je Fahrt). Gelände:
+  Terrain Tiles auf AWS. Beide ohne Konto; die Server sehen, welche Kacheln
+  entlang der Strecke geladen werden.
+- **Ohne Kartendaten** (kein Netz, kein GPS-Verlauf) wird die Landschaft aus
+  Strecke und Position erfunden. Gezeichnet wird mit 30 Bildern pro Sekunde
+  und nur, solange das Rad rollt.
 
 Private Routen brauchen die Strava-Berechtigung `read_all`. Wer Strava vorher
 verbunden hat, muss es dafür einmal trennen und neu verbinden.

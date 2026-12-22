@@ -1,10 +1,10 @@
 /// A route to ride indoors: elevation and bends at a fixed spacing, made
 /// from the raw data of a Strava activity or saved route.
 ///
-/// Only what the ride needs is kept. The GPS track itself is dropped: the
-/// road is drawn from the bends and the elevation, not from map data. At
-/// most [RouteProfile.maxPoints] points of three bytes each are stored, so
-/// a route takes about 16 KB however long it is.
+/// Only what the ride needs is kept: at most [RouteProfile.maxPoints] points
+/// of eleven bytes each, so a route takes about 60 KB however long it is.
+/// The position of the points is only used to look up what really stands
+/// there (see `environment/`); the road itself is drawn from the bends.
 library;
 
 import 'dart:convert';
@@ -43,7 +43,9 @@ class RouteProfile {
     required this.stepM,
     required this.elevation,
     required this.bends,
-  }) : assert(elevation.length >= 2 && bends.length == elevation.length);
+    this.track,
+  }) : assert(elevation.length >= 2 && bends.length == elevation.length),
+       assert(track == null || track.length == elevation.length);
 
   /// Shortest spacing of the points; longer routes use a wider one.
   static const minStepM = 20.0;
@@ -70,6 +72,9 @@ class RouteProfile {
   /// Change of direction at each point in degrees, right is positive.
   final Int8List bends;
 
+  /// Where the points are; null for routes without a GPS track.
+  final RouteTrack? track;
+
   double get lengthM => (elevation.length - 1) * stepM;
 
   /// Climbed metres. Follows the smoothed elevation, so it is usually a
@@ -95,7 +100,7 @@ class RouteProfile {
     final n = math.min(distance.length, altitude.length);
     if (n < 2) {
       throw const RouteDataException(
-        'Zu dieser Strecke hat Strava kein Höhenprofil.',
+        'Zu dieser Strecke gibt es kein Höhenprofil.',
       );
     }
     final start = distance.first;
@@ -134,6 +139,7 @@ class RouteProfile {
       stepM: step,
       elevation: Float32List.fromList(smooth),
       bends: hasTrack ? _bendsOf(lat, lng) : _inventBends(id, steps + 1),
+      track: hasTrack ? RouteTrack(lat, lng) : null,
     );
   }
 
@@ -319,12 +325,14 @@ class RouteProfile {
       'base': base,
       'points': n,
       'data': base64Encode(data.buffer.asUint8List()),
+      'track': ?track?.encode(),
     };
   }
 
   factory RouteProfile.fromJson(Map<String, dynamic> j) {
     final n = j['points'] as int;
     final bytes = base64Decode(j['data'] as String);
+    final track = j['track'] as String?;
     if (n < 2 || bytes.length != n * 3) {
       throw const FormatException('Streckendaten unvollständig');
     }
@@ -344,7 +352,44 @@ class RouteProfile {
       bends: Int8List.fromList([
         for (var i = 0; i < n; i++) data.getInt8(n * 2 + i),
       ]),
+      track: track == null ? null : RouteTrack.decode(track, n),
     );
+  }
+}
+
+/// Latitude and longitude of the points of a route.
+class RouteTrack {
+  const RouteTrack(this.lat, this.lng) : assert(lat.length == lng.length);
+  final Float64List lat;
+  final Float64List lng;
+
+  int get length => lat.length;
+
+  /// Millionths of a degree (about 10 cm), four bytes per value.
+  static const _unit = 1e6;
+
+  String encode() {
+    final data = ByteData(length * 8);
+    for (var i = 0; i < length; i++) {
+      data
+        ..setInt32(i * 8, (lat[i] * _unit).round(), Endian.little)
+        ..setInt32(i * 8 + 4, (lng[i] * _unit).round(), Endian.little);
+    }
+    return base64Encode(data.buffer.asUint8List());
+  }
+
+  factory RouteTrack.decode(String text, int points) {
+    final bytes = base64Decode(text);
+    if (bytes.length != points * 8) {
+      throw const FormatException('Streckenverlauf unvollständig');
+    }
+    final data = ByteData.sublistView(bytes);
+    final lat = Float64List(points), lng = Float64List(points);
+    for (var i = 0; i < points; i++) {
+      lat[i] = data.getInt32(i * 8, Endian.little) / _unit;
+      lng[i] = data.getInt32(i * 8 + 4, Endian.little) / _unit;
+    }
+    return RouteTrack(lat, lng);
   }
 }
 
