@@ -10,6 +10,7 @@ import '../../workouts/workout.dart';
 import '../main_actions.dart';
 import '../training/workout_profile.dart';
 import 'draft_fields.dart';
+import 'proposal_screen.dart';
 import 'step_editor.dart';
 
 /// Workout Builder: eigene Workouts zusammenstellen und bearbeiten. Schließt
@@ -137,10 +138,43 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
       ..showSnackBar(
         SnackBar(
           content: Text('$what gelöscht'),
+          persist: false,
+          duration: const Duration(seconds: 8),
           action: SnackBarAction(
             label: 'Rückgängig',
             onPressed: () {
               if (mounted) _updateBlocks(before);
+            },
+          ),
+        ),
+      );
+  }
+
+  /// Ersetzt den Inhalt durch einen Vorschlag; Kennung bleibt.
+  Future<void> _propose() async {
+    final p = await ProposalScreen.open(context, widget.app);
+    if (p == null || !mounted) return;
+    final before = _draft;
+    _open = null;
+    _update(
+      _draft.copyWith(
+        name: p.name,
+        description: p.description,
+        category: () => p.category,
+        blocks: p.blocks,
+      ),
+    );
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: const Text('Vorschlag übernommen'),
+          persist: false,
+          duration: const Duration(seconds: 8),
+          action: SnackBarAction(
+            label: 'Rückgängig',
+            onPressed: () {
+              if (mounted) _update(before);
             },
           ),
         ),
@@ -358,7 +392,7 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
       buildDefaultDragHandles: false,
       header: Padding(
         padding: const EdgeInsets.only(bottom: KkSpace.l),
-        child: _AddBar(onAdd: _add),
+        child: _AddBar(onAdd: _add, onPropose: _propose),
       ),
       footer: Padding(
         padding: const EdgeInsets.only(top: KkSpace.s),
@@ -533,8 +567,9 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
 
 /// Knöpfe zum Hinzufügen.
 class _AddBar extends StatelessWidget {
-  const _AddBar({required this.onAdd});
+  const _AddBar({required this.onAdd, required this.onPropose});
   final ValueChanged<DraftBlock> onAdd;
+  final VoidCallback onPropose;
 
   @override
   Widget build(BuildContext context) {
@@ -549,6 +584,11 @@ class _AddBar extends StatelessWidget {
       spacing: KkSpace.s,
       runSpacing: KkSpace.s,
       children: [
+        FilledButton.icon(
+          icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+          label: const Text('Vorschlag erstellen'),
+          onPressed: onPropose,
+        ),
         button('Intervallserie', DraftBlock.intervals),
         button('Intervall', () => single(SegmentKind.work)),
         button('Erholung', () => single(SegmentKind.recovery)),

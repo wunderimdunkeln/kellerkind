@@ -23,7 +23,11 @@ Schritt 2 von 4: Workout-Player.
 vorhandenen Workout auf „Kopie bearbeiten“. Selbst gebaute Workouts liegen in
 `custom_workouts.json` im Datenordner der App, nur auf diesem Computer. Der
 Tagesvorschlag schlägt sie nicht vor, gefahrene zählen aber im Verlauf mit.
-Code: `lib/builder/` (Modell, Speicher), `lib/ui/builder/` (Oberfläche).
+„Vorschlag erstellen“ baut aus Kategorie, Dauer, Härte und Aufbau neue
+Workouts: aus Mustern der Trainingslehre und aus angepassten Hauptteilen der
+Bibliothek. Die Härte ist an den Stufen des Coaches gemessen, ein W'-Modell
+sortiert nicht fahrbare Kombinationen aus (`workout_proposals.dart`).
+Code: `lib/builder/` (Modell, Speicher, Vorschläge), `lib/ui/builder/` (Oberfläche).
 
 Tastatur während der Fahrt: Leertaste = Pause/Weiter, ↑/↓ = Intensität
 ±1 %, → = Intervall überspringen, O = Overlay-Modus, K = kleines Overlay-Fenster, T = durchsichtiger

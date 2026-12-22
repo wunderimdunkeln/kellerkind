@@ -245,4 +245,49 @@ void main() {
     await _shot(tester, 'narrow');
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Vorschlag erstellen, übernehmen, rückgängig, speichern', (
+    tester,
+  ) async {
+    final app = await _openLibrary(tester);
+    await tester.tap(find.text('Workout bauen'));
+    await tester.pumpAndSettle();
+    Future<void> propose() async {
+      await tester.tap(find.text('Vorschlag erstellen'));
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await propose();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'VO2max'));
+    await tester.tap(find.widgetWithText(ChoiceChip, '75 min'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Fordernd'));
+    await tester.pumpAndSettle();
+    await _shot(tester, 'proposals');
+    expect(find.textContaining('1:15:00'), findsWidgets);
+    await tester.tap(find.text('Übernehmen').first);
+    await tester.pumpAndSettle();
+    await _shot(tester, 'proposal-in-builder');
+    String facts() =>
+        tester.widget<Text>(find.byKey(const Key('builder-facts'))).data!;
+    expect(facts(), allOf(startsWith('1:15:00'), endsWith('VO2max')));
+
+    await tester.tap(find.text('Rückgängig'));
+    await tester.pumpAndSettle();
+    expect(facts(), startsWith('18:00'));
+
+    await propose();
+    await tester.tap(find.text('Übernehmen').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Speichern'));
+    await tester.pumpAndSettle();
+    final w = app.customWorkouts.workouts.single;
+    expect(w.durationSec, 3600);
+    expect(w.category, WorkoutCategory.sweetspot);
+    expect(w.cues, isNotEmpty);
+    expect(w.id, startsWith('custom-'));
+  });
 }

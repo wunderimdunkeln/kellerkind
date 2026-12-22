@@ -292,7 +292,7 @@ class WorkoutDraft {
       description: w.description,
       // Self-built tests are not evaluated, so they get a normal category.
       category: w.category == WorkoutCategory.test ? null : w.category,
-      blocks: _foldSeries(steps),
+      blocks: foldSeries(steps),
     );
   }
 
@@ -415,7 +415,7 @@ bool _sameStep(DraftStep a, DraftStep b) =>
 
 /// Folds repeated rounds of two to six steps, e.g. 10 × (30 s / 30 s).
 /// Rounds with different texts stay separate, so no text is lost.
-List<DraftBlock> _foldSeries(List<DraftStep> steps) {
+List<DraftBlock> foldSeries(List<DraftStep> steps) {
   final out = <DraftBlock>[];
   var i = 0;
   while (i < steps.length) {

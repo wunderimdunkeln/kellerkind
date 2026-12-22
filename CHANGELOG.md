@@ -18,6 +18,13 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
   Bibliothek (Quelle „Selbst gebaut“) und lassen sich jederzeit bearbeiten,
   kopieren und löschen. Mit „Kopie bearbeiten“ wird jedes andere Workout zur
   Vorlage.
+- Vorschläge im Workout Builder: Über „Vorschlag erstellen“ gibst du an,
+  was du trainieren willst, wie lange, wie hart und mit welchem Aufbau.
+  Kellerkind baut daraus neue Workouts, teils nach Mustern der
+  Trainingslehre, teils nach Workouts aus der Bibliothek, und erklärt,
+  wozu sie gut sind. Die Härte richtet sich nach deinem Trainingsverlauf.
+  Einen Vorschlag übernimmst du mit einem Klick und änderst ihn, wie du
+  willst.
 
 ## 1.0.24 – 19.12.2026
 
