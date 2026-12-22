@@ -72,6 +72,7 @@ class EnvironmentBuilding {
     required this.halfWidth,
     required this.height,
     required this.angle,
+    this.city = false,
   });
 
   final double at;
@@ -80,6 +81,19 @@ class EnvironmentBuilding {
   final double halfWidth;
   final double height;
   final double angle;
+
+  /// In the built-up part of a large city, not in a town or village.
+  final bool city;
+
+  EnvironmentBuilding inCity() => EnvironmentBuilding(
+    at: at,
+    lateral: lateral,
+    halfLength: halfLength,
+    halfWidth: halfWidth,
+    height: height,
+    angle: angle,
+    city: true,
+  );
 }
 
 /// One stretch of the route with everything around it.
@@ -90,6 +104,7 @@ class EnvironmentSection {
     required this.land,
     required this.rise,
     required this.overWater,
+    required this.roadHalf,
     required this.lines,
     required this.buildings,
     required this.nearSkyline,
@@ -122,6 +137,12 @@ class EnvironmentSection {
 
   /// Per point: 1 where the road crosses water.
   final Uint8List overWater;
+
+  /// Per point: half the width of the ridden road in decimetres.
+  final Uint8List roadHalf;
+
+  /// For half the width where the map does not know the road, in metres.
+  static const usualRoadHalf = 3.0;
   final List<EnvironmentLine> lines;
   final List<EnvironmentBuilding> buildings;
 
@@ -137,7 +158,7 @@ class EnvironmentSection {
 
   // ---- Stored form: 16 bit numbers, compressed, as one line of text ----
 
-  static const _version = 1;
+  static const _version = 3;
   static const _alongUnit = 0.5;
   static const _unit = 0.1;
   static const _skyUnit = 1e-4;
@@ -154,6 +175,7 @@ class EnvironmentSection {
       put(v, _unit);
     }
     out.addAll(overWater);
+    out.addAll(roadHalf);
     for (final v in nearSkyline.followedBy(farSkyline)) {
       put(v, _skyUnit);
     }
@@ -173,6 +195,7 @@ class EnvironmentSection {
       put(b.halfWidth, _unit);
       put(b.height, _unit);
       put(b.angle, _angleUnit);
+      out.add(b.city ? 1 : 0);
     }
     final data = ByteData(out.length * 2);
     for (final (i, v) in out.indexed) {
@@ -218,6 +241,7 @@ class EnvironmentSection {
         land: bytes(cells, Land.values.length - 1),
         rise: list(cells, _unit),
         overWater: bytes(points, 1),
+        roadHalf: bytes(points, 60),
         nearSkyline: list(skylines * skylineDirections, _skyUnit),
         farSkyline: list(skylines * skylineDirections, _skyUnit),
         lines: [
@@ -242,6 +266,7 @@ class EnvironmentSection {
               halfWidth: next() * _unit,
               height: next() * _unit,
               angle: next() * _angleUnit,
+              city: next() == 1,
             ),
         ],
       );

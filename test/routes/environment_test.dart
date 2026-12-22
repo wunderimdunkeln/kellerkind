@@ -83,18 +83,46 @@ ElevationGrid _grid(int zoom, Set<TileId> ids) => ElevationGrid(zoom, {
     ]),
 });
 
-EnvironmentSection _section(RouteProfile route, [int index = 0]) {
+/// A street of closed rows for 300 m, and a single house further on.
+final _street = [
+  // The lamps of the drawn theme stand where people live.
+  mapArea(
+    'landuse',
+    {'class': 'residential'},
+    [spot(-200, 250), spot(200, 250), spot(200, 700), spot(-200, 700)],
+  ),
+  for (var y = 300.0; y < 600; y += 20)
+    for (final x in const [-20.0, 10.0])
+      mapArea(
+        'building',
+        {'render_height': 15},
+        [spot(x, y), spot(x + 12, y), spot(x + 12, y + 19), spot(x, y + 19)],
+      ),
+  mapArea(
+    'building',
+    {'render_height': 6},
+    [spot(12, 930), spot(22, 930), spot(22, 942), spot(12, 942)],
+  ),
+];
+
+EnvironmentSection _section(
+  RouteProfile route, {
+  int index = 0,
+  List<MapFeature>? features,
+}) {
   final need = tilesForSection(route.track!, index);
   return buildSection(
     track: route.track!,
     stepM: route.stepM,
     index: index,
-    map: {for (final id in need.map) id: writeTile(id, _features)},
+    map: {for (final id in need.map) id: writeTile(id, features ?? _features)},
     ground: _grid(groundZoom, need.ground),
     nearHills: _grid(nearHillZoom, need.near),
     farHills: _grid(farHillZoom, need.far),
   );
 }
+
+final _inCity = isA<EnvironmentBuilding>().having((b) => b.city, 'city', true);
 
 void main() {
   final route = hillRoute();
@@ -166,6 +194,53 @@ void main() {
     expect(crossing.lateral.last, closeTo(150, 2));
   });
 
+  test('the road is as wide as the real one', () {
+    double half(List<MapFeature> features, double at) {
+      final made = _section(route, features: features);
+      final back = EnvironmentSection.decode(
+        made.encode(route.stepM),
+        route.stepM,
+      )!;
+      return back.roadHalf[(at / route.stepM).round()] / 10;
+    }
+
+    MapFeature road(String kind, double x, double from, double to) => mapLine(
+      'transportation',
+      {'class': kind},
+      [spot(x, from), spot(x, to)],
+    );
+    // A main road that becomes a lane; a cycle path runs beside it, closer
+    // to the track, and a motorway crosses.
+    final features = [
+      road('primary', 5, -100, 500),
+      road('path', 1, -100, 500),
+      road('service', 2, 500, 950),
+      mapLine(
+        'transportation',
+        {'class': 'motorway'},
+        [spot(-150, 300), spot(150, 300)],
+      ),
+    ];
+    expect(half(features, 200), 3.7);
+    expect(half(features, 300), 3.7);
+    expect(half(features, 800), 1.9);
+    // No step where one becomes the other.
+    final made = _section(route, features: features).roadHalf;
+    for (var i = 1; i < 90; i++) {
+      expect((made[i] - made[i - 1]).abs(), lessThan(6));
+    }
+    // Unknown to the map.
+    expect(half(const [], 400), EnvironmentSection.usualRoadHalf);
+
+    final scenery = RouteScenery(
+      route,
+      RouteEnvironment(route)..add([_section(route, features: features)]),
+    );
+    expect(scenery.roadHalfAt(200), closeTo(3.7, 0.001));
+    expect(scenery.roadHalfAt(800), closeTo(1.9, 0.001));
+    expect(RouteScenery(route).roadHalfAt(200), 3);
+  });
+
   test('buildings stand beside the road, not on it', () {
     final [a, b] = section.buildings;
     expect(a.at, closeTo(510, 1));
@@ -175,6 +250,29 @@ void main() {
     expect(a.angle.abs(), lessThan(0.05));
     expect(a.height, 8);
     expect(b.lateral + b.halfWidth, lessThan(-5));
+  });
+
+  test('houses in a city: dense and near its middle', () {
+    List<EnvironmentBuilding> near(Map<String, Object> place, double km) {
+      final made = _section(
+        route,
+        features: [..._street, mapPoint('place', place, spot(km * 1000, 450))],
+      );
+      return EnvironmentSection.decode(
+        made.encode(route.stepM),
+        route.stepM,
+      )!.buildings;
+    }
+
+    final city = near({'class': 'city', 'rank': 7}, 2);
+    expect(city, hasLength(31));
+    expect(city.where((b) => b.at < 610), everyElement(_inCity));
+    expect(city.last.at, closeTo(936, 2));
+    expect(city.last.city, isFalse);
+    // Only large ones reach further out.
+    expect(near({'class': 'city', 'rank': 7}, 6).any((b) => b.city), isFalse);
+    expect(near({'class': 'city', 'rank': 1}, 6).any((b) => b.city), isTrue);
+    expect(near({'class': 'town', 'rank': 11}, 0).any((b) => b.city), isFalse);
   });
 
   test('mountains stand where they are', () {
@@ -224,16 +322,54 @@ void main() {
   });
 
   testWidgets('draws known and unknown stretches', (tester) async {
-    final environment = RouteEnvironment(route)..add([section]);
-    final scenery = RouteScenery(route, environment);
-    for (final at in [0.0, 250.0, 480.0, 595.0, 790.0, 1950.0, 9990.0]) {
-      await tester.pumpWidget(
-        CustomPaint(
-          painter: RouteScenePainter(scenery, ValueNotifier(at)),
-          size: Size.infinite,
-        ),
-      );
-      expect(tester.takeException(), isNull, reason: 'at $at m');
+    final city = _section(
+      route,
+      features: [
+        ..._street,
+        mapPoint('place', {'class': 'city', 'rank': 1}, spot(0, 0)),
+      ],
+    );
+    for (final (theme, stretch) in [
+      for (final theme in RouteTheme.values) ...[
+        (theme, section),
+        (theme, city),
+      ],
+    ]) {
+      final environment = RouteEnvironment(route)..add([stretch]);
+      final scenery = RouteScenery(route, environment);
+      for (final at in [
+        0.0,
+        250.0,
+        310.0,
+        480.0,
+        595.0,
+        790.0,
+        1950.0,
+        9990.0,
+      ]) {
+        await tester.pumpWidget(
+          CustomPaint(
+            painter: RouteScenePainter(
+              scenery,
+              ValueNotifier(at),
+              theme: theme,
+            ),
+            size: Size.infinite,
+          ),
+        );
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: '${theme.name} at $at m',
+        );
+      }
+    }
+  });
+
+  test('every theme has a colour for all land and all lines', () {
+    for (final theme in RouteTheme.values) {
+      expect(theme.look.land.keys, unorderedEquals(Land.values));
+      expect(theme.look.lines.keys, unorderedEquals(LineKind.values));
     }
   });
 

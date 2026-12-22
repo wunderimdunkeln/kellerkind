@@ -99,6 +99,18 @@ Speichern. Beim Trennen von Strava verschwinden sie sofort.
   (OpenStreetMap, höchstens 3.000 Kacheln und 50 MB je Fahrt). Gelände:
   Terrain Tiles auf AWS. Beide ohne Konto; die Server sehen, welche Kacheln
   entlang der Strecke geladen werden.
+  Die Breite der gefahrenen Straße folgt ihrer Art in der Karte (`_roadOf` in
+  `environment_builder.dart`), denn echte Breiten stehen nicht in den Kacheln.
+- **Themes** (`lib/ui/routes/scene_theme.dart`): „Klar“, „Belleville“ und
+  „Nachtfahrt“ ändern nur, wie gezeichnet wird, nicht, was wo steht. Ein
+  Wechsel lädt deshalb nichts neu. Auswahl auf der Seite der Strecke und auf
+  der Startkarte, gespeichert in `settings.json`. Farben stehen in
+  `SceneLook`, die Zeichnungen der beiden neuen Themes in `scene_styles.dart`.
+  Die Häuser von „Belleville“ (`scene_houses.dart`) sind Dorfhäuser, in dicht
+  bebauten Teilen großer Städte Pariser Häuser. Was eine große Stadt ist,
+  sagen die Ortsnamen der Karte (`EnvironmentBuilding.city`). Laternen,
+  Warnschilder, Wandreklame und Antennen der 60er Jahre stehen in
+  `scene_sixties.dart`; die Marken sind erfunden.
 - **Ohne Kartendaten** (kein Netz, kein GPS-Verlauf) wird die Landschaft aus
   Strecke und Position erfunden. Gezeichnet wird mit 30 Bildern pro Sekunde
   und nur, solange das Rad rollt.

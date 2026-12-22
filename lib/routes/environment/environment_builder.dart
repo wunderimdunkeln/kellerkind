@@ -10,9 +10,10 @@ import 'elevation_grid.dart';
 import 'route_environment.dart';
 import 'vector_tile.dart';
 
-/// Zoom levels of the sources: map data, the ground beside the road, hills
+/// Zoom levels of the sources: map data, names of cities, the ground beside the road, hills
 /// up to 5 km away and the mountains beyond.
 const mapZoom = 14;
+const placeZoom = 10;
 const groundZoom = 12;
 const nearHillZoom = 10;
 const farHillZoom = 9;
@@ -44,7 +45,9 @@ tilesForSection(RouteTrack track, int index) {
 
   const views = EnvironmentSection.pointsPerSkyline;
   return (
-    map: around(mapZoom, 410, 5),
+    // Places are also in the tiles next to their own, so cities close by are
+    // never missed.
+    map: {...around(mapZoom, 410, 5), ...around(placeZoom, 0, views)},
     ground: around(groundZoom, 550, 5),
     near: around(nearHillZoom, _farHillsFromM, views),
     far: around(farHillZoom, _farHillsToM, views),
@@ -164,8 +167,14 @@ class _Builder {
     final areas = <_Area>[];
     final lines = <EnvironmentLine>[];
     final buildings = <EnvironmentBuilding>[];
+    final cities = <_City>[];
+    final roads = <_Road>[];
     for (final MapEntry(key: id, value: bytes) in map.entries) {
       if (bytes.isEmpty) continue;
+      if (id.z == placeZoom) {
+        cities.addAll(_cities(id, bytes));
+        continue;
+      }
       final layers = readVectorTile(bytes, layers: _layers);
       layers.forEach((layer, features) {
         for (final f in features) {
@@ -179,6 +188,13 @@ class _Builder {
               areas.add(_Area(land, [for (final r in f.parts) _local(id, r)]));
             }
           } else if (f.type == TileGeometry.line) {
+            if (layer == 'transportation') {
+              if (_roadOf(f) case (final half, final unlikely)?) {
+                for (final part in f.parts) {
+                  _addRoad(roads, _local(id, part), half, unlikely);
+                }
+              }
+            }
             if (_lineOf(layer, f) case final kind?) {
               for (final part in f.parts) {
                 _addLine(lines, kind, _local(id, part));
@@ -225,8 +241,9 @@ class _Builder {
       land: land,
       rise: rise,
       overWater: overWater,
+      roadHalf: _roadWidths(roads),
       lines: lines,
-      buildings: _thinOut(buildings),
+      buildings: _markCity(_thinOut(buildings), cities),
       nearSkyline: nearSky,
       farSkyline: farSky,
     );
@@ -482,6 +499,110 @@ class _Builder {
     finish();
   }
 
+  // ---- The width of the ridden road ----
+
+  /// Half the usual width in metres of a road that can be ridden, and how
+  /// many metres closer than others it has to be to count as the ridden one:
+  /// the track runs beside the road more often than on the cycle path.
+  static (double, double)? _roadOf(TileFeature f) {
+    final oneWay = f.tags['oneway'] == 1;
+    return switch (f.text('class')) {
+      'motorway' || 'trunk' => (4.0, 0),
+      'primary' => (3.7, 0),
+      'secondary' => (3.3, 0),
+      'tertiary' => (2.9, 0),
+      'minor' => (oneWay ? 2.0 : 2.4, 0),
+      'service' => (1.9, 4),
+      'track' => (1.5, 4),
+      'path' => f.text('subclass') == 'platform' ? null : (1.4, 6),
+      _ => null,
+    };
+  }
+
+  void _addRoad(
+    List<_Road> out,
+    Float64List points,
+    double half,
+    double unlikely,
+  ) {
+    for (var i = 0; i + 3 < points.length; i += 2) {
+      final x0 = points[i], y0 = points[i + 1];
+      final dx = points[i + 2] - x0, dy = points[i + 3] - y0;
+      final length = math.sqrt(dx * dx + dy * dy);
+      if (length < 0.1 ||
+          math.max(x0, x0 + dx) < _left ||
+          math.min(x0, x0 + dx) > _right ||
+          math.max(y0, y0 + dy) < _bottom ||
+          math.min(y0, y0 + dy) > _top) {
+        continue;
+      }
+      out.add((
+        x: x0,
+        y: y0,
+        east: dx / length,
+        north: dy / length,
+        length: length,
+        half: half,
+        unlikely: unlikely,
+      ));
+    }
+  }
+
+  /// Half the width of the road at every point of the section, in decimetres.
+  Uint8List _roadWidths(List<_Road> roads) {
+    // Null where no road runs along the track.
+    final found = [for (var i = 0; i < x.length; i++) _roadHalfAt(roads, i)];
+    // Crossings and short gaps must not make the road jump.
+    const calm = 4, soft = 2;
+    final steady = [
+      for (var i = 0; i < found.length; i++)
+        () {
+          final around = [
+            for (
+              var k = math.max(0, i - calm);
+              k <= math.min(found.length - 1, i + calm);
+              k++
+            )
+              ?found[k],
+          ]..sort();
+          return around.isEmpty
+              ? EnvironmentSection.usualRoadHalf
+              : around[around.length ~/ 2];
+        }(),
+    ];
+    final out = Uint8List(last - first);
+    for (var p = 0; p < out.length; p++) {
+      final i = first - from + p;
+      final a = math.max(0, i - soft);
+      final b = math.min(steady.length, i + soft + 1);
+      final sum = steady.sublist(a, b).reduce((v, w) => v + w);
+      out[p] = (sum / (b - a) * 10).round();
+    }
+    return out;
+  }
+
+  double? _roadHalfAt(List<_Road> roads, int i) {
+    // GPS and map differ by a few metres.
+    const reach = 18.0, turned = 25.0;
+    final (east, north) = _direction(i);
+    var best = reach;
+    double? half;
+    for (final r in roads) {
+      final ex = x[i] - r.x, ey = y[i] - r.y;
+      final along = (ex * r.east + ey * r.north).clamp(0.0, r.length);
+      final ox = ex - along * r.east, oy = ey - along * r.north;
+      final off =
+          math.sqrt(ox * ox + oy * oy) +
+          turned * (east * r.north - north * r.east).abs() +
+          r.unlikely;
+      if (off < best) {
+        best = off;
+        half = r.half;
+      }
+    }
+    return half;
+  }
+
   // ---- Buildings ----
 
   EnvironmentBuilding? _building(TileId id, Float64List ring, Object? height) {
@@ -590,4 +711,75 @@ class _Builder {
     ];
     return kept..sort((a, b) => a.at.compareTo(b.at));
   }
+
+  // ---- Cities ----
+
+  /// Large cities, in metres from the start of the section.
+  Iterable<_City> _cities(TileId id, Uint8List bytes) sync* {
+    final places = readVectorTile(bytes, layers: const {'place'})['place'];
+    for (final f in places ?? const <TileFeature>[]) {
+      if (f.type != TileGeometry.point || f.text('class') != 'city') continue;
+      final at = _local(id, f.parts.first);
+      // Rank 1 is a capital like Paris; about 7 is a city like Göttingen.
+      final large = switch (f.tags['rank']) {
+        final num rank => rank <= 4,
+        _ => false,
+      };
+      yield (x: at[0], y: at[1], reach: large ? 9000 : 4000);
+    }
+  }
+
+  /// Marks the buildings close to the middle of a city, where houses stand
+  /// close together. Its villages and garden suburbs are left out.
+  List<EnvironmentBuilding> _markCity(
+    List<EnvironmentBuilding> all,
+    List<_City> cities,
+  ) {
+    if (cities.isEmpty) return all;
+    const around = 150.0, beside = 60.0, builtUp = 0.14;
+    final start = first * stepM, end = last * stepM;
+    return [
+      for (final b in all)
+        () {
+          final i = (b.at / stepM).floor().clamp(first, last - 1) - from;
+          if (!cities.any((c) {
+            final dx = c.x - x[i], dy = c.y - y[i];
+            return dx * dx + dy * dy < c.reach * c.reach;
+          })) {
+            return b;
+          }
+          // Before or after the house: next to a park it is still a city.
+          for (final way in const [-1, 1]) {
+            var covered = 0.0;
+            for (final o in all) {
+              final along = (o.at - b.at) * way;
+              if (along >= 0 && along < around && o.lateral.abs() < beside) {
+                covered += 4 * o.halfLength * o.halfWidth;
+              }
+            }
+            final length = math.min(
+              around,
+              way < 0 ? b.at - start : end - b.at,
+            );
+            if (covered > builtUp * math.max(length, 75) * 2 * beside) {
+              return b.inCity();
+            }
+          }
+          return b;
+        }(),
+    ];
+  }
 }
+
+/// A straight piece of road: where it starts, its direction and its width.
+typedef _Road = ({
+  double x,
+  double y,
+  double east,
+  double north,
+  double length,
+  double half,
+  double unlikely,
+});
+
+typedef _City = ({double x, double y, double reach});
