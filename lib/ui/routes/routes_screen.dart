@@ -13,6 +13,7 @@ import '../../routes/route_store.dart';
 import '../../routes/strava_routes.dart';
 import '../../theme/tokens.dart';
 import '../main_actions.dart';
+import 'rider/route_camera.dart';
 import 'route_elevation.dart';
 import 'route_ride_screen.dart';
 import 'route_scene.dart';
@@ -500,10 +501,18 @@ class _RouteDetailsState extends State<RouteDetails> {
         SizedBox(
           height: 260,
           child: RepaintBoundary(
-            child: ValueListenableBuilder(
-              valueListenable: widget.app.settings.routeTheme,
-              builder: (context, theme, _) => CustomPaint(
-                painter: RouteScenePainter(_scenery, _start, theme: theme),
+            child: ListenableBuilder(
+              listenable: Listenable.merge([
+                widget.app.settings.routeTheme,
+                widget.app.settings.routeCamera,
+              ]),
+              builder: (context, _) => CustomPaint(
+                painter: RouteScenePainter(
+                  _scenery,
+                  _start,
+                  theme: widget.app.settings.routeTheme.value,
+                  camera: widget.app.settings.routeCamera.value,
+                ),
               ),
             ),
           ),
@@ -526,7 +535,14 @@ class _RouteDetailsState extends State<RouteDetails> {
           ],
         ),
         const SizedBox(height: KkSpace.l),
-        ThemePicker(theme: widget.app.settings.routeTheme),
+        Wrap(
+          spacing: KkSpace.xxl,
+          runSpacing: KkSpace.m,
+          children: [
+            ThemePicker(theme: widget.app.settings.routeTheme),
+            CameraPicker(camera: widget.app.settings.routeCamera),
+          ],
+        ),
         const SizedBox(height: KkSpace.xl),
         SizedBox(height: 150, child: RouteElevation(route: r)),
         const SizedBox(height: KkSpace.xs),

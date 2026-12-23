@@ -10,61 +10,7 @@ extension _SceneSixties on RouteScenePainter {
     ('CHOCOLAT', 'FIN', Color(0xFF9A3B2C), Color(0xFFF0E4C2)),
   ];
 
-  /// The road at [at], no matter which slice it is in.
-  _Slice _roadAt(List<_Slice> slices, double at) {
-    final a = at.clamp(slices.first.at, slices.last.at);
-    final i = RouteScenePainter._sliceAt(slices, a);
-    return _between(slices[i], slices[i + 1], a);
-  }
-
   // ---- Along the road ----
-
-  /// Lamps and signs by the slice they are painted with. Houses are
-  /// painted as a whole at their near end, so what stands in front of one has
-  /// to follow it.
-  Map<int, List<void Function(Canvas)>> _streetBySlice(
-    List<_Slice> slices,
-    Map<int, List<Object>> objects,
-  ) {
-    final start = slices.first.at;
-    final houses = [
-      for (final list in objects.values)
-        for (final o in list)
-          if (o is SceneBuilding && o.data.lateral.abs() < 40) o,
-    ];
-    final items = <(double, int, void Function(Canvas))>[];
-    void add(double at, int side, void Function(Canvas) paint) =>
-        items.add((at, side, paint));
-
-    const lamps = 32.0, signs = 170.0;
-    for (var n = ((start + 5) / lamps).ceil(); n * lamps < start + 330; n++) {
-      // The telegraph poles stand on the left.
-      if (!_inTown(n * lamps, 1)) continue;
-      add(n * lamps, 1, (canvas) => _paintLantern(canvas, slices, n * lamps));
-    }
-    for (var n = ((start + 4) / signs).ceil(); n * signs < start + 240; n++) {
-      if (scenery.random(n, 420) > 0.5 || _inTown(n * signs, 1)) continue;
-      add(n * signs, 1, (canvas) => _paintWarning(canvas, slices, n * signs));
-    }
-
-    items.sort((a, b) => b.$1.compareTo(a.$1));
-    final out = <int, List<void Function(Canvas)>>{};
-    for (final (at, side, paint) in items) {
-      var first = at;
-      for (final h in houses) {
-        if (h.data.lateral * side > 0 &&
-            h.from < first &&
-            2 * h.data.at - h.from > at) {
-          first = h.from;
-        }
-      }
-      final slice = first <= start
-          ? 0
-          : RouteScenePainter._sliceAt(slices, first);
-      (out[slice] ??= []).add(paint);
-    }
-    return out;
-  }
 
   /// Whether people live right beside the road.
   bool _inTown(double at, int side) {
@@ -82,11 +28,14 @@ extension _SceneSixties on RouteScenePainter {
     ..strokeWidth = _inkWidth(s) * width;
 
   /// A street lamp with a bent arm.
-  void _paintLantern(Canvas canvas, List<_Slice> slices, double at) {
+  void _paintLantern(Canvas canvas, _Slice p) {
     const height = 6.2;
-    final p = _roadAt(slices, at);
-    final x = _roadHalf(p.at) + 2.3;
-    Offset on(double dx, double h) => Offset(_x(p, x + dx), _y(p, h));
+    // The arm reaches over the road.
+    Offset on(double dx, double h) {
+      final q = p.beside(dx);
+      return Offset(_x(q, 0), _y(q, h));
+    }
+
     final m = _focal / p.z;
     final arm = Path()
       ..moveTo(on(0, 0).dx, on(0, 0).dy)
@@ -116,16 +65,14 @@ extension _SceneSixties on RouteScenePainter {
   }
 
   /// A yellow warning triangle with a red rim.
-  void _paintWarning(Canvas canvas, List<_Slice> slices, double at) {
-    final p = _roadAt(slices, at);
-    final x = _roadHalf(p.at) + 1.5;
-    Offset on(double dx, double h) => Offset(_x(p, x + dx), _y(p, h));
+  void _paintWarning(Canvas canvas, _Slice p) {
+    Offset on(double dx, double h) => Offset(_x(p, dx), _y(p, h));
     // Red and white rings around the post.
     for (var k = 0; k < 6; k++) {
       _box(
         canvas,
         p,
-        x,
+        0,
         0.05,
         k * 0.3,
         (k + 1) * 0.3,
@@ -146,7 +93,7 @@ extension _SceneSixties on RouteScenePainter {
         ..reset()
         ..addPolygon(corners, true);
       canvas.drawPath(_path, _paint..color = _fog(color, p.s));
-      _ink(canvas, corners, p.s, at.round(), width: 0.6);
+      _ink(canvas, corners, p.s, p.at.round(), width: 0.6);
     }
     // An exclamation mark, or bumps in the road.
     final sign = Path()

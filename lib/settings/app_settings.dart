@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 
 import '../ble/device_manager.dart';
+import '../ui/routes/rider/route_camera.dart';
 import '../ui/routes/scene_theme.dart';
 import '../ui/training/hud_layout.dart';
 
@@ -41,6 +42,11 @@ class AppSettings {
   /// The look of the drawn road, chosen before a ride.
   final ValueNotifier<RouteTheme> routeTheme = ValueNotifier(RouteTheme.clear);
 
+  /// Riding a route with the rider's eyes or from behind.
+  final ValueNotifier<RouteCamera> routeCamera = ValueNotifier(
+    RouteCamera.firstPerson,
+  );
+
   /// Positions, size and opacity of the training overlay tiles.
   final HudLayout hud = HudLayout();
 
@@ -51,6 +57,7 @@ class AppSettings {
     hrDevice,
     routeTrainerEffect,
     routeTheme,
+    routeCamera,
   ];
   bool _loading = false;
 
@@ -61,6 +68,7 @@ class AppSettings {
     'hrDevice': hrDevice.value?.toJson(),
     'routeTrainerEffect': routeTrainerEffect.value,
     'routeTheme': routeTheme.value.name,
+    'routeCamera': routeCamera.value.name,
     'hud': hud.toJson(),
   };
 
@@ -76,6 +84,8 @@ class AppSettings {
       routeTrainerEffect.value = effect.toDouble().clamp(0.0, 1.0);
     }
     routeTheme.value = RouteTheme.byName(j['routeTheme']) ?? routeTheme.value;
+    routeCamera.value =
+        RouteCamera.byName(j['routeCamera']) ?? routeCamera.value;
     hud.applyJson(j['hud']);
   }
 

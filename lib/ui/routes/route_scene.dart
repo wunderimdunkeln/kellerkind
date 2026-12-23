@@ -16,16 +16,22 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../player/workout_player.dart' show PlayerState;
 import '../../routes/environment/route_environment.dart';
+import '../../routes/route_plan.dart';
 import '../../routes/route_player.dart';
 import '../../routes/route_profile.dart';
 import '../../theme/tokens.dart';
+import 'rider/rider_motion.dart';
+import 'rider/rider_painter.dart';
+import 'rider/route_camera.dart';
 import 'route_scenery.dart';
 import 'scene_theme.dart';
 
+export 'rider/route_camera.dart' show RouteCamera;
 export 'route_scenery.dart' show RouteScenery;
 export 'scene_theme.dart' show RouteTheme;
 
 part 'scene_houses.dart';
+part 'scene_order.dart';
 part 'scene_sixties.dart';
 part 'scene_styles.dart';
 
@@ -36,9 +42,11 @@ class RouteScene extends StatefulWidget {
     required this.player,
     this.environment,
     this.theme = RouteTheme.clear,
+    this.camera = RouteCamera.firstPerson,
   });
   final RoutePlayer player;
   final RouteTheme theme;
+  final RouteCamera camera;
 
   /// The real surroundings; null draws an invented landscape.
   final RouteEnvironment? environment;
@@ -57,8 +65,14 @@ class _RouteSceneState extends State<RouteScene> {
   late final ValueNotifier<double> _shown = ValueNotifier(
     widget.player.distance,
   );
+  final RiderMotion _motion = RiderMotion();
   final Stopwatch _clock = Stopwatch();
   Timer? _timer;
+
+  /// Where the rider is by now: the last place from the player, moved on at
+  /// the current speed since.
+  late double _real = widget.player.distance;
+  late double _reported = widget.player.distance;
 
   @override
   void initState() {
@@ -72,22 +86,26 @@ class _RouteSceneState extends State<RouteScene> {
     widget.player.removeListener(_update);
     _timer?.cancel();
     _shown.dispose();
+    _motion.dispose();
     super.dispose();
   }
 
-  /// Frames only run while there is something moving.
+  bool get _moving =>
+      widget.player.state == PlayerState.running && widget.player.speedMs > 0;
+
+  /// Frames only run while there is something moving, and after a stop until
+  /// the rider has put a foot down.
   void _update() {
-    final p = widget.player;
-    final moving = p.state == PlayerState.running && p.speedMs > 0;
-    if (moving && _timer == null) {
+    if (widget.player.distance != _reported) {
+      _reported = _real = widget.player.distance;
+    }
+    if (_moving && _timer == null) {
       _clock
         ..reset()
         ..start();
       _timer = Timer.periodic(_frame, (_) => _advance());
-    } else if (!moving && _timer != null) {
-      _timer!.cancel();
-      _timer = null;
-      _shown.value = p.distance;
+    } else if (!_moving) {
+      _shown.value = widget.player.distance;
     }
   }
 
@@ -97,15 +115,39 @@ class _RouteSceneState extends State<RouteScene> {
     final p = widget.player;
     final dt = _clock.elapsedMicroseconds / 1e6;
     _clock.reset();
-    final next = _shown.value + p.speedMs * dt;
-    final error = p.distance - next;
-    _shown.value = error.abs() > 20 ? p.distance : next + error * 0.05;
+    if (_moving) {
+      _real += p.speedMs * dt;
+      final next = _shown.value + p.speedMs * dt;
+      final error = _real - next;
+      _shown.value = error.abs() > 20 ? _real : next + error * 0.05;
+    }
+    final metrics = p.readMetrics();
+    _motion.advance(
+      dt,
+      riding: p.state == PlayerState.running,
+      speed: p.speedMs,
+      grade: p.route.gradeAt(_shown.value),
+      curvature: _scenery.curvatureAt(_shown.value),
+      ftp: p.ftp,
+      power: metrics.power,
+      cadence: metrics.cadence,
+    );
+    if (!_moving && _motion.settled) {
+      _timer?.cancel();
+      _timer = null;
+    }
   }
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
     child: CustomPaint(
-      painter: RouteScenePainter(_scenery, _shown, theme: widget.theme),
+      painter: RouteScenePainter(
+        _scenery,
+        _shown,
+        theme: widget.theme,
+        camera: widget.camera,
+        motion: _motion,
+      ),
       size: Size.infinite,
       child: widget.environment == null
           ? null
@@ -144,19 +186,53 @@ class RouteScenePainter extends CustomPainter {
     this.scenery,
     this.distance, {
     this.theme = RouteTheme.clear,
+    this.camera = RouteCamera.firstPerson,
+    this.motion,
   }) : _look = theme.look,
-       super(repaint: Listenable.merge([distance, scenery.environment]));
+       super(
+         repaint: Listenable.merge([distance, motion, scenery.environment]),
+       );
 
   final RouteScenery scenery;
   final RouteTheme theme;
+  final RouteCamera camera;
+
+  /// Moves the figure and the eyes; null is a still picture.
+  final RiderMotion? motion;
   final SceneLook _look;
+
+  /// Collects what is painted, for tests.
+  @visibleForTesting
+  PaintedFaces? painted;
 
   /// Position on the route in metres; the picture follows it.
   final ValueNotifier<double> distance;
 
   static const _cameraHeight = 2.4;
+
+  /// In third person: how far the camera is behind the rider and above the
+  /// road, and how far to the left of the rider, so the road ahead stays
+  /// in view.
+  static const _behind = 5.2;
+  static const _behindHeight = 2.0;
+
+  /// Height of the horizon in the picture, from the top. Higher in third
+  /// person, so the tiles at the bottom do not cover the rider's legs.
+  static const _level = 0.44, _behindLevel = 0.36;
+  static const _behindSide = -1.35;
   static const _verge = EnvironmentSection.verge;
   static const _view = 900.0;
+
+  /// Metres of road behind the eyes that are drawn too: after a hairpin they
+  /// come back into the picture.
+  static const _past = 300.0;
+
+  /// What is closer to the eyes than this, or behind them, is cut off.
+  static const _near = 0.8;
+
+  /// How far the eyes look along the road, so the view turns into a bend a
+  /// little before the bike does.
+  static const _lookAhead = 6.0;
   static const _objectView = 330.0;
   static const _objectEvery = 11.0;
   static const _postEvery = 50.0;
@@ -169,6 +245,12 @@ class RouteScenePainter extends CustomPainter {
   double _centerX = 0;
   double _horizon = 0;
 
+  /// Where the eyes are on the map and how high, and the direction they look.
+  double _eyeNorth = 0, _eyeEast = 0;
+  double _eyeLevel = 0;
+  double _heading = 0;
+  double _aheadNorth = 1, _aheadEast = 0;
+
   /// One pixel of a picture 1080 pixels high, for line widths.
   double _unit = 1;
 
@@ -177,44 +259,81 @@ class RouteScenePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
+    final third = camera == RouteCamera.thirdPerson;
+    final m = motion;
     canvas.save();
     canvas.clipRect(Offset.zero & size);
-    final d = distance.value;
-    _focal = size.height * 0.95;
+    if (_look.drawn) canvas.save();
+    final picture = size;
+    final roll = m == null
+        ? 0.0
+        : third
+        ? m.lean * 0.12
+        : m.eyeRoll;
+    // Tilting the picture would leave its corners empty, so it is drawn
+    // larger by what the tilt needs.
+    final margin = Offset(
+      size.height / 2 * math.sin(roll.abs()),
+      size.width / 2 * math.sin(roll.abs()),
+    );
+    if (roll != 0) {
+      canvas
+        ..translate(size.width / 2, size.height / 2)
+        ..rotate(-roll)
+        ..translate(-size.width / 2 - margin.dx, -size.height / 2 - margin.dy);
+      size = Size(size.width + margin.dx * 2, size.height + margin.dy * 2);
+    }
+    // The place of the camera on the route.
+    final d = distance.value - (third ? _behind : 0);
+    _placeEyes(
+      d,
+      side: third
+          ? _riderSide(distance.value) + _behindSide
+          : (m?.eyeSide ?? 0),
+      height: third ? _behindHeight : _cameraHeight + (m?.eyeUp ?? 0),
+      turn: third ? 0 : (m?.eyeTurn ?? 0),
+    );
+    _focal = picture.height * 0.95;
     _centerX = size.width / 2;
-    _unit = size.height / 1080;
+    _unit = picture.height / 1080;
     // The view follows the slope halfway: a climb still rises ahead and a
     // descent drops away, but the road stays in the picture.
     final ahead =
         (_route.elevationAt(d + 40) - _route.elevationAt(d)) / 40 * 0.5;
-    _horizon = size.height * 0.44 + _focal * ahead;
+    _horizon =
+        picture.height * (third ? _behindLevel : _level) +
+        margin.dy +
+        _focal * ahead;
 
     _paintBackground(canvas, size, d);
-    final slices = _slices(d);
-    // Far to near, so hills hide what lies behind them.
-    final lines = _linesBySlice(slices, size);
-    final objects = _objectsBySlice(slices);
-    final street = _look.drawn ? _streetBySlice(slices, objects) : null;
-    for (var i = slices.length - 1; i > 0; i--) {
-      final near = slices[i - 1], far = slices[i];
-      final section = scenery.sectionAt((near.at + far.at) / 2);
-      section == null
-          ? _paintInvented(canvas, near, far, slices)
-          : _paintReal(
-              canvas,
-              section,
-              i > 1 ? slices[i - 2] : null,
-              near,
-              far,
-              lines: lines[i - 1],
-              objects: objects[i - 1],
-              slices: slices,
-            );
-      street?[i - 1]?.forEach((paint) => paint(canvas));
+    _paintSurroundings(canvas, d);
+    if (_look.night) _paintHeadlight(canvas, d);
+    if (third) _paintRider(canvas);
+    if (_look.drawn) {
+      // The dark corners belong to the picture and do not tilt with it.
+      canvas.restore();
+      _paintVignette(canvas, picture);
     }
-    if (_look.night) _paintHeadlight(canvas, size, slices);
-    if (_look.drawn) _paintVignette(canvas, size);
     canvas.restore();
+  }
+
+  void _paintRider(Canvas canvas) {
+    final at = distance.value;
+    final p = _pointAt(at).beside(_riderSide(at));
+    RiderPainter(
+      canvas,
+      RiderView(
+        focal: _focal,
+        center: Offset(_centerX, _horizon),
+        x: p.x,
+        height: p.height,
+        z: p.z,
+        turn: scenery.headingAt(at) - _heading,
+        slope: _route.gradeAt(at) / 100,
+      ),
+      motion ?? RiderMotion.riding(),
+      RiderLook.of(theme),
+    ).paint();
   }
 
   void _paintBackground(Canvas canvas, Size size, double d) {
@@ -228,7 +347,7 @@ class RouteScenePainter extends CustomPainter {
           colors: [_look.sky, _look.horizon ?? _look.haze],
         ).createShader(sky),
     );
-    final heading = scenery.headingAt(d);
+    final heading = _heading;
     if (_look.night) _paintNightSky(canvas, size, heading);
     if (scenery.sectionAt(d) != null) {
       _skyline(canvas, size, d, heading, _look.ridgeFar, far: true);
@@ -240,8 +359,25 @@ class RouteScenePainter extends CustomPainter {
     _ridge(canvas, size, heading, 41, 0.065, 1.7, _look.ridgeNear);
     canvas.drawRect(
       Rect.fromLTRB(0, _horizon - 1, size.width, size.height),
-      _paint..color = _fog(_look.ground, _view),
+      _plain(),
     );
+  }
+
+  /// Colour of the ground wherever no piece of it is painted: hazy at the
+  /// horizon and clear close by.
+  Paint _plain() {
+    double below(double away) => _focal * _cameraHeight / away;
+    return Paint()
+      ..shader = ui.Gradient.linear(
+        Offset(0, _horizon),
+        Offset(0, _horizon + below(15)),
+        [
+          _fog(_look.ground, _view),
+          _fog(_look.ground, 90),
+          _fog(_look.ground, 15),
+        ],
+        [0, below(90) / below(15), 1],
+      );
   }
 
   /// The real hills around, turning with the road. Below eye level, as seen
@@ -255,7 +391,7 @@ class RouteScenePainter extends CustomPainter {
     required bool far,
   }) {
     const step = 2 * math.pi / EnvironmentSection.skylineDirections;
-    final half = math.atan(size.width / 2 / _focal) * 1.25 + step;
+    final half = math.min(math.atan(size.width / 2 / _focal) + step * 2, 1.4);
     final first = ((heading - half) / step).floor();
     final last = ((heading + half) / step).ceil();
     final ground = Path()..moveTo(-1, size.height);
@@ -263,8 +399,11 @@ class RouteScenePainter extends CustomPainter {
       ..reset()
       ..moveTo(-1, size.height);
     for (var i = first; i <= last; i++) {
-      final x = _centerX + _focal * (i * step - heading);
-      var rise = scenery.skylineAt(d, i * step, far: far);
+      // Like everything else in the picture, or the hills would slide along
+      // behind the houses in a bend.
+      final turn = (i * step - heading).clamp(-1.5, 1.5);
+      final x = _centerX + _focal * math.tan(turn);
+      var rise = scenery.skylineAt(d, i * step, far: far) / math.cos(turn);
       // Drawn mountains are steeper than real ones.
       if (_look.drawn && far && rise > 0) rise *= 1.35;
       _path.lineTo(x, _horizon - _focal * rise);
@@ -279,7 +418,7 @@ class RouteScenePainter extends CustomPainter {
     ground
       ..lineTo(size.width + 1, size.height)
       ..close();
-    canvas.drawPath(ground, _paint..color = _fog(_look.ground, _view));
+    canvas.drawPath(ground, _plain());
   }
 
   /// An invented mountain silhouette that turns with the road.
@@ -300,10 +439,11 @@ class RouteScenePainter extends CustomPainter {
       ..reset()
       ..moveTo(-1, _horizon + 1);
     for (var i = first; i <= last; i++) {
-      final x = _centerX + _focal * (i * step - heading);
+      final x =
+          _centerX + _focal * math.tan((i * step - heading).clamp(-1.5, 1.5));
       final h = 0.55 + 0.45 * scenery.wave(i * step * detail * 4, purpose);
       final jag = 0.75 + 0.25 * scenery.random(i, purpose);
-      _path.lineTo(x, _horizon - size.height * height * h * jag);
+      _path.lineTo(x, _horizon - 1080 * _unit * height * h * jag);
     }
     _path
       ..lineTo(size.width + 1, _horizon + 1)
@@ -312,35 +452,116 @@ class RouteScenePainter extends CustomPainter {
     if (_look.drawn) _inkRidge(canvas, size, color);
   }
 
-  /// Cross sections of the road from near to far. They sit at fixed places
-  /// on the route, close together near the rider.
-  List<_Slice> _slices(double d) {
-    final out = <_Slice>[];
-    final base = _route.elevationAt(d) + _cameraHeight;
-    var s = 1.6;
-    var x = 0.0, z = s, angle = 0.0;
-    while (s < _view) {
-      final at = d + s;
-      out.add(_Slice(s, at, x, z, _route.elevationAt(at) - base));
-      final spacing = s < 60 ? 5.0 : (s < 300 ? 15.0 : 60.0);
-      var next = ((at / spacing).floor() + 1) * spacing - d;
-      if (next - s < 0.5) next += spacing;
-      final ds = next - s;
-      angle = (angle + _route.bendAt(at + ds / 2) * math.pi / 180 * ds).clamp(
-        -1.15,
-        1.15,
-      );
-      x += math.sin(angle) * ds;
-      z += math.cos(angle) * ds;
-      s = next;
+  void _placeEyes(
+    double d, {
+    required double side,
+    required double height,
+    required double turn,
+  }) {
+    final (north, east) = scenery.plan.placeAt(d, side);
+    _eyeNorth = north;
+    _eyeEast = east;
+    _eyeLevel = _route.elevationAt(d) + height;
+    _heading = scenery.headingAt(d + _lookAhead) + turn;
+    _aheadNorth = math.cos(_heading);
+    _aheadEast = math.sin(_heading);
+  }
+
+  /// A place on the map as seen by the eyes.
+  _Slice _seen(MapPoint place, double elevation) {
+    final n = place.$1 - _eyeNorth, e = place.$2 - _eyeEast;
+    return _Slice(
+      math.sqrt(n * n + e * e),
+      0,
+      e * _aheadNorth - n * _aheadEast,
+      n * _aheadNorth + e * _aheadEast,
+      elevation - _eyeLevel,
+    );
+  }
+
+  /// How far a place is in front of the eyes.
+  double _depth(MapPoint place) =>
+      (place.$1 - _eyeNorth) * _aheadNorth + (place.$2 - _eyeEast) * _aheadEast;
+
+  /// The middle of the road at a place on the route.
+  _Slice _pointAt(double at) {
+    final (rn, re) = scenery.plan.roadAt(at);
+    final (dn, de) = scenery.plan.forwardAt(at);
+    final n = rn - _eyeNorth, e = re - _eyeEast;
+    return _Slice(
+      math.sqrt(n * n + e * e),
+      at,
+      e * _aheadNorth - n * _aheadEast,
+      n * _aheadNorth + e * _aheadEast,
+      _route.elevationAt(at) - _eyeLevel,
+      // One metre to the right of the road.
+      dn * _aheadNorth + de * _aheadEast,
+      dn * _aheadEast - de * _aheadNorth,
+    );
+  }
+
+  /// Where the ground [lateral] metres beside the road is in the picture
+  /// painted last.
+  @visibleForTesting
+  Offset placeOf(double at, double lateral, [double height = 0]) {
+    final p = _pointAt(at).beside(lateral);
+    return Offset(_x(p, 0), _y(p, height));
+  }
+
+  /// [aside] metres to the right of [s] in the picture.
+  double _x(_Slice s, double aside) =>
+      _centerX + _focal * (s.x + aside) / math.max(s.z, 0.3);
+  double _y(_Slice s, double height) =>
+      _horizon - _focal * (s.height + height) / math.max(s.z, 0.3);
+
+  /// Whether all of these lie behind the eyes or beside the picture. [room] is
+  /// how far they reach around their places.
+  bool _outside(List<_Slice> places, [double room = 0]) {
+    final half = _centerX / _focal;
+    var behind = true, left = true, right = true;
+    for (final p in places) {
+      if (p.z + room > _near) behind = false;
+      if (p.x + room > -half * p.z) left = false;
+      if (p.x - room < half * p.z) right = false;
+    }
+    return behind || left || right;
+  }
+
+  /// The part of a face that lies in front of the eyes, in the picture.
+  List<Offset> _clipped(List<_Slice> face) {
+    final out = <Offset>[];
+    var last = face.last;
+    for (final p in face) {
+      if ((p.z > _near) != (last.z > _near)) {
+        final cut = last.mix(p, (_near - last.z) / (p.z - last.z));
+        out.add(Offset(_x(cut, 0), _y(cut, 0)));
+      }
+      if (p.z > _near) out.add(Offset(_x(p, 0), _y(p, 0)));
+      last = p;
     }
     return out;
   }
 
-  double _x(_Slice s, double lateral) =>
-      _centerX + _focal * (s.x + lateral) / s.z;
-  double _y(_Slice s, double height) =>
-      _horizon - _focal * (s.height + height) / s.z;
+  /// Fills a piece of ground or a wall. It is drawn a little larger than it
+  /// is, so no seam shows to the next one.
+  void _fillFace(Canvas canvas, List<_Slice> face, Color color) {
+    final points = _clipped(face);
+    if (points.length < 3) return;
+    var middle = Offset.zero;
+    for (final p in points) {
+      middle += p / points.length.toDouble();
+    }
+    _path
+      ..reset()
+      ..addPolygon([
+        for (final p in points)
+          () {
+            final out = p - middle, length = out.distance;
+            return length < 0.5 ? p : p + out * (0.9 / length);
+          }(),
+      ], true);
+    canvas.drawPath(_path, _paint..color = color);
+  }
 
   Color _fog(Color c, double s) =>
       Color.lerp(c, _look.haze, (s / _view * 0.85).clamp(0.0, 0.85))!;
@@ -359,85 +580,22 @@ class RouteScenePainter extends CustomPainter {
     _Slice far,
     double from,
     double to,
-    Color color, {
-    double? farTo,
-    double nearRise = 0,
-    double farRise = 0,
-  }) {
-    // The overlap with the nearer slice hides the seam between the two.
-    _path
-      ..reset()
-      ..moveTo(_x(far, from), _y(far, 0))
-      ..lineTo(_x(far, farTo ?? to), _y(far, farRise))
-      ..lineTo(_x(near, to), _y(near, nearRise) + 1.5)
-      ..lineTo(_x(near, from), _y(near, 0) + 1.5)
-      ..close();
-    canvas.drawPath(_path, _paint..color = color);
-  }
-
-  /// How far to the [side] the land has to go to fill the picture.
-  double _reach(_Slice s, int side) =>
-      math.max(30, s.z * (_centerX + 40) / _focal - side * s.x);
+    Color color,
+  ) => _patch(canvas, near, far, (from, 0), (to, 0), (from, 0), (to, 0), color);
 
   /// Colours alternate every 30 m, which makes the speed visible.
-  static bool _alternate(_Slice near, _Slice far) =>
-      ((near.at + far.at) / 2 / 30).floor().isEven;
-
-  void _paintInvented(
-    Canvas canvas,
-    _Slice near,
-    _Slice far,
-    List<_Slice> slices,
-  ) {
-    final mid = (near.at + far.at) / 2;
-    final alt = _alternate(near, far);
-    for (final side in const [-1, 1]) {
-      final reachNear = _reach(near, side), reachFar = _reach(far, side);
-      final land = scenery.inventedLandAt(mid, side);
-      final ground = _fog(_groundColor(land, alt), far.s);
-      _quad(
-        canvas,
-        near,
-        far,
-        side * _verge,
-        side * reachNear,
-        ground,
-        farTo: side * reachFar,
-        nearRise: scenery.inventedRise(near.at, side, reachNear),
-        farRise: scenery.inventedRise(far.at, side, reachFar),
-      );
-      _quad(
-        canvas,
-        near,
-        far,
-        0,
-        side * _verge,
-        _fog(_groundColor(InventedLand.meadow, !alt), far.s),
-      );
-    }
-    _paintRoad(canvas, near, far, slices);
-    if (near.s < _objectView) {
-      _paintObjects(canvas, near, far, slices);
-      _paintRoadside(
-        canvas,
-        near,
-        far,
-        slices,
-        (side) => scenery.inventedLandAt(mid, side) == InventedLand.village,
-      );
-    }
+  bool _alternate(_Slice near, _Slice far) {
+    // Whole pieces between points of the route.
+    final step = _route.stepM, every = math.max(1, (30 / step).round());
+    return ((near.at + far.at) / 2 / step / every).floor().isEven;
   }
 
-  void _paintRoad(Canvas canvas, _Slice near, _Slice far, List<_Slice> slices) {
+  void _paintRoad(Canvas canvas, _Slice near, _Slice far) {
     if (_look.drawn) {
-      _paintBrokenRoad(canvas, near, far, slices);
-      final end = _route.lengthM;
-      if (near.at < end && far.at >= end) _paintFinish(canvas, near, far, end);
-      return;
+      return _paintBrokenRoad(canvas, near, far);
     }
     final alt = _alternate(near, far);
     final mid = (near.at + far.at) / 2;
-    final end = _route.lengthM;
     final a = _roadHalf(near.at), b = _roadHalf(far.at);
     // From [left] to [right], measured from the edges of the road.
     void along(double side, double left, double right, Color color) => _patch(
@@ -471,118 +629,13 @@ class RouteScenePainter extends CustomPainter {
         _quad(canvas, near, far, -0.08, 0.08, line);
       }
     }
-    if (near.at < end && far.at >= end) _paintFinish(canvas, near, far, end);
   }
 
   double _roadHalf(double at) => scenery.roadHalfAt(at);
 
-  /// The camera view of a point between two slices.
-  _Slice _between(_Slice a, _Slice b, double at) {
-    final f = (at - a.at) / (b.at - a.at);
-    double mix(double p, double q) => p + (q - p) * f;
-    return _Slice(
-      mix(a.s, b.s),
-      at,
-      mix(a.x, b.x),
-      mix(a.z, b.z),
-      mix(a.height, b.height),
-    );
-  }
-
-  void _paintObjects(
-    Canvas canvas,
-    _Slice near,
-    _Slice far,
-    List<_Slice> slices,
-  ) {
-    for (
-      var n = (far.at / _objectEvery).ceil() - 1;
-      n * _objectEvery >= near.at;
-      n--
-    ) {
-      final p = _between(near, far, n * _objectEvery);
-      if (p.s < 5 || p.s > _objectView) continue;
-      for (final side in const [-1, 1]) {
-        _paintObject(canvas, p, n, side, slices);
-      }
-    }
-  }
-
-  /// Posts, lamps or telegraph poles; [town] tells on which side people live.
-  void _paintRoadside(
-    Canvas canvas,
-    _Slice near,
-    _Slice far,
-    List<_Slice> slices,
-    bool Function(int side) town,
-  ) {
-    if (_look.drawn) {
-      _paintTufts(canvas, near, far);
-      return _paintPoles(canvas, near, far, slices);
-    }
-    _paintPosts(canvas, near, far);
-    if (_look.night) _paintLamps(canvas, near, far, town);
-  }
-
-  void _paintPosts(Canvas canvas, _Slice near, _Slice far) {
-    for (
-      var n = (far.at / _postEvery).ceil() - 1;
-      n * _postEvery >= near.at;
-      n--
-    ) {
-      final p = _between(near, far, n * _postEvery);
-      if (p.s < 4 || p.s > 200) continue;
-      for (final side in const [-1, 1]) {
-        final lateral = side * (_roadHalf(p.at) + 0.8);
-        _box(canvas, p, lateral, 0.07, 0, 1, _fog(_look.post, p.s));
-        _box(
-          canvas,
-          p,
-          lateral,
-          0.07,
-          0.7,
-          0.85,
-          // Reflectors shine back however far they are.
-          _look.night ? _look.postMark : _fog(_look.postMark, p.s),
-        );
-      }
-    }
-  }
-
-  void _paintObject(
-    Canvas canvas,
-    _Slice p,
-    int n,
-    int side,
-    List<_Slice> slices,
-  ) {
-    final land = scenery.inventedLandAt(p.at, side);
-    final chance = scenery.random(n, 50 + side);
-    final density = switch (land) {
-      InventedLand.forest => 0.95,
-      InventedLand.meadow => 0.28,
-      InventedLand.field => 0.08,
-      InventedLand.village => 0.5,
-      InventedLand.alpine => 0.2,
-    };
-    if (chance > density) return;
-    final place = scenery.random(n, 60 + side);
-    final size = scenery.random(n, 70 + side);
-    final spread = land == InventedLand.forest ? 14.0 : 30.0;
-    final lateral = side * (_verge + 2.5 + place * spread);
-    final rise = scenery.inventedRise(p.at, side, lateral.abs());
-    if (land == InventedLand.village && size > 0.35) {
-      _look.drawn
-          ? _inventedVillageHouse(canvas, p, lateral, rise, n, size, slices)
-          : _house(canvas, p, lateral + side * 5, rise, n, size);
-    } else if (land == InventedLand.alpine) {
-      _rock(canvas, p, lateral, rise, 0.8 + size * 2);
-    } else if (land == InventedLand.forest ? place < 0.7 : size > 0.7) {
-      _conifer(canvas, p, lateral, rise, 7 + size * 7);
-    } else {
-      _leafTree(canvas, p, lateral, rise, 5 + size * 4);
-    }
-  }
+  /// Where the rider is across the road: keeps right, but on a narrow lane
+  /// away from its broken edge.
+  double _riderSide(double at) => math.min(0.95, (_roadHalf(at) - 0.55) * 0.4);
 
   // ---- The real surroundings ----
 
@@ -611,136 +664,12 @@ class RouteScenePainter extends CustomPainter {
     (double, double) farIn,
     (double, double) farOut,
     Color color,
-  ) {
-    _path
-      ..reset()
-      ..moveTo(_x(far, farIn.$1), _y(far, farIn.$2))
-      ..lineTo(_x(far, farOut.$1), _y(far, farOut.$2))
-      ..lineTo(_x(near, nearOut.$1), _y(near, nearOut.$2) + 1.5)
-      ..lineTo(_x(near, nearIn.$1), _y(near, nearIn.$2) + 1.5)
-      ..close();
-    canvas.drawPath(_path, _paint..color = color);
-  }
-
-  void _paintReal(
-    Canvas canvas,
-    SceneSection section,
-    _Slice? nearer,
-    _Slice near,
-    _Slice far, {
-    required List<_Quad>? lines,
-    required List<Object>? objects,
-    required List<_Slice> slices,
-  }) {
-    const strips = EnvironmentSection.strips;
-    final alt = _alternate(near, far);
-    final mid = (near.at + far.at) / 2;
-    for (final side in const [-1, 1]) {
-      final reach = math.max(_reach(near, side), _reach(far, side));
-      // From outside to inside, so a bank hides the low land behind it.
-      for (var k = strips.length - 1; k >= 0; k--) {
-        final inner = k == 0 ? _verge : strips[k - 1];
-        if (inner > reach) continue;
-        final outer = k == strips.length - 1
-            ? math.max(reach, strips[k])
-            : strips[k];
-        final land = scenery.landAt(section, mid, side, k);
-        final canopy = _isCanopy(land, k);
-        final up = canopy ? RouteScenery.canopyHeight : 0.0;
-        double rise(_Slice s, int strip) =>
-            strip < 0 ? 0 : scenery.riseAt(s.at, side, strip);
-        final nearIn = rise(near, k - 1), nearOut = rise(near, k);
-        final farIn = rise(far, k - 1), farOut = rise(far, k);
-        _patch(
-          canvas,
-          near,
-          far,
-          (side * inner, nearIn + up),
-          (side * outer, nearOut + up),
-          (side * inner, farIn + up),
-          (side * outer, farOut + up),
-          _fog(
-            canopy
-                ? (alt ? _look.canopy.$1 : _look.canopy.$2)
-                : _slopeColor(land, alt, (nearOut - nearIn) / (outer - inner)),
-            far.s,
-          ),
-        );
-        if (_look.drawn && !canopy && near.s < 160) {
-          _inkSlope(
-            canvas,
-            near,
-            far,
-            (side * inner, nearIn, farIn),
-            (side * outer, nearOut, farOut),
-          );
-        }
-        if (!canopy) continue;
-        final edge = _fog(_look.canopyEdge.$1, far.s);
-        // The edge of the forest along the road …
-        if (!_isCanopy(scenery.landAt(section, mid, side, k - 1), k - 1)) {
-          _forestEdge(canvas, near, far, side * inner, nearIn, farIn);
-        }
-        // … and where it begins ahead.
-        final before = nearer == null
-            ? null
-            : scenery.sectionAt((nearer.at + near.at) / 2);
-        if (before != null &&
-            !_isCanopy(
-              scenery.landAt(before, (nearer!.at + near.at) / 2, side, k),
-              k,
-            )) {
-          _patch(
-            canvas,
-            near,
-            near,
-            (side * inner, nearIn),
-            (side * outer, nearOut),
-            (side * inner, nearIn + up),
-            (side * outer, nearOut + up),
-            edge,
-          );
-        }
-      }
-    }
-    final bridge = scenery.overWater(section, mid);
-    for (final side in const [-1, 1]) {
-      _quad(
-        canvas,
-        near,
-        far,
-        0,
-        side * _verge,
-        _fog(_landColor(bridge ? Land.water : Land.meadow, !alt), far.s),
-      );
-    }
-    if (lines != null) {
-      for (final q in lines) {
-        _path
-          ..reset()
-          ..addPolygon(q.corners, true);
-        canvas.drawPath(_path, _paint..color = q.color);
-      }
-    }
-    _paintRoad(canvas, near, far, slices);
-    if (bridge) _paintRailing(canvas, near, far);
-    if (objects != null) {
-      for (final o in objects.reversed) {
-        o is Plant
-            ? _paintPlant(canvas, o, near, far)
-            : _paintBuilding(canvas, o as SceneBuilding, slices);
-      }
-    }
-    if (near.s < _objectView && !bridge) {
-      _paintRoadside(
-        canvas,
-        near,
-        far,
-        slices,
-        (side) => scenery.landAt(section, mid, side, 0) == Land.settlement,
-      );
-    }
-  }
+  ) => _fillFace(canvas, [
+    far.beside(farIn.$1, farIn.$2),
+    far.beside(farOut.$1, farOut.$2),
+    near.beside(nearOut.$1, nearOut.$2),
+    near.beside(nearIn.$1, nearIn.$2),
+  ], color);
 
   /// The first row of a forest beside the road: a wall with treetops.
   void _forestEdge(
@@ -753,9 +682,9 @@ class RouteScenePainter extends CustomPainter {
   ) {
     const height = RouteScenery.canopyHeight, spacing = 5.0;
     Offset at(double f, double up) {
-      final p = _between(near, far, near.at + (far.at - near.at) * f);
+      final p = _pointAt(near.at + (far.at - near.at) * f).beside(lateral);
       return Offset(
-        _x(p, lateral),
+        _x(p, 0),
         _y(p, nearGround + (farGround - nearGround) * f + up),
       );
     }
@@ -799,6 +728,14 @@ class RouteScenePainter extends CustomPainter {
     canvas.drawPath(_path, _paint..color = _fog(color, far.s));
   }
 
+  /// A white post with a reflector.
+  void _paintPost(Canvas canvas, _Slice p) {
+    _box(canvas, p, 0, 0.07, 0, 1, _fog(_look.post, p.s));
+    // Reflectors shine back however far they are.
+    final mark = _look.night ? _look.postMark : _fog(_look.postMark, p.s);
+    _box(canvas, p, 0, 0.07, 0.7, 0.85, mark);
+  }
+
   void _paintRailing(Canvas canvas, _Slice near, _Slice far) {
     final a = _roadHalf(near.at) + 0.7, b = _roadHalf(far.at) + 0.7;
     for (final side in const [-1, 1]) {
@@ -820,194 +757,103 @@ class RouteScenePainter extends CustomPainter {
     }
   }
 
-  /// Index of the slice right before [at].
-  static int _sliceAt(List<_Slice> slices, double at) {
-    var low = 0, high = slices.length - 2;
-    while (low < high) {
-      final mid = (low + high + 1) >> 1;
-      slices[mid].at <= at ? low = mid : high = mid - 1;
-    }
-    return low;
-  }
-
-  /// Where a point [height] metres above the ground is in the picture. What
-  /// lies behind the rider is moved to the edge of the view.
-  Offset _place(
-    List<_Slice> slices,
-    double at,
-    double lateral, [
-    double height = 0,
-  ]) {
-    final a = at.clamp(slices.first.at, slices.last.at);
-    final i = _sliceAt(slices, a);
-    final p = _between(slices[i], slices[i + 1], a);
-    return Offset(_x(p, lateral), _y(p, scenery.groundAt(a, lateral) + height));
-  }
-
-  /// Roads, railways and rivers in view, by the slice they are drawn with:
-  /// the nearest they touch, so its ground does not cover them.
-  Map<int, List<_Quad>> _linesBySlice(List<_Slice> slices, Size size) {
-    final out = <int, List<_Quad>>{};
-    final from = slices.first.at;
-    final to = math.min(from + _lineView, slices.last.at);
-    for (final section in scenery.sectionsBetween(from, to)) {
-      for (final l in section.lines) {
-        if (l.to < from || l.from > to) continue;
-        for (var i = 0; i < l.at.length - 1; i++) {
-          _addPieces(out, slices, l, i, from, to, size);
-        }
-      }
-    }
-    return out;
-  }
-
-  /// Direction across line [l] at its point [i], as long as half its width.
-  static (double, double) _across(EnvironmentLine l, int i) {
-    final a = math.max(0, i - 1), b = math.min(l.at.length - 1, i + 1);
-    final ds = l.at[b] - l.at[a], dl = l.lateral[b] - l.lateral[a];
-    final length = math.sqrt(ds * ds + dl * dl);
-    if (length < 0.01) return (0, l.kind.halfWidth);
-    return (-dl / length * l.kind.halfWidth, ds / length * l.kind.halfWidth);
-  }
-
-  void _addPieces(
-    Map<int, List<_Quad>> out,
-    List<_Slice> slices,
-    EnvironmentLine l,
-    int i,
-    double from,
-    double to,
-    Size size,
+  /// Things grow out of the ground at the far end of the view instead of
+  /// popping up: [draw] is scaled around their [foot].
+  void _growing(
+    Canvas canvas,
+    Offset foot,
+    double s,
+    double view,
+    VoidCallback draw,
   ) {
-    final a0 = l.at[i], a1 = l.at[i + 1];
-    if (math.max(a0, a1) < from || math.min(a0, a1) > to) return;
-    final l0 = l.lateral[i], l1 = l.lateral[i + 1];
-    final (as0, al0) = _across(l, i);
-    final (as1, al1) = _across(l, i + 1);
-    // Short pieces close by, so lines follow the ground and the bends.
-    final piece = math.min(a0, a1) - from < 100 ? 8.0 : 20.0;
-    final steps = math.max(
-      1,
-      (math.max((a1 - a0).abs(), (l1 - l0).abs()) / piece).ceil(),
-    );
-    final cuts = [for (var k = 0; k <= steps; k++) k / steps];
-    // Everything ends at the ridden road. Other roads reach a little into it
-    // where its edge is broken.
-    final inset = _look.drawn && l.kind.paved ? 0.6 : 0.0;
-    if (l0 != l1) {
-      final half = math.max(
-        0.0,
-        _roadHalf((a0 + a1) / 2) - inset - l.kind.halfWidth,
-      );
-      for (final edge in [-half, half]) {
-        final t = (edge - l0) / (l1 - l0);
-        if (t > 0 && t < 1) cuts.add(t);
-      }
-      cuts.sort();
-    }
-    for (var k = 0; k < cuts.length - 1; k++) {
-      final t0 = cuts[k], t1 = cuts[k + 1];
-      double mix(double p, double q, double t) => p + (q - p) * t;
-      final s0 = mix(a0, a1, t0), s1 = mix(a0, a1, t1);
-      final x0 = mix(l0, l1, t0), x1 = mix(l0, l1, t1);
-      final middle = (x0 + x1) / 2;
-      final edge = _roadHalf((s0 + s1) / 2) - inset;
-      // What joins at an angle needs its full width up to the edge, so it goes
-      // on for a bit, with its corners moved back to the edge.
-      if (middle.abs() < edge - l.kind.halfWidth) continue;
-      double beside(double x) =>
-          middle < 0 ? math.min(x, -edge) : math.max(x, edge);
-      final ds0 = mix(as0, as1, t0), dl0 = mix(al0, al1, t0);
-      final ds1 = mix(as0, as1, t1), dl1 = mix(al0, al1, t1);
-      final nearest = math.min(
-        math.min(s0 - ds0, s0 + ds0),
-        math.min(s1 - ds1, s1 + ds1),
-      );
-      final furthest = math.max(
-        math.max(s0 - ds0, s0 + ds0),
-        math.max(s1 - ds1, s1 + ds1),
-      );
-      if (furthest < from || nearest > to) continue;
-      final corners = [
-        _place(slices, s0 - ds0, beside(x0 - dl0)),
-        _place(slices, s1 - ds1, beside(x1 - dl1)),
-        _place(slices, s1 + ds1, beside(x1 + dl1)),
-        _place(slices, s0 + ds0, beside(x0 + dl0)),
-      ];
-      if (corners.every((c) => c.dx < 0) ||
-          corners.every((c) => c.dx > size.width)) {
-        continue;
-      }
-      (out[_sliceAt(slices, math.max(nearest, from))] ??= []).add(
-        _Quad(corners, _fog(_look.lines[l.kind]!, nearest - from)),
-      );
-    }
+    const over = 60.0;
+    final size = (view - s) / over;
+    if (size >= 1) return draw();
+    if (size <= 0) return;
+    canvas
+      ..save()
+      ..translate(foot.dx, foot.dy)
+      ..scale(size)
+      ..translate(-foot.dx, -foot.dy);
+    draw();
+    canvas.restore();
   }
 
-  /// Trees and buildings in view by slice, near to far.
-  Map<int, List<Object>> _objectsBySlice(List<_Slice> slices) {
-    final out = <int, List<Object>>{};
-    final from = slices.first.at;
-    // Long buildings can begin behind the rider.
-    for (final section in scenery.sectionsBetween(from - 60, from + 460)) {
-      for (final o in section.objects) {
-        final double at;
-        if (o is Plant) {
-          at = o.at;
-          if (at < from + 3 || at > from + _objectView) continue;
-        } else {
-          final b = o as SceneBuilding;
-          if (2 * b.data.at - b.from < from + 1) continue;
-          if (b.from > from + _buildingView) continue;
-          at = math.max(b.from, from);
-        }
-        (out[_sliceAt(slices, at)] ??= []).add(o);
-      }
-    }
-    return out;
-  }
-
-  void _paintPlant(Canvas canvas, Plant o, _Slice near, _Slice far) {
-    final p = _between(near, far, o.at);
-    final base = scenery.groundAt(o.at, o.lateral);
+  void _paintPlant(Canvas canvas, Plant o, _Slice p) {
+    final base = scenery.surfaceAt(o.at, o.lateral) - _route.elevationAt(o.at);
+    painted?.feet.add((p.x, p.z, p.height + base));
     final detailed = p.s < _detailView;
-    switch (o.kind) {
-      case PlantKind.conifer:
-        _conifer(canvas, p, o.lateral, base, o.height, detailed: detailed);
-      case PlantKind.leafTree:
-        _leafTree(canvas, p, o.lateral, base, o.height, detailed: detailed);
-      case PlantKind.rock:
-        _rock(canvas, p, o.lateral, base, o.height);
-    }
+    final foot = Offset(_x(p, 0), _y(p, base));
+    _growing(
+      canvas,
+      foot,
+      p.s,
+      _objectView,
+      () => switch (o.kind) {
+        PlantKind.conifer => _conifer(
+          canvas,
+          p,
+          0,
+          base,
+          o.height,
+          detailed: detailed,
+        ),
+        PlantKind.leafTree => _leafTree(
+          canvas,
+          p,
+          0,
+          base,
+          o.height,
+          detailed: detailed,
+        ),
+        PlantKind.rock => _rock(canvas, p, 0, base, o.height),
+      },
+    );
   }
 
-  void _paintBuilding(Canvas canvas, SceneBuilding b, List<_Slice> slices) {
-    if (_look.drawn) return _drawnBuilding(canvas, b, slices);
+  /// Elevation the floors of a house are measured from, and that of the ground
+  /// along its walls. The door is on the side of the road and must not be
+  /// buried, so the highest ground there counts.
+  (double, List<List<double>>) _groundOf(SceneBuilding b) {
+    final feet = scenery.feetOf(b);
+    final (north, east) = scenery.plan.forwardAt(b.data.at);
+    final side = b.data.lateral < 0 ? -1 : 1;
+    var front = 0, best = double.infinity;
+    for (var i = 0; i < 4; i++) {
+      final (n0, e0) = b.places[i];
+      final (n1, e1) = b.places[(i + 1) % 4];
+      final (nc, ec) = b.places[(i + 2) % 4];
+      // The middle of this wall, seen from the middle of the house.
+      final n = (n0 + n1) / 2 - (n0 + nc) / 2;
+      final e = (e0 + e1) / 2 - (e0 + ec) / 2;
+      final away =
+          (e * north - n * east) *
+          side /
+          math.max(0.1, math.sqrt(n * n + e * e));
+      if (away < best) (best, front) = (away, i);
+    }
+    return (feet[front].reduce(math.max), feet);
+  }
+
+  void _paintBuilding(Canvas canvas, SceneBuilding b, double s) {
+    if (_look.drawn) return _drawnBuilding(canvas, b, s);
     final d = b.data;
-    final s = math.max(0.0, b.from - slices.first.at);
-    // On a slope the walls reach down to the lowest corner.
-    final heights = [for (final c in b.corners) scenery.groundAt(c.$1, c.$2)];
-    final low = heights.reduce(math.min) - 0.5;
-    final ground = heights.reduce((a, h) => a + h) / 4;
+    final (ground, feet) = _groundOf(b);
     final eaves = ground + d.height;
     final seed = (d.at * 3).round() + (d.lateral * 17).round();
-    Offset at((double, double) c, double height) {
-      final a = c.$1.clamp(slices.first.at, slices.last.at);
-      final i = _sliceAt(slices, a);
-      final p = _between(slices[i], slices[i + 1], a);
-      return Offset(_x(p, c.$2), _y(p, height));
-    }
 
-    final bottom = [for (final c in b.corners) at(c, low)];
     final flat = b.flatRoof;
     // The map gives the height of the ridge, not of the walls.
     final gable = flat ? 0.0 : math.min(d.halfWidth * 0.75, d.height * 0.45);
-    final top = [for (final c in b.corners) at(c, eaves - gable)];
+    final floor = [for (final c in b.places) _seen(c, ground)];
+    final top = [for (final c in b.places) _seen(c, eaves - gable)];
     final (light, dark) =
         _look.walls[(b.look * _look.walls.length).floor() % _look.walls.length];
 
     /// Paints a face if it looks towards the rider.
-    bool face(List<Offset> corners, Color color) {
+    bool face(List<_Slice> places, Color color) {
+      final corners = _clipped(places);
+      if (corners.length < 3) return false;
       var turning = 0.0;
       for (var i = 0, j = corners.length - 1; i < corners.length; j = i++) {
         turning +=
@@ -1025,11 +871,11 @@ class RouteScenePainter extends CustomPainter {
       face(top, _look.flatRoof);
     } else {
       final roof = b.look * 7 % 1 < 0.7 ? _look.tiledRoof : _look.slateRoof;
-      (double, double) half(int i, int j) => (
-        (b.corners[i].$1 + b.corners[j].$1) / 2,
-        (b.corners[i].$2 + b.corners[j].$2) / 2,
+      MapPoint half(int i, int j) => (
+        (b.places[i].$1 + b.places[j].$1) / 2,
+        (b.places[i].$2 + b.places[j].$2) / 2,
       );
-      final front = at(half(0, 1), eaves), back = at(half(2, 3), eaves);
+      final front = _seen(half(0, 1), eaves), back = _seen(half(2, 3), eaves);
       face([top[1], top[2], back, front], roof.$1);
       face([top[3], top[0], front, back], roof.$2);
       face([top[0], top[1], front], light);
@@ -1038,13 +884,23 @@ class RouteScenePainter extends CustomPainter {
     for (var i = 0; i < 4; i++) {
       final j = (i + 1) % 4;
       final long = i.isOdd;
-      if (!face([bottom[i], bottom[j], top[j], top[i]], long ? dark : light)) {
+      final (n0, e0) = b.places[i];
+      final (n1, e1) = b.places[j];
+      final parts = feet[i].length - 1;
+      final foot = [
+        for (final (k, g) in feet[i].indexed)
+          _seen((n0 + (n1 - n0) * k / parts, e0 + (e1 - e0) * k / parts), g),
+      ];
+      painted?.walls.add(_probe(foot));
+      if (!face([...foot, top[j], top[i]], long ? dark : light)) {
         continue;
       }
-      if (s < (_look.night ? _objectView : _detailView)) {
+      final wall = [floor[i], floor[j], top[j], top[i]];
+      if (s < (_look.night ? _objectView : _detailView) &&
+          wall.every((c) => c.z > _near)) {
         _windows(
           canvas,
-          [bottom[i], bottom[j], top[j], top[i]],
+          [for (final c in wall) Offset(_x(c, 0), _y(c, 0))],
           (long ? d.halfLength : d.halfWidth) * 2,
           d.height - gable,
           s,
@@ -1155,15 +1011,7 @@ class RouteScenePainter extends CustomPainter {
       ], _look.coniferFar);
       return;
     }
-    _box(
-      canvas,
-      p,
-      x,
-      h * 0.03,
-      base - 0.5,
-      base + h * 0.2,
-      _fog(_look.trunk, p.s),
-    );
+    _box(canvas, p, x, h * 0.03, base, base + h * 0.2, _fog(_look.trunk, p.s));
     for (final (from, to, half) in [(0.15, 0.65, w), (0.42, 1.0, w * 0.72)]) {
       _shape(canvas, p, x, base, [
         (-half, h * from),
@@ -1196,7 +1044,7 @@ class RouteScenePainter extends CustomPainter {
         p,
         x,
         h * 0.035,
-        base - 0.5,
+        base,
         base + h * 0.4,
         _fog(_look.leafTrunk, p.s),
       );
@@ -1221,27 +1069,27 @@ class RouteScenePainter extends CustomPainter {
 
   void _rock(Canvas canvas, _Slice p, double x, double base, double h) {
     _shape(canvas, p, x, base, [
-      (-h, -0.3),
+      (-h, 0.0),
       (-h * 0.6, h * 0.7),
       (h * 0.1, h),
       (h, h * 0.35),
-      (h * 1.1, -0.3),
+      (h * 1.1, 0.0),
     ], _look.rock.$1);
     _shape(canvas, p, x, base, [
       (h * 0.1, h),
       (h, h * 0.35),
-      (h * 1.1, -0.3),
-      (h * 0.3, -0.3),
+      (h * 1.1, 0.0),
+      (h * 0.3, 0.0),
     ], _look.rock.$2);
     _ink(
       canvas,
       [
         for (final (dx, dy) in [
-          (-h, -0.3),
+          (-h, 0.0),
           (-h * 0.6, h * 0.7),
           (h * 0.1, h),
           (h, h * 0.35),
-          (h * 1.1, -0.3),
+          (h * 1.1, 0.0),
         ])
           Offset(_x(p, x + dx), _y(p, base + dy)),
       ],
@@ -1251,46 +1099,8 @@ class RouteScenePainter extends CustomPainter {
     );
   }
 
-  void _house(
-    Canvas canvas,
-    _Slice p,
-    double x,
-    double base,
-    int n,
-    double size,
-  ) {
-    final night = _look.night;
-    final w = 3.5 + size * 2, h = 4 + size * 2;
-    final roof = scenery.random(n, 80) < 0.7
-        ? _look.tiledRoof.$1
-        : _look.slateRoof.$1;
-    _shape(canvas, p, x, base, [
-      (-w, -1.5),
-      (-w, h),
-      (w, h),
-      (w, -1.5),
-    ], _look.walls.first.$1);
-    _shape(canvas, p, x, base, [
-      (-w * 1.12, h),
-      (-w * 0.55, h * 1.55),
-      (w * 0.55, h * 1.55),
-      (w * 1.12, h),
-    ], roof);
-    for (final dx in [-w * 0.5, w * 0.5]) {
-      final lit = night && scenery.random(n, dx < 0 ? 251 : 252) < 0.6;
-      _shape(canvas, p, x + dx, base, [
-        (-0.6, h * 0.4),
-        (-0.6, h * 0.7),
-        (0.6, h * 0.7),
-        (0.6, h * 0.4),
-      ], lit ? const Color(0xFFFFC765) : _look.window);
-    }
-  }
-
-  void _paintFinish(Canvas canvas, _Slice near, _Slice far, double end) {
-    final p = _between(near, far, end);
-    if (p.s < 3) return;
-    final half = _roadHalf(end) + 1;
+  void _paintFinish(Canvas canvas, _Slice p) {
+    final half = _roadHalf(p.at) + 1;
     for (final x in [-half, half]) {
       _box(canvas, p, x, 0.15, 0, 5.2, _fog(KkColors.ink, p.s));
     }
@@ -1312,24 +1122,52 @@ class RouteScenePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(RouteScenePainter old) =>
-      old.scenery != scenery || old.distance != distance || old.theme != theme;
+      old.scenery != scenery ||
+      old.distance != distance ||
+      old.theme != theme ||
+      old.camera != camera ||
+      old.motion != motion;
 }
 
-/// A piece of a road or river in the picture.
-class _Quad {
-  const _Quad(this.corners, this.color);
-  final List<Offset> corners;
-  final Color color;
-}
-
-/// A cross section of the road as seen from the rider: [s] metres ahead
-/// along the road, at [at] on the route, [x] to the right, [z] straight
-/// ahead and [height] above eye level.
+/// A place as seen by the eyes: [s] metres away, [x] to the right, [z]
+/// straight ahead and [height] above eye level. On the road it also knows its
+/// place on the route, [at], and which way "one metre to the right of the
+/// road" goes, so the ground beside it turns with the road.
 class _Slice {
-  const _Slice(this.s, this.at, this.x, this.z, this.height);
+  const _Slice(
+    this.s,
+    this.at,
+    this.x,
+    this.z,
+    this.height, [
+    this.sideX = 1,
+    this.sideZ = 0,
+  ]);
   final double s;
   final double at;
   final double x;
   final double z;
   final double height;
+  final double sideX, sideZ;
+
+  _Slice beside(double lateral, [double up = 0]) {
+    final x = this.x + sideX * lateral, z = this.z + sideZ * lateral;
+    return _Slice(
+      math.sqrt(x * x + z * z),
+      at,
+      x,
+      z,
+      height + up,
+      sideX,
+      sideZ,
+    );
+  }
+
+  _Slice mix(_Slice to, double t) => _Slice(
+    s + (to.s - s) * t,
+    at,
+    x + (to.x - x) * t,
+    z + (to.z - z) * t,
+    height + (to.height - height) * t,
+  );
 }

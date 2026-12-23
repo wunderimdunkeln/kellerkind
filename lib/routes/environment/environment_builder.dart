@@ -5,6 +5,7 @@ library;
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import '../route_plan.dart';
 import '../route_profile.dart';
 import 'elevation_grid.dart';
 import 'route_environment.dart';
@@ -129,6 +130,7 @@ class _Builder {
       x[i] = _x(track.lng[from + i]);
       y[i] = _y(track.lat[from + i]);
     }
+    plan = RoutePlan(y, x, stepM, startM: from * stepM);
     _left = x.reduce(math.min) - _nearM;
     _right = x.reduce(math.max) + _nearM;
     _bottom = y.reduce(math.min) - _nearM;
@@ -148,6 +150,10 @@ class _Builder {
 
   /// The road in metres east and north of the start of the section.
   late final Float64List x, y;
+
+  /// The same as the curve that is drawn. What is measured from it comes back
+  /// to its real place.
+  late final RoutePlan plan;
   late final double _lat0, _lng0, _metresPerLng;
   late final double _left, _right, _bottom, _top;
 
@@ -217,19 +223,20 @@ class _Builder {
         if (a.land == Land.water) a,
     ];
     for (var p = 0; p < n; p++) {
-      final i = first - from + p;
-      final (east, north) = _direction(i);
-      if (water.any((a) => a.contains(x[i], y[i]))) overWater[p] = 1;
-      final road = _groundAt(x[i], y[i]);
+      final at = (first + p) * stepM;
+      final (roadY, roadX) = plan.roadAt(at);
+      final (north, east) = plan.forwardAt(at);
+      if (water.any((a) => a.contains(roadX, roadY))) overWater[p] = 1;
+      final road = _groundAt(roadX, roadY);
       for (final side in const [-1, 1]) {
         var inner = EnvironmentSection.verge;
         for (var s = 0; s < strips.length; s++) {
           final slot = EnvironmentSection.slot(p, side, s);
           final mid = side * (inner + strips[s]) / 2;
-          land[slot] = _landAt(areas, x[i] + north * mid, y[i] - east * mid);
+          land[slot] = _landAt(areas, roadX + north * mid, roadY - east * mid);
           final edge = side * strips[s];
           rise[slot] =
-              _groundAt(x[i] + north * edge, y[i] - east * edge) - road;
+              _groundAt(roadX + north * edge, roadY - east * edge) - road;
           inner = strips[s];
         }
       }
@@ -398,8 +405,8 @@ class _Builder {
     };
   }
 
-  /// Position on the route in points (with fraction) and metres beside it;
-  /// null if further away than [_nearM].
+  /// Metres along the route and beside it; null if further away than
+  /// [_nearM].
   (double, double)? _onRoute(double px, double py) {
     if (px < _left || px > _right || py < _bottom || py > _top) return null;
     var best = _nearM * _nearM;
@@ -415,16 +422,13 @@ class _Builder {
       final d2 = ox * ox + oy * oy;
       if (d2 < best) {
         best = d2;
-        final right = dy * ex - dx * ey > 0;
         // Before the start and after the end there is no "beside the road".
         final outside =
             i == 0 && along < -0.3 || i == x.length - 2 && along > 1.3;
-        found = outside
-            ? null
-            : (from + i + t, math.sqrt(d2) * (right ? 1 : -1));
+        found = outside ? null : ((from + i + t) * stepM, 0);
       }
     }
-    return found;
+    return found == null ? null : plan.besideAt((py, px), found.$1);
   }
 
   static const _sampleM = 10.0;
@@ -450,7 +454,7 @@ class _Builder {
     void add(double px, double py) {
       final p = _onRoute(px, py);
       if (p == null) return finish();
-      final s = p.$1 * stepM, l = p.$2;
+      final (s, l) = p;
       if (s < start || s > end) return finish();
       if (at.isNotEmpty) {
         final ds = (s - at.last).abs(), dl = (l - lateral.last).abs();
@@ -660,9 +664,9 @@ class _Builder {
     final u = (u0 + u1) / 2, v = (v0 + v1) / 2;
     final p = _onRoute(u * ux + v * uy, u * uy - v * ux);
     if (p == null) return null;
-    final point = p.$1.floor();
+    final point = (p.$1 / stepM).floor();
     if (point < first || point >= last) return null;
-    final (east, north) = _direction(point - from);
+    final (north, east) = plan.forwardAt(p.$1);
     var angle = math.atan2(ux, uy) - math.atan2(east, north);
     if (halfWidth > halfLength) {
       (halfLength, halfWidth) = (halfWidth, halfLength);
@@ -680,7 +684,7 @@ class _Builder {
     if (missing > 5 || lateral.abs() - reach > _buildingsM) return null;
     if (missing > 0) lateral += lateral.sign * missing;
     return EnvironmentBuilding(
-      at: p.$1 * stepM,
+      at: p.$1,
       lateral: lateral,
       halfLength: halfLength,
       halfWidth: halfWidth,

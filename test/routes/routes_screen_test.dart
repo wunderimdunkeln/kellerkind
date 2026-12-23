@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -196,6 +197,43 @@ void main() {
     expect(find.text('Nachtfahrt'), findsNothing);
     expect(shown(), RouteTheme.belleville);
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the camera is chosen before the start, C switches it', (
+    tester,
+  ) async {
+    final app = appWith(_Strava());
+    RouteCamera shown() =>
+        tester.widget<RouteScene>(find.byType(RouteScene)).camera;
+    await pump(tester, RouteRideScreen(app: app, route: hillRoute()));
+    expect(shown(), RouteCamera.firstPerson);
+    await tester.tap(find.text('3rd Person'));
+    await tester.pump();
+    expect(shown(), RouteCamera.thirdPerson);
+    await tester.tap(find.text('Start'));
+    app.devices.handleBikeData(power: 250, cadence: 90, speed: 30);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
+    await tester.pump();
+    expect(shown(), RouteCamera.firstPerson);
+    expect(app.settings.routeCamera.value, RouteCamera.firstPerson);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the start card fits into a low window', (tester) async {
+    tester.view.physicalSize = const Size(800, 400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: RouteRideScreen(app: appWith(_Strava()), route: hillRoute()),
+      ),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(tester.getRect(find.text('Start')).bottom, lessThan(400));
     await tester.pumpWidget(const SizedBox());
   });
 

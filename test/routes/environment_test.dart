@@ -347,21 +347,24 @@ void main() {
         1950.0,
         9990.0,
       ]) {
-        await tester.pumpWidget(
-          CustomPaint(
-            painter: RouteScenePainter(
-              scenery,
-              ValueNotifier(at),
-              theme: theme,
+        for (final camera in RouteCamera.values) {
+          await tester.pumpWidget(
+            CustomPaint(
+              painter: RouteScenePainter(
+                scenery,
+                ValueNotifier(at),
+                theme: theme,
+                camera: camera,
+              ),
+              size: Size.infinite,
             ),
-            size: Size.infinite,
-          ),
-        );
-        expect(
-          tester.takeException(),
-          isNull,
-          reason: '${theme.name} at $at m',
-        );
+          );
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: '${theme.name}, ${camera.name} at $at m',
+          );
+        }
       }
     }
   });

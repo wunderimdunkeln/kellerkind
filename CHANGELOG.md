@@ -18,6 +18,9 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
   gespeichert. Danach brauchst du für diese Strecke weder Strava noch
   Internet, bis sie nach sieben Tagen abläuft. Ohne Kartendaten bleibt es
   bei der erfundenen Landschaft.
+- Kurven und Kehren auf den Strecken folgen dem echten Verlauf. Häuser,
+  Bäume, Boden, Straßen und Berge behalten dabei ihren festen Platz, und in Serpentinen
+  siehst du die Straße über und unter dir.
 - Drei Themes für die Strecken: „Klar“ ist die bisherige Ansicht,
   „Belleville“ führt als Zeichentrickfilm ins Frankreich der 60er Jahre, und
   in der „Nachtfahrt“ fährst du unter Mond und Sternen im Licht deines
@@ -30,8 +33,19 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 - Die Straße ist so breit wie die echte: Eine Bundesstraße ist breiter als
   eine Nebenstraße oder ein Feldweg, und auf schmalen Wegen fehlen die
   weißen Linien. Die Breite richtet sich nach der Straßenart in der Karte.
+- Strecken in 3rd Person fahren: Du siehst deinen Fahrer von hinten, eine
+  gezeichnete Figur mit langer Nase und mächtigen Waden. Sie tritt in deiner
+  Trittfrequenz, legt sich in die Kurven, geht bei schweren Gängen, im Sprint
+  und an langen Anstiegen aus dem Sattel, macht sich in der Abfahrt klein und
+  setzt beim Anhalten einen Fuß ab. Du wählst die Kamera auf der Seite der
+  Strecke oder vor dem Start und wechselst während der Fahrt mit der Taste C.
 
 ### Verbessert
+- Bäume, Häuser und Masten gleiten auf den Strecken ruhig vorbei, statt in
+  Kurven zu springen, und wachsen in der Ferne ins Bild.
+- In der 1st Person bewegt sich die Kamera jetzt mit: Sie wippt mit jedem
+  Tritt, neigt sich in die Kurven und schwankt stärker, wenn du aus dem Sattel
+  gehst.
 - Die Streckenliste zeigt keine Indoor-Fahrten mehr, auch keine virtuellen
   (Zwift und ähnliche) und keine Fahrten ohne GPS-Verlauf.
 
