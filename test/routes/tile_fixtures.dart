@@ -132,8 +132,11 @@ List<int> _field(int number, List<int> bytes) => [
 ];
 
 /// A terrarium tile (PNG) with [height] metres at each latitude, longitude.
-Uint8List writeTerrain(TileId id, double Function(double, double) height) {
-  const size = ElevationGrid.tileSize;
+Uint8List writeTerrain(
+  TileId id,
+  double Function(double, double) height, {
+  int size = ElevationGrid.tileSize,
+}) {
   final rows = BytesBuilder();
   for (var y = 0; y < size; y++) {
     rows.addByte(0);

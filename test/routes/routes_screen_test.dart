@@ -192,6 +192,9 @@ void main() {
       overlayWindow: FakeWindow(),
       environmentSource: EnvironmentSource(
         client: MockClient((r) async {
+          if (r.url.host == 'tiles.mapterhorn.com') {
+            return http.Response('', 404);
+          }
           final p = r.url.pathSegments;
           final id = (
             z: int.parse(p[p.length - 3]),
