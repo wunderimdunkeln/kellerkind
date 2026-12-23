@@ -38,12 +38,30 @@ Set<TileId> tilesForMatching(RouteTrack track) {
   return out;
 }
 
-/// The same track on the roads of [map], point by point, and the share of
-/// its points (0 to 1) that are on one.
-({RouteTrack track, double onRoads}) matchToRoads(
-  RouteTrack track,
-  Map<TileId, Uint8List> map,
-) => _Matcher(track).match(map);
+/// What a point of the matched track lies on.
+enum Ground {
+  /// No road of the map; the point is where it was recorded.
+  unknown,
+  road,
+
+  /// A bridge or a tunnel: the road is not at the height of the terrain.
+  detached,
+}
+
+/// A track on the roads of the map, point by point.
+class MatchedTrack {
+  const MatchedTrack(this.track, this.ground);
+  final RouteTrack track;
+  final List<Ground> ground;
+
+  /// Share of the points (0 to 1) that are on a road.
+  double get onRoads =>
+      ground.where((g) => g != Ground.unknown).length / ground.length;
+}
+
+/// The same track on the roads of [map].
+MatchedTrack matchToRoads(RouteTrack track, Map<TileId, Uint8List> map) =>
+    _Matcher(track).match(map);
 
 const _metresPerDegree = 111320.0;
 
@@ -58,6 +76,8 @@ class _Edge {
 
   /// Roads on different levels (bridge, tunnel) do not meet.
   final String level;
+
+  bool get detached => level.startsWith('bridge') || level.startsWith('tunnel');
 }
 
 /// A place on a road where a point of the track may belong.
@@ -131,14 +151,14 @@ class _Matcher {
   static (int, int) _cell(double x, double y) =>
       ((x / _cellM).floor(), (y / _cellM).floor());
 
-  ({RouteTrack track, double onRoads}) match(Map<TileId, Uint8List> map) {
+  MatchedTrack match(Map<TileId, Uint8List> map) {
     _readRoads(map);
-    if (_edges.isEmpty) return (track: track, onRoads: 0);
+    final n = x.length;
+    final ground = List.filled(n, Ground.unknown);
+    if (_edges.isEmpty) return MatchedTrack(track, ground);
     _join();
     final chosen = _choose();
-    final n = x.length;
     final outX = Float64List.fromList(x), outY = Float64List.fromList(y);
-    final onRoad = List.filled(n, false);
     for (var i = 0; i < n;) {
       if (chosen[i].edge < 0) {
         i++;
@@ -152,19 +172,23 @@ class _Matcher {
       }
       if (end - i >= math.min(_minRun, n)) {
         _place(chosen, i, end, outX, outY);
-        onRoad.fillRange(i, end, true);
+        for (var k = i; k < end; k++) {
+          ground[k] = _edges[chosen[k].edge].detached
+              ? Ground.detached
+              : Ground.road;
+        }
       }
       i = end;
     }
-    _blendOut(onRoad, outX, outY);
-    return (
-      track: RouteTrack(
+    _blendOut([for (final g in ground) g != Ground.unknown], outX, outY);
+    return MatchedTrack(
+      RouteTrack(
         Float64List.fromList([
           for (final v in outY) _lat0 + v / _metresPerDegree,
         ]),
         Float64List.fromList([for (final v in outX) _lng0 + v / _metresPerLng]),
       ),
-      onRoads: onRoad.where((v) => v).length / n,
+      ground,
     );
   }
 

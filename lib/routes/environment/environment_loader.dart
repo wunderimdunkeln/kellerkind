@@ -71,14 +71,29 @@ class EnvironmentSource {
         : bytes;
   }
 
-  Future<Float32List?> terrain(TileId t) async {
-    final bytes = await _get(terrainUri(t));
+  /// Mapterhorn: the laser surveys of many countries as terrain tiles, also
+  /// for commercial use and for storing. It has [surveyZoom] only where there
+  /// is a national survey; below that it would fall back to satellite data
+  /// that includes trees and houses.
+  static Uri surveyUri(TileId t) =>
+      Uri.parse('https://tiles.mapterhorn.com/${t.z}/${t.x}/${t.y}.webp');
+  static const surveyZoom = 13;
+  static const surveyTileSize = 512;
+
+  Future<Float32List?> terrain(TileId t) =>
+      _heights(terrainUri(t), ElevationGrid.tileSize);
+
+  /// Heights of the bare ground, null where there is no survey.
+  Future<Float32List?> survey(TileId t) =>
+      _heights(surveyUri(t), surveyTileSize);
+
+  Future<Float32List?> _heights(Uri uri, int size) async {
+    final bytes = await _get(uri);
     if (bytes.isEmpty) return null;
     final codec = await ui.instantiateImageCodec(bytes);
     try {
       final image = (await codec.getNextFrame()).image;
       try {
-        const size = ElevationGrid.tileSize;
         final data = await image.toByteData();
         if (image.width != size || image.height != size || data == null) {
           throw const FormatException('Höhenkachel defekt');

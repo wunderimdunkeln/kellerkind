@@ -92,18 +92,19 @@ class RouteStore {
   }
 
   /// Stores a route. An environment made for it before is dropped, as it is
-  /// measured from the old track.
+  /// measured from the old track, unless [sameTrack].
   ///
   /// [loadedAt] is when its data came from Strava, if not just now.
   Future<void> save(
     RouteSummary summary,
     RouteProfile profile, {
     DateTime? loadedAt,
+    bool sameTrack = false,
   }) async {
     final d = dir;
     if (d == null) return;
     await d.create(recursive: true);
-    await _delete(_environmentFile(summary.id));
+    if (!sameTrack) await _delete(_environmentFile(summary.id));
     await _file(summary.id).writeAsString(
       jsonEncode({
         'version': _version,

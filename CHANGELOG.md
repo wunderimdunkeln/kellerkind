@@ -14,8 +14,12 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 - Strecken folgen jetzt den echten Straßen und Wegen: Beim Öffnen gleicht
   Kellerkind die GPS-Spur mit der Karte ab, damit GPS-Fehler nicht mehr als
   Schlenker in der Straße landen. Wo die Karte keinen passenden Weg kennt oder
-  das Internet fehlt, bleibt die aufgezeichnete Spur. Höhen und Distanz ändern
-  sich dadurch nicht.
+  das Internet fehlt, bleibt die aufgezeichnete Spur.
+- Steigungen näher an der Wirklichkeit: Auf Straßen und Wegen kommen die Höhen
+  jetzt aus Geländevermessungen statt von Strava. Kurze Rampen bleiben so
+  steil, wie sie sind, und Brücken und Tunnel werden nicht mehr zu Tälern und
+  Bergen. Wo es keine Vermessung gibt, gelten weiter die Höhen von Strava.
+  Höhenmeter und steilste Stelle einer Strecke können sich dadurch ändern.
 
 ## 1.0.27 – 23.12.2026
 

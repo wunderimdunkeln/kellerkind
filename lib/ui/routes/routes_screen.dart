@@ -385,18 +385,22 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
         await widget.app.routes.save(widget.summary, route);
       }
       final map = widget.app.environmentSource;
-      if (route.track != null && route.roadShare == null && map != null) {
+      if (route.track != null &&
+          (route.roadShare == null || route.surveyedShare == null) &&
+          map != null) {
         if (mounted) setState(() => _aligning = true);
         // Without a connection the route is ridden as recorded; opening it
         // again tries once more.
         final aligned = await alignToRoads(route, map);
         if (aligned != null) {
+          final sameTrack = identical(aligned.track, route.track);
           route = aligned;
           // Strava's data still has to go seven days after it was loaded.
           await widget.app.routes.save(
             widget.summary,
             route,
             loadedAt: stored?.loadedAt,
+            sameTrack: sameTrack,
           );
         }
       }
@@ -556,7 +560,15 @@ class _RouteDetailsState extends State<RouteDetails> {
         'Der Verlauf folgt zu ${(share * 100).round()} % den Straßen und '
             'Wegen der Karte, sonst der GPS-Aufzeichnung. ',
     };
-    return '$course$surroundings Strecken von Strava bleiben sieben Tage auf diesem '
+    final heights = switch (widget.route.surveyedShare) {
+      null || 0 => 'Die Höhen kommen von Strava. ',
+      final share when share > 0.995 =>
+        'Die Höhen kommen aus der Geländevermessung. ',
+      final share =>
+        'Die Höhen kommen zu ${(share * 100).round()} % aus der '
+            'Geländevermessung, sonst von Strava. ',
+    };
+    return '$course$heights$surroundings Strecken von Strava bleiben sieben Tage auf diesem '
         'Computer, danach lädt Kellerkind sie beim Öffnen neu.';
   }
 
@@ -708,6 +720,8 @@ Future<void> _showSources(BuildContext context) => showDialog<void>(
 
 const _sources = '''
 Karte: OpenFreeMap © OpenMapTiles, Daten von OpenStreetMap (openstreetmap.org/copyright), Lizenz ODbL.
+
+Höhen der Strecke: Mapterhorn, aus den offenen Geländevermessungen vieler Länder und Bundesländer. Alle Quellen und Lizenzen: mapterhorn.com/attribution
 
 Gelände: Terrain Tiles von Mapzen (Registry of Open Data on AWS), mit:
 • ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736

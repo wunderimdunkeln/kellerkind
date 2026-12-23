@@ -92,10 +92,16 @@ Speichern. Beim Trennen von Strava verschwinden sie sofort.
   die Straßen und Wege der Karte. Gesucht wird die wahrscheinlichste Folge von
   Wegen (Hidden-Markov-Modell): nah an der Spur, in ihrer Richtung und mit
   gleich langem Weg von Punkt zu Punkt. Weiter als 30 m entfernte Wege zählen
-  nicht; ohne passenden Weg bleibt die Aufzeichnung. Höhen und Distanz kommen
+  nicht; ohne passenden Weg bleibt die Aufzeichnung. Die Distanz kommt
   weiter von Strava. Dauert das Laden der Karte über 20 Sekunden oder fehlt
   das Netz, fährt man die Aufzeichnung, und das nächste Öffnen versucht es
   erneut (`route_aligner.dart`).
+- **Höhen**: Auf Straßen der Karte kommen sie aus den Geländevermessungen, die
+  Mapterhorn als Kacheln anbietet (Zoom 13, ohne Konto, auch kommerziell),
+  über 20 m geglättet. Brücken und Tunnel gehen gerade von Ende zu Ende. Ohne
+  Straße oder Vermessung bleibt die Höhe von Strava (über 60 m geglättet) und
+  wird an die Vermessung daneben angeschlossen (`surveyed_heights.dart`). Die
+  AWS-Kacheln der Umgebung taugen dafür nicht: Sie enthalten Baumkronen.
 - **Trainer**: FTMS-Simulation mit der geglätteten Steigung, höchstens eine
   Änderung pro Sekunde. ↑/↓ regelt den Anteil der Steigung (0–100 %).
 - **Tempo**: Leistung, Gewicht, Luft- und Rollwiderstand (`SpeedProfile`) und

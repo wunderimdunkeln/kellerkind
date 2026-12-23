@@ -46,6 +46,7 @@ class RouteProfile {
     required this.bends,
     this.track,
     this.roadShare,
+    this.surveyedShare,
   }) : assert(elevation.length >= 2 && bends.length == elevation.length),
        assert(track == null || track.length == elevation.length);
 
@@ -81,6 +82,10 @@ class RouteProfile {
   /// as long as the track is the recorded one (see `road_matcher.dart`).
   final double? roadShare;
 
+  /// Share of the points (0 to 1) whose elevation comes from a survey of the
+  /// terrain; null as long as nobody looked (see `surveyed_heights.dart`).
+  final double? surveyedShare;
+
   /// The same route with its points at other places.
   RouteProfile onRoads(RouteTrack track, double share) => RouteProfile(
     id: id,
@@ -90,7 +95,21 @@ class RouteProfile {
     bends: _bendsOf(track.lat, track.lng),
     track: track,
     roadShare: share,
+    surveyedShare: surveyedShare,
   );
+
+  /// The same route with other elevations.
+  RouteProfile withElevation(Float32List elevation, double share) =>
+      RouteProfile(
+        id: id,
+        name: name,
+        stepM: stepM,
+        elevation: elevation,
+        bends: bends,
+        track: track,
+        roadShare: roadShare,
+        surveyedShare: share,
+      );
 
   double get lengthM => (elevation.length - 1) * stepM;
 
@@ -149,7 +168,7 @@ class RouteProfile {
     }
     final radius = (smoothingM / step).round();
     // Averaging twice removes the corners a single pass leaves behind.
-    final smooth = _average(_average(raw, radius), radius);
+    final smooth = average(average(raw, radius), radius);
     return RouteProfile(
       id: id,
       name: name,
@@ -160,7 +179,8 @@ class RouteProfile {
     );
   }
 
-  static Float64List _average(Float64List v, int radius) {
+  /// The average of up to [radius] points to both sides.
+  static Float64List average(Float64List v, int radius) {
     if (radius < 1) return v;
     final out = Float64List(v.length);
     for (var i = 0; i < v.length; i++) {
@@ -344,6 +364,7 @@ class RouteProfile {
       'data': base64Encode(data.buffer.asUint8List()),
       'track': ?track?.encode(),
       'roadShare': ?roadShare,
+      'surveyedShare': ?surveyedShare,
     };
   }
 
@@ -372,6 +393,7 @@ class RouteProfile {
       ]),
       track: track == null ? null : RouteTrack.decode(track, n),
       roadShare: (j['roadShare'] as num?)?.toDouble(),
+      surveyedShare: (j['surveyedShare'] as num?)?.toDouble(),
     );
   }
 }
