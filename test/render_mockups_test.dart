@@ -14,9 +14,13 @@ import 'package:kellerkind/app_state.dart';
 import 'package:kellerkind/ble/device_manager.dart';
 import 'package:kellerkind/export/speed_profile.dart';
 import 'package:kellerkind/routes/route_player.dart';
+import 'package:kellerkind/player/hud_mapping.dart';
+import 'package:kellerkind/player/workout_player.dart';
 import 'package:kellerkind/routes/route_profile.dart';
+import 'package:kellerkind/routes/workout_route.dart';
 import 'package:kellerkind/theme/kellerkind_theme.dart';
 import 'package:kellerkind/ui/design_preview.dart';
+import 'package:kellerkind/ui/ride_screen.dart';
 import 'package:kellerkind/ui/routes/route_hud.dart';
 import 'package:kellerkind/ui/routes/route_ride_screen.dart';
 import 'package:kellerkind/ui/routes/route_scene.dart';
@@ -25,6 +29,7 @@ import 'package:kellerkind/ui/training/compact_hud.dart';
 import 'package:kellerkind/ui/training/hud_data.dart';
 import 'package:kellerkind/ui/training/hud_layout.dart';
 import 'package:kellerkind/ui/training/training_hud.dart';
+import 'package:kellerkind/workouts/workout.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _enabled = bool.fromEnvironment('MOCKUPS');
@@ -255,7 +260,111 @@ void main() {
       size: const Size(1280, 1000),
     );
   });
+
+  testWidgets('render workout on a route', skip: !_enabled, (tester) async {
+    await tester.runAsync(_loadFonts);
+    addTearDown(tester.view.reset);
+    final route = sampleRoute(), workout = _sampleWorkout();
+    final player = WorkoutPlayer(
+      workout: workout,
+      ftp: 250,
+      trainer: DeviceManager(),
+      readMetrics: () => (power: 224, cadence: 88, heartRate: 152, speed: null),
+      route: WorkoutRoute(route: route, physics: SpeedProfile.standard()),
+    )..start();
+    while (player.elapsed < 1210) {
+      player.advance(const Duration(milliseconds: 250));
+    }
+    final data = hudDataOf(
+      player,
+      hudSegmentsOf(workout),
+      power: 224,
+      cadence: 88,
+      heartRate: 152,
+    );
+    for (final style in HudStyle.values) {
+      await _shoot(
+        tester,
+        'strecke-workout-${style.name}',
+        TrainingHud(
+          data: data,
+          layout: HudLayout()..style = style,
+          background: RouteScene(
+            player: WorkoutRouteRide(player),
+            camera: RouteCamera.thirdPerson,
+          ),
+          tiles: (style, opacity) => {
+            HudTile.route: workoutRouteTile(player.route!, style, opacity),
+          },
+        ),
+        size: const Size(1280, 720),
+      );
+    }
+    await _shoot(
+      tester,
+      'strecke-workout-klein',
+      Scaffold(
+        body: CompactHud(data: data, note: workoutRouteNote(player.route!)),
+      ),
+      size: const Size(480, 270),
+    );
+    await tester.pumpWidget(const SizedBox());
+    player.dispose();
+    final app = AppState();
+    await _shoot(
+      tester,
+      'strecke-workout-start',
+      RideScreen(app: app, workout: workout, ftp: 250, route: route),
+      size: const Size(1280, 720),
+    );
+    await tester.pumpWidget(const SizedBox());
+    await _shoot(
+      tester,
+      'strecke-workout-details',
+      Scaffold(
+        appBar: AppBar(title: Text(route.name)),
+        body: RouteDetails(app: app, route: route, workout: workout),
+      ),
+      size: const Size(1280, 800),
+    );
+  });
 }
+
+Workout _sampleWorkout() => parseWorkoutFile({
+  'formatVersion': 1,
+  'source': {'name': 'Test', 'url': '', 'license': ''},
+  'workouts': [
+    {
+      'id': 'mockup',
+      'name': 'Sweet Spot 3×10',
+      'category': 'sweetspot',
+      'segments': [
+        {
+          'durationSec': 600,
+          'powerStart': 0.5,
+          'powerEnd': 0.75,
+          'kind': 'warmup',
+        },
+        for (var i = 0; i < 3; i++) ...[
+          {
+            'durationSec': 600,
+            'powerStart': 0.9,
+            'kind': 'work',
+            'cadence': 88,
+          },
+          {'durationSec': 240, 'powerStart': 0.5, 'kind': 'recovery'},
+        ],
+        {
+          'durationSec': 360,
+          'powerStart': 0.6,
+          'powerEnd': 0.4,
+          'kind': 'cooldown',
+        },
+      ],
+      'cues': <Object>[],
+    },
+  ],
+}).single;
 
 /// 42 km with two climbs, bends and small ups and downs.
 RouteProfile sampleRoute() {

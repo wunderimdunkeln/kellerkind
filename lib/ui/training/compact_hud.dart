@@ -7,12 +7,15 @@ import 'workout_profile.dart';
 /// Everything from the training overlay in one small block, for overlay
 /// mode where the whole window floats over a video.
 class CompactHud extends StatelessWidget {
-  const CompactHud({super.key, required this.data, this.controls});
+  const CompactHud({super.key, required this.data, this.controls, this.note});
 
   final TrainingHudData data;
 
   /// A row of buttons shown at the top right.
   final Widget? controls;
+
+  /// Shown next to the remaining time while there is no cue.
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -105,7 +108,12 @@ class CompactHud extends StatelessWidget {
                 ),
               )
             else
-              Text('Rest ${formatClock(data.remaining)}', style: KkType.label),
+              Text(
+                ['Rest ${formatClock(data.remaining)}', ?note].join('  ·  '),
+                style: KkType.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
           ],
         ),
       ),

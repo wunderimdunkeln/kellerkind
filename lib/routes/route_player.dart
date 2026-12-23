@@ -8,6 +8,7 @@ import '../export/speed_profile.dart';
 import '../player/trainer_target.dart';
 import '../player/workout_player.dart';
 import 'route_profile.dart';
+import 'route_ride.dart';
 
 /// Rides a [RouteProfile]: the rider's power moves the bike along the
 /// route, and the trainer gets the grade of the current position.
@@ -15,7 +16,7 @@ import 'route_profile.dart';
 /// The counterpart of [WorkoutPlayer] for routes. Starting by pedalling and
 /// pausing on a lost connection work the same way, but there is no target
 /// power: how fast it goes is up to the rider.
-class RoutePlayer extends ChangeNotifier {
+class RoutePlayer extends ChangeNotifier implements RouteRide {
   RoutePlayer({
     required this.route,
     required this.ftp,
@@ -38,9 +39,12 @@ class RoutePlayer extends ChangeNotifier {
   static const gradeStep = 0.1;
   static const gradeInterval = Duration(seconds: 1);
 
+  @override
   final RouteProfile route;
+  @override
   final int ftp;
   final GradeTarget trainer;
+  @override
   final ({int? power, double? cadence, int? heartRate, double? speed})
   Function()
   readMetrics;
@@ -52,13 +56,16 @@ class RoutePlayer extends ChangeNotifier {
   /// Set once the ride has finished.
   RideRecording? recording;
 
+  @override
   PlayerState state = PlayerState.ready;
 
   /// Ridden time in seconds.
   double elapsed = 0;
 
   /// Position on the route in metres.
+  @override
   double distance = 0;
+  @override
   double speedMs = 0;
 
   /// Metres climbed so far.

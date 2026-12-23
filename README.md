@@ -32,7 +32,8 @@ Code: `lib/builder/` (Modell, Speicher, Vorschläge), `lib/ui/builder/` (Oberfl�
 
 Tastatur während der Fahrt: Leertaste = Pause/Weiter, ↑/↓ = Intensität
 ±1 %, → = Intervall überspringen, O = Overlay-Modus, K = kleines Overlay-Fenster, T = durchsichtiger
-Hintergrund im Overlay-Modus, M = Ansicht Kacheln/Minimal.
+Hintergrund im Overlay-Modus, M = Ansicht Kacheln/Minimal, C = Kamera (auf
+einer Strecke).
 
 **Ansicht Minimal** (Knopf mit dem leeren Rahmen oder M): Statt der Kacheln
 nur die Zahlen auf einer kleinen Hinterlegung (Intervall und Rest oben, Watt,
@@ -91,6 +92,13 @@ Speichern. Beim Trennen von Strava verschwinden sie sofort.
   Änderung pro Sekunde. ↑/↓ regelt den Anteil der Steigung (0–100 %).
 - **Tempo**: Leistung, Gewicht, Luft- und Rollwiderstand (`SpeedProfile`) und
   Steigung. Bergab ist bei 65 km/h Schluss.
+- **Workout auf einer Strecke**: Auf der Seite eines Workouts öffnet „Auf
+  einer Strecke fahren“ die Streckenauswahl. Der Trainer hält weiter die Watt
+  des Workouts (ERG) und bekommt keine Steigung; Leistung und Steigung
+  bestimmen nur das Tempo im Bild. Ist die Strecke kürzer als das Workout,
+  beginnt sie von vorn. Im Verlauf zählt die Fahrt als das Workout, die
+  Aufzeichnung enthält Distanz und Höhe der Strecke
+  (`lib/routes/workout_route.dart`).
 - **Umgebung**: Land, Wasser, Straßen, Gebäude und Bergsilhouetten entstehen
   beim Fahren abschnittsweise (100 Punkte, etwa 2 km) aus Kartenkacheln und
   Höhendaten, zuerst das Stück vor dem Rad (`lib/routes/environment/`).

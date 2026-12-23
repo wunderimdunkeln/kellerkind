@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import '../export/ride_recording.dart';
+import '../routes/workout_route.dart';
 import '../workouts/workout.dart';
 import 'trainer_target.dart';
 
@@ -99,6 +100,7 @@ class WorkoutPlayer extends ChangeNotifier {
     required this.trainer,
     required this.readMetrics,
     this.autoStart = true,
+    this.route,
     RideRecorder? recorder,
   }) : recorder = recorder ?? RideRecorder();
 
@@ -143,6 +145,10 @@ class WorkoutPlayer extends ChangeNotifier {
   final Workout workout;
   final int ftp;
   final TrainerTarget trainer;
+
+  /// The route this workout is ridden on, or null. It moves along with the
+  /// ridden time; skipped intervals and pauses do not count.
+  final WorkoutRoute? route;
 
   /// Current sensor values, read once per recorded second.
   final ({int? power, double? cadence, int? heartRate, double? speed})
@@ -336,6 +342,7 @@ class WorkoutPlayer extends ChangeNotifier {
     _stopTimer();
     state = PlayerState.paused;
     recorder.pause();
+    route?.speedMs = 0;
     // Light, fixed load so stopping pedalling doesn't fight the trainer.
     trainer.setFreeRide();
     _sentFree = true;
@@ -431,6 +438,7 @@ class WorkoutPlayer extends ChangeNotifier {
     awaitingResume = false;
     final started = state != PlayerState.ready;
     state = PlayerState.finished;
+    route?.speedMs = 0;
     if (started) {
       recording = recorder.finish(name: workout.name, ftpWatts: ftp);
     }
@@ -458,7 +466,9 @@ class WorkoutPlayer extends ChangeNotifier {
       _pauseForConnection();
       return;
     }
-    elapsed += dt.inMicroseconds / 1e6;
+    final seconds = dt.inMicroseconds / 1e6;
+    elapsed += seconds;
+    route?.advance(seconds, readMetrics().power ?? 0);
     _watchForStop(dt);
     _afterTimeChange(dt);
   }
@@ -534,8 +544,10 @@ class WorkoutPlayer extends ChangeNotifier {
       recorder.addSample(
         powerWatts: m.power,
         cadenceRpm: m.cadence,
-        speedKmh: m.speed,
+        speedKmh: route == null ? m.speed : route!.speedMs * 3.6,
         heartRateBpm: m.heartRate,
+        distanceMeters: route?.ridden,
+        altitudeMeters: route?.altitude,
       );
       samples.add(
         PlayerSample(

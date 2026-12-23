@@ -12,6 +12,7 @@ import 'package:kellerkind/recovery/ride_checkpoint.dart';
 import 'package:kellerkind/recovery/ride_recovery_prompt.dart';
 import 'package:kellerkind/routes/route_checkpoint.dart';
 import 'package:kellerkind/routes/route_player.dart';
+import 'package:kellerkind/routes/workout_route.dart';
 import 'package:kellerkind/workouts/workout.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -210,6 +211,31 @@ void main() {
     q.advance(const Duration(milliseconds: 600));
     expect(q.state, PlayerState.running);
     expect(q.awaitingResume, isFalse);
+    q.dispose();
+  });
+
+  test('a workout on a route goes on at the same place', () {
+    final p = WorkoutPlayer(
+      workout: _workout(),
+      ftp: 250,
+      trainer: FakeTrainer(),
+      readMetrics: () =>
+          (power: 200, cadence: 90, heartRate: null, speed: null),
+      route: WorkoutRoute(route: hillRoute(), physics: SpeedProfile.standard()),
+    )..start();
+    for (var i = 0; i < 100; i++) {
+      p.advance(const Duration(seconds: 1));
+    }
+    final json = jsonEncode(RideCheckpoint.of(p).toJson());
+    final c = RideCheckpoint.fromJson(jsonDecode(json) as Map<String, dynamic>);
+    final q = c.toPlayer(
+      trainer: FakeTrainer(),
+      readMetrics: () => (power: 0, cadence: 0, heartRate: null, speed: null),
+    );
+    expect(p.route!.ridden, greaterThan(500));
+    expect(q.route!.ridden, p.route!.ridden);
+    expect(q.route!.route.name, 'Hausrunde über den Berg');
+    p.dispose();
     q.dispose();
   });
 

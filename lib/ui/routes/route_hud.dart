@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../player/workout_player.dart' show PlayerState;
 import '../../routes/route_cues.dart';
 import '../../routes/route_player.dart';
+import '../../routes/workout_route.dart';
 import '../../theme/tokens.dart';
 import '../training/hud_data.dart';
 import '../training/hud_layout.dart';
@@ -246,6 +247,83 @@ Map<HudTile, Widget> _minimal(
       ),
     ),
   };
+}
+
+/// Where a workout is on its route, for the small overlay window.
+String workoutRouteNote(WorkoutRoute r) =>
+    '${formatDistance(r.ridden)}  ·  ${formatSpeed(r.speedMs)} km/h  ·  '
+    '${formatGrade(r.grade)}';
+
+/// The tile about the route of a workout. Everything else on the screen is
+/// the same as in a workout without one.
+Widget workoutRouteTile(WorkoutRoute r, HudStyle style, double opacity) {
+  final color = gradeZone(r.grade).color;
+  if (style == HudStyle.minimal) {
+    return HudPanel(
+      opacity: opacity,
+      marker: color,
+      padding: const EdgeInsets.symmetric(
+        horizontal: KkSpace.m,
+        vertical: KkSpace.xs,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Text(formatSpeed(r.speedMs), style: KkType.metricM),
+          const SizedBox(width: 2),
+          const Text('km/h', style: KkType.unit),
+          const SizedBox(width: KkSpace.m),
+          Text(formatGrade(r.grade), style: KkType.metricM),
+          const SizedBox(width: KkSpace.m),
+          Text(
+            formatDistance(r.ridden),
+            style: KkType.body.copyWith(color: KkColors.inkMuted),
+          ),
+        ],
+      ),
+    );
+  }
+  return HudPanel(
+    opacity: opacity,
+    marker: color,
+    child: SizedBox(
+      width: 270,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  r.route.name,
+                  style: KkType.body.copyWith(fontWeight: FontWeight.w600),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (r.laps > 0) _Label('Runde ${r.laps + 1}'),
+            ],
+          ),
+          const SizedBox(height: KkSpace.s),
+          Row(
+            children: [
+              _Small('km/h', formatSpeed(r.speedMs)),
+              _Small('Steigung', formatGrade(r.grade)),
+              _Small('Gefahren', formatDistance(r.ridden)),
+            ],
+          ),
+          const SizedBox(height: KkSpace.s),
+          SizedBox(
+            height: 32,
+            child: RouteElevation(route: r.route, progress: r.progress),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _Label extends StatelessWidget {

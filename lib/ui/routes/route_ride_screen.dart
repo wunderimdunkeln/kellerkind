@@ -254,15 +254,7 @@ class _RouteRideScreenState extends State<RouteRideScreen> {
         onPressed: percent == 100 ? null : () => _adjustEffect(10),
         icon: const Icon(Icons.add),
       ),
-      if (!_overlay.seeThrough)
-        ValueListenableBuilder(
-          valueListenable: _app.settings.routeCamera,
-          builder: (context, camera, _) => IconButton(
-            tooltip: 'Kamera: ${camera.other.label} (C)',
-            onPressed: _switchCamera,
-            icon: Icon(camera.other.icon),
-          ),
-        ),
+      if (!_overlay.seeThrough) CameraButton(camera: _app.settings.routeCamera),
     ];
   }
 
