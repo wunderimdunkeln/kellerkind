@@ -88,6 +88,14 @@ höchstens 4.000 Punkte, rund 60 KB je Strecke. Die Dateien liegen in `routes/` 
 nach sieben Tagen gelöscht, so lange erlaubt Stravas API-Richtlinie das
 Speichern. Beim Trennen von Strava verschwinden sie sofort.
 
+- **Verlauf**: Beim ersten Öffnen legt `road_matcher.dart` die GPS-Punkte auf
+  die Straßen und Wege der Karte. Gesucht wird die wahrscheinlichste Folge von
+  Wegen (Hidden-Markov-Modell): nah an der Spur, in ihrer Richtung und mit
+  gleich langem Weg von Punkt zu Punkt. Weiter als 30 m entfernte Wege zählen
+  nicht; ohne passenden Weg bleibt die Aufzeichnung. Höhen und Distanz kommen
+  weiter von Strava. Dauert das Laden der Karte über 20 Sekunden oder fehlt
+  das Netz, fährt man die Aufzeichnung, und das nächste Öffnen versucht es
+  erneut (`route_aligner.dart`).
 - **Trainer**: FTMS-Simulation mit der geglätteten Steigung, höchstens eine
   Änderung pro Sekunde. ↑/↓ regelt den Anteil der Steigung (0–100 %).
 - **Tempo**: Leistung, Gewicht, Luft- und Rollwiderstand (`SpeedProfile`) und

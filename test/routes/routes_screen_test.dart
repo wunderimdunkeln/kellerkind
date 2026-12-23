@@ -9,6 +9,7 @@ import 'package:kellerkind/export/strava/strava_client.dart';
 import 'package:kellerkind/export/strava/strava_config.dart';
 import 'package:kellerkind/export/strava/strava_token.dart';
 import 'package:kellerkind/export/strava_exporter.dart';
+import 'package:kellerkind/routes/environment/environment_loader.dart';
 import 'package:kellerkind/routes/strava_routes.dart';
 import 'package:kellerkind/ui/routes/route_elevation.dart';
 import 'package:kellerkind/ui/routes/route_hud.dart';
@@ -21,6 +22,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../overlay_test.dart' show FakeWindow;
 import 'route_fixtures.dart';
+import 'tile_fixtures.dart';
 
 http.Response _json(Object body, [int status = 200]) => http.Response(
   jsonEncode(body),
@@ -180,6 +182,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(RouteScene), findsOneWidget);
     expect(find.text('Start'), findsOneWidget);
+  });
+
+  testWidgets('opening a route puts it on the roads of the map', (
+    tester,
+  ) async {
+    final app = AppState(
+      strava: StravaExporter(_client(_Strava())),
+      overlayWindow: FakeWindow(),
+      environmentSource: EnvironmentSource(
+        client: MockClient((r) async {
+          final p = r.url.pathSegments;
+          final id = (
+            z: int.parse(p[p.length - 3]),
+            x: int.parse(p[p.length - 2]),
+            y: int.parse(p.last.split('.').first),
+          );
+          return http.Response.bytes(
+            writeTile(id, [
+              mapLine(
+                'transportation',
+                {'class': 'minor'},
+                [spot(4, -50), spot(4, 1000)],
+              ),
+            ]),
+            200,
+          );
+        }),
+      ),
+    );
+    await pump(tester, RoutesScreen(app: app));
+    await tester.tap(find.text('Hausrunde'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('angeglichen'), findsOneWidget);
+    // The matching runs in a real isolate.
+    for (var i = 0; i < 50; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      if (find.text('Strecke fahren').evaluate().isNotEmpty) break;
+    }
+    final route = tester.widget<RouteDetails>(find.byType(RouteDetails)).route;
+    expect(route.roadShare, inExclusiveRange(0.05, 0.2));
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('the theme is chosen before the start and kept', (tester) async {

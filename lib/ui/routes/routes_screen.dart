@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app_state.dart';
 import '../../export/strava/strava_client.dart';
 import '../../routes/environment/environment_loader.dart';
+import '../../routes/route_aligner.dart';
 import '../../routes/route_cues.dart';
 import '../../routes/route_player.dart';
 import '../../routes/route_profile.dart';
@@ -366,6 +367,7 @@ class RouteDetailScreen extends StatefulWidget {
 class _RouteDetailScreenState extends State<RouteDetailScreen> {
   RouteProfile? _route;
   String? _error;
+  bool _aligning = false;
 
   @override
   void initState() {
@@ -381,6 +383,22 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
       if (route == null) {
         route = await widget.source.load(widget.summary);
         await widget.app.routes.save(widget.summary, route);
+      }
+      final map = widget.app.environmentSource;
+      if (route.track != null && route.roadShare == null && map != null) {
+        if (mounted) setState(() => _aligning = true);
+        // Without a connection the route is ridden as recorded; opening it
+        // again tries once more.
+        final aligned = await alignToRoads(route, map);
+        if (aligned != null) {
+          route = aligned;
+          // Strava's data still has to go seven days after it was loaded.
+          await widget.app.routes.save(
+            widget.summary,
+            route,
+            loadedAt: stored?.loadedAt,
+          );
+        }
       }
       if (mounted) setState(() => _route = route);
     } on StravaException catch (e) {
@@ -416,7 +434,18 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
           ? RouteDetails(app: widget.app, route: route, workout: widget.workout)
           : Center(
               child: _error == null
-                  ? const CircularProgressIndicator()
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const CircularProgressIndicator(),
+                        if (_aligning) ...[
+                          const SizedBox(height: KkSpace.m),
+                          const Text(
+                            'Die Strecke wird an Straßen und Wege angeglichen …',
+                          ),
+                        ],
+                      ],
+                    )
                   : Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -519,7 +548,15 @@ class _RouteDetailsState extends State<RouteDetails> {
               'wird gespeichert. Bis dahin ist die Landschaft erfunden.'
         : 'Die echte Umgebung ist zu $percent % gespeichert, der Rest folgt '
               'beim nächsten Fahren.';
-    return '$surroundings Strecken von Strava bleiben sieben Tage auf diesem '
+    final course = switch (widget.route.roadShare) {
+      null => '',
+      final share when share > 0.995 =>
+        'Der Verlauf folgt den Straßen und Wegen der Karte. ',
+      final share =>
+        'Der Verlauf folgt zu ${(share * 100).round()} % den Straßen und '
+            'Wegen der Karte, sonst der GPS-Aufzeichnung. ',
+    };
+    return '$course$surroundings Strecken von Strava bleiben sieben Tage auf diesem '
         'Computer, danach lädt Kellerkind sie beim Öffnen neu.';
   }
 
