@@ -42,8 +42,28 @@ class EnvironmentSource {
 
   static const _headers = {'User-Agent': 'Kellerkind-Indoor-Cycling/1.0'};
 
+  /// The last map tiles, so aligning a route and then drawing its
+  /// surroundings loads them only once.
+  final Map<TileId, Uint8List> _recent = {};
+  int _recentBytes = 0;
+  static const _keepBytes = 20 * 1000 * 1000;
+
   /// Empty where the server has no tile (open sea).
   Future<Uint8List> map(TileId t) async {
+    final known = _recent[t];
+    if (known != null) return known;
+    final tile = await _loadMap(t);
+    if (_recent[t] == null) {
+      _recent[t] = tile;
+      _recentBytes += tile.length;
+      while (_recentBytes > _keepBytes) {
+        _recentBytes -= _recent.remove(_recent.keys.first)!.length;
+      }
+    }
+    return tile;
+  }
+
+  Future<Uint8List> _loadMap(TileId t) async {
     final bytes = await _get(mapUri(t));
     // Normally unpacked by the HTTP client already.
     return bytes.length > 2 && bytes[0] == 0x1f && bytes[1] == 0x8b

@@ -3,7 +3,8 @@
 ///
 /// Only what the ride needs is kept: at most [RouteProfile.maxPoints] points
 /// of eleven bytes each, so a route takes about 60 KB however long it is.
-/// The position of the points is only used to look up what really stands
+/// The points can be moved onto the roads of the map (`road_matcher.dart`).
+/// Their position is only used to look up what really stands
 /// there (see `environment/`); the road itself is drawn from the bends.
 library;
 
@@ -44,6 +45,7 @@ class RouteProfile {
     required this.elevation,
     required this.bends,
     this.track,
+    this.roadShare,
   }) : assert(elevation.length >= 2 && bends.length == elevation.length),
        assert(track == null || track.length == elevation.length);
 
@@ -74,6 +76,21 @@ class RouteProfile {
 
   /// Where the points are; null for routes without a GPS track.
   final RouteTrack? track;
+
+  /// Share of the points (0 to 1) that lie on a road or path of the map; null
+  /// as long as the track is the recorded one (see `road_matcher.dart`).
+  final double? roadShare;
+
+  /// The same route with its points at other places.
+  RouteProfile onRoads(RouteTrack track, double share) => RouteProfile(
+    id: id,
+    name: name,
+    stepM: stepM,
+    elevation: elevation,
+    bends: _bendsOf(track.lat, track.lng),
+    track: track,
+    roadShare: share,
+  );
 
   double get lengthM => (elevation.length - 1) * stepM;
 
@@ -326,6 +343,7 @@ class RouteProfile {
       'points': n,
       'data': base64Encode(data.buffer.asUint8List()),
       'track': ?track?.encode(),
+      'roadShare': ?roadShare,
     };
   }
 
@@ -353,6 +371,7 @@ class RouteProfile {
         for (var i = 0; i < n; i++) data.getInt8(n * 2 + i),
       ]),
       track: track == null ? null : RouteTrack.decode(track, n),
+      roadShare: (j['roadShare'] as num?)?.toDouble(),
     );
   }
 }

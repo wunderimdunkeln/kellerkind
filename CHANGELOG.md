@@ -10,6 +10,13 @@ Gruppen: **Neu**, **Verbessert**, **Behoben**.
 
 ## Unveröffentlicht
 
+### Verbessert
+- Strecken folgen jetzt den echten Straßen und Wegen: Beim Öffnen gleicht
+  Kellerkind die GPS-Spur mit der Karte ab, damit GPS-Fehler nicht mehr als
+  Schlenker in der Straße landen. Wo die Karte keinen passenden Weg kennt oder
+  das Internet fehlt, bleibt die aufgezeichnete Spur. Höhen und Distanz ändern
+  sich dadurch nicht.
+
 ## 1.0.27 – 23.12.2026
 
 ### Neu
